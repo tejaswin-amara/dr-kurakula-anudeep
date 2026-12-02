@@ -1,4 +1,5 @@
 ---
+import ResearchEcosystem from '../../components/ResearchEcosystem.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const modeBenchmarks = [
@@ -24,117 +25,186 @@ const regressionBenchmarks = [
   title="Doctoral Research — HESS Protection"
   description="Dual-layered electrical and physical protection framework for battery-supercapacitor Hybrid Energy Storage Systems in electric vehicles."
 >
-  <p class="meta">Ph.D. Thesis &middot; Department of EEE, BITS Pilani, Hyderabad Campus (2026)</p>
+  <div class="pill-row">
+    <span class="pill pill-indigo">BITS Pilani, Hyderabad Campus · Ph.D. (EEE)</span>
+    <span class="pill pill-drdo">DRDO — Centre for Advanced Systems (CAS) Supported</span>
+    <span class="pill pill-teal">dSPACE RTI 1202 &amp; ESP32 HIL Validated</span>
+  </div>
+
   <h1>Intelligent Protection and Safeguarding of Battery–Supercapacitor Hybrid Energy Storage Systems for Electric Vehicles</h1>
   <p class="lead">
-    Supervised by Prof. Alivelu Manga Parimi (EEE) and co-supervised by Prof. Sandip S. Deshmukh (ME)
-    and Prof. Parikshit Sahatiya (EEE). Initially supported by DRDO through the Centre for Advanced Systems (CAS), Hyderabad.
+    A dual-layered protection and health-monitoring framework uniting intelligent electrical power
+    coordination with ROCASIN physical safeguarding and component-level Digital Twin diagnostics.
   </p>
 
-  <h2>Dual-Layered Framework Overview</h2>
-  <div class="grid grid-2">
-    <div class="card">
-      <h3>Internal Electrical Protection (Chapters 3–6)</h3>
-      <p>
-        Retains the simplicity and low cost of a passive 12.8 V, 6.05 Ah LFP battery and 8 V, 10 F
-        supercapacitor topology while adding supervisory power coordination, Fuzzy Reinforcement Learning
-        (FRL), sequential CC-CV SOC charging, and unified G2V/V2G/traction/PV reinforcement learning control.
+  <div class="provenance-banner">
+    <div>
+      <strong style="color: var(--indigo);">BITS Pilani, Hyderabad Campus</strong>
+      <p class="meta" style="margin-top: 0.25rem;">
+        Department of Electrical &amp; Electronics Engineering. Supervised by Prof. Alivelu Manga Parimi
+        (EEE) and co-supervised by Prof. Sandip S. Deshmukh (ME) and Prof. Parikshit Sahatiya (EEE).
       </p>
     </div>
-    <div class="card">
-      <h3>External Physical Safeguarding &amp; Digital Twin (Chapter 7)</h3>
-      <p>
-        Uses ROCASIN (NBR-based Rocket Case Insulation Rubber) to shield cells against vibration, shocks,
-        humidity, and high heat flux, paired with a Random Forest Component Digital Twin for predictive
-        maintenance alerts (Safe, Caution, Danger).
+    <div>
+      <strong style="color: var(--drdo);">DRDO — Centre for Advanced Systems (CAS)</strong>
+      <p class="meta" style="margin-top: 0.25rem;">
+        Initial financial and technical research support from DRDO through CAS, Hyderabad, building on
+        multi-sensor defence article health monitoring and Granted Indian Patent No. 582152.
       </p>
     </div>
   </div>
 
-  <h2>Key Experimental &amp; HIL Milestones</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Module</th>
-        <th>Validation Platform</th>
-        <th>Baseline</th>
-        <th>Proposed Result</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Static Power Coordination (Ch. 3)</td>
-        <td>MATLAB/Simulink &amp; dSPACE RTI 1202</td>
-        <td>Unregulated 1.85 A / 2.462 A transient split</td>
-        <td>Balanced 6 A current limiting; exact HIL parity</td>
-      </tr>
-      <tr>
-        <td>Dynamic Fuzzy-RL Control (Ch. 4)</td>
-        <td>dSPACE RTI 1202 MicroLabBox HIL</td>
-        <td>77.69% passive / 88.59% standalone fuzzy</td>
-        <td>100% simulation / 97.34% avg HIL; battery transient share 41.23% &rarr; 31.09%</td>
-      </tr>
-      <tr>
-        <td>Sequential CC-CV SOC Charging (Ch. 5)</td>
-        <td>dSPACE RTI 1202 MicroLabBox HIL</td>
-        <td>200 s battery / 10 s SC (50% undercharge)</td>
-        <td>70 s battery (-35%) / 0.15 s SC (-98.5%, 100% SOC)</td>
-      </tr>
-      <tr>
-        <td>Bidirectional Grid &amp; PV Control (Ch. 6)</td>
-        <td>ESP32 + ThingSpeak IoT Cloud HIL</td>
-        <td>62%–80% Stateflow efficiency</td>
-        <td>84% G2V, 94% V2G, 95% Traction, 97% PV-integrated</td>
-      </tr>
-      <tr>
-        <td>ROCASIN Component Digital Twin (Ch. 7)</td>
-        <td>DMA (-140 °C to 100 °C) + Python RF</td>
-        <td>No mechanical casing degradation model</td>
-        <td>R&sup2; = 0.9999, MAE = 0.0258, physical-virtual error 0.0013–0.0088</td>
-      </tr>
-    </tbody>
-  </table>
+  <section aria-labelledby="framework-heading">
+    <h2 id="framework-heading">Dual-Layered Protection Architecture</h2>
+    <div class="grid grid-2">
+      <div class="card highlight-card highlight-bits">
+        <h3>Internal Electrical Protection &amp; Intelligent Control</h3>
+        <p>
+          Retains the simplicity and low cost of a passive 12.8 V, 6.05 Ah LFP battery and 8 V, 10 F
+          supercapacitor topology while adding supervisory power coordination, Fuzzy Reinforcement
+          Learning (FRL), sequential CC-CV SOC charging, and unified G2V, V2G, EV traction, and
+          PV-integrated reinforcement learning control.
+        </p>
+      </div>
+      <div class="card highlight-card highlight-drdo">
+        <h3>External Physical Safeguarding &amp; Component Digital Twin</h3>
+        <p>
+          Uses ROCASIN (NBR-based Rocket Case Insulation Rubber) to shield cells against vibration,
+          mechanical shocks, humidity, and high heat flux, paired with a Random Forest Component
+          Digital Twin delivering real-time Safe, Caution, and Danger predictive maintenance alerts.
+        </p>
+      </div>
+    </div>
+  </section>
 
-  <h2>Bidirectional Efficiency Across Operating Modes (Chapter 6)</h2>
-  <p class="meta">Comparison of Stateflow baseline, Reinforcement Learning simulation, and ESP32 Hardware-in-the-Loop efficiency (%).</p>
-  <div class="chart-wrap card">
-    <svg class="chart-svg" viewBox="0 0 640 240" role="img" aria-label="Bar chart comparing Stateflow baseline, RL simulation, and ESP32 HIL efficiency across G2V, V2G, EV Traction, and PV-Integrated modes">
-      {modeBenchmarks.map((row, idx) => {
-        const y = 26 + idx * 52;
-        const scale = 3.8;
-        return (
-          <g>
-            <text x="8" y={y + 14} fill="currentColor" font-size="13" font-weight="600">{row.mode}</text>
-            <rect x="135" y={y} width={row.baseline * scale} height="10" rx="2" fill="#94a3b8" />
-            <text x={142 + row.baseline * scale} y={y + 9} fill="currentColor" font-size="11">{row.baseline}% Stateflow</text>
-            <rect x="135" y={y + 14} width={row.rl * scale} height="10" rx="2" fill="#0f4c5c" />
-            <text x={142 + row.rl * scale} y={y + 23} fill="currentColor" font-size="11">{row.rl}% RL ({row.hil}% HIL)</text>
-          </g>
-        );
-      })}
-    </svg>
-  </div>
+  <section aria-labelledby="milestones-heading">
+    <h2 id="milestones-heading">Key Experimental &amp; HIL Milestones</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Research Module</th>
+            <th>Validation Platform</th>
+            <th>Baseline</th>
+            <th>Proposed Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Static Power Coordination</strong></td>
+            <td>MATLAB/Simulink &amp; dSPACE RTI 1202</td>
+            <td>Unregulated 1.85 A / 2.462 A transient split</td>
+            <td>Balanced 6 A current limiting; exact HIL parity</td>
+          </tr>
+          <tr>
+            <td><strong>Dynamic Fuzzy-RL Control</strong></td>
+            <td>dSPACE RTI 1202 MicroLabBox HIL</td>
+            <td>77.69% passive / 88.59% standalone fuzzy</td>
+            <td>100% simulation / 97.34% avg HIL; battery transient share 41.23% &rarr; 31.09%</td>
+          </tr>
+          <tr>
+            <td><strong>Sequential CC-CV SOC Charging</strong></td>
+            <td>dSPACE RTI 1202 MicroLabBox HIL</td>
+            <td>200 s battery / 10 s SC (50% undercharge)</td>
+            <td>70 s battery (-35%) / 0.15 s SC (-98.5%, 100% SOC)</td>
+          </tr>
+          <tr>
+            <td><strong>Bidirectional Grid &amp; PV Control</strong></td>
+            <td>ESP32 + ThingSpeak IoT Cloud HIL</td>
+            <td>62%–80% Stateflow efficiency</td>
+            <td>84% G2V, 94% V2G, 95% Traction, 97% PV-integrated</td>
+          </tr>
+          <tr>
+            <td><strong>ROCASIN Component Digital Twin</strong></td>
+            <td>DMA (-140 °C to 100 °C) + Python RF</td>
+            <td>No mechanical casing degradation model</td>
+            <td>R&sup2; = 0.9999, MAE = 0.0258, physical-virtual error 0.0013–0.0088</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-  <h2>ROCASIN Viscoelastic Regression Benchmark (Chapter 7)</h2>
-  <p class="meta">Benchmarked on 100,000 interpolated DMA points (80/20 split; 70/30 for XGBoost) predicting storage-modulus change across thermal sweeps.</p>
-  <table>
-    <thead>
-      <tr>
-        <th>Algorithm</th>
-        <th>MSE</th>
-        <th>MAE</th>
-        <th>R&sup2;</th>
-      </tr>
-    </thead>
-    <tbody>
-      {regressionBenchmarks.map((row) => (
-        <tr>
-          <td><strong>{row.model}</strong></td>
-          <td>{row.mse}</td>
-          <td>{row.mae}</td>
-          <td>{row.r2}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
+  <section aria-labelledby="efficiency-heading">
+    <h2 id="efficiency-heading">Bidirectional Efficiency Across Operating Modes</h2>
+    <p class="meta" style="margin-bottom: 1rem;">
+      Comparison of Stateflow baseline, Reinforcement Learning simulation, and ESP32 Hardware-in-the-Loop efficiency (%).
+    </p>
+    <div class="card">
+      <div class="chart-legend" aria-hidden="true">
+        <span class="legend-item"><span class="legend-swatch" style="background: #94a3b8;"></span>Stateflow Baseline</span>
+        <span class="legend-item"><span class="legend-swatch" style="background: #0e5a6d;"></span>RL Controller (Simulink)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background: #3730a3;"></span>ESP32 + ThingSpeak HIL</span>
+      </div>
+      <div class="chart-wrap">
+        <svg
+          class="chart-svg"
+          viewBox="0 0 740 280"
+          role="img"
+          aria-label="Grouped horizontal bar chart comparing Stateflow baseline, Reinforcement Learning simulation, and ESP32 HIL efficiency across G2V Charging, V2G Support, EV Traction, and PV-Integrated modes"
+        >
+          {[0, 25, 50, 75, 100].map((tick) => {
+            const x = 150 + tick * 5.0;
+            return (
+              <g>
+                <line x1={x} y1="12" x2={x} y2="252" stroke="var(--border)" stroke-dasharray="3 3" />
+                <text x={x} y="270" text-anchor="middle" fill="var(--text-muted)" font-size="11">{tick}%</text>
+              </g>
+            );
+          })}
+          {modeBenchmarks.map((row, idx) => {
+            const y = 24 + idx * 60;
+            const scale = 5.0;
+            return (
+              <g>
+                <text x="8" y={y + 24} fill="currentColor" font-size="13" font-weight="600">{row.mode}</text>
+                <rect x="150" y={y} width={row.baseline * scale} height="11" rx="3" fill="#94a3b8" />
+                <text x={158 + row.baseline * scale} y={y + 9.5} fill="var(--text-muted)" font-size="11">{row.baseline}%</text>
+
+                <rect x="150" y={y + 14} width={row.rl * scale} height="11" rx="3" fill="#0e5a6d" />
+                <text x={158 + row.rl * scale} y={y + 23.5} fill="currentColor" font-size="11" font-weight="600">{row.rl}%</text>
+
+                <rect x="150" y={y + 28} width={row.hil * scale} height="11" rx="3" fill="#3730a3" />
+                <text x={158 + row.hil * scale} y={y + 37.5} fill="currentColor" font-size="11">{row.hil}%</text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="rocasin-heading">
+    <h2 id="rocasin-heading">ROCASIN Viscoelastic Regression Benchmark</h2>
+    <p class="meta" style="margin-bottom: 1rem;">
+      Benchmarked on 100,000 interpolated DMA points (80/20 split; 70/30 for XGBoost) predicting storage-modulus change across thermal sweeps.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Algorithm</th>
+            <th>MSE</th>
+            <th>MAE</th>
+            <th>R&sup2;</th>
+          </tr>
+        </thead>
+        <tbody>
+          {regressionBenchmarks.map((row) => (
+            <tr>
+              <td><strong>{row.model}</strong></td>
+              <td>{row.mse}</td>
+              <td>{row.mae}</td>
+              <td>{row.r2}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="doctoral-ecosystem-heading">
+    <h2 id="doctoral-ecosystem-heading">Connected Systems Map</h2>
+    <ResearchEcosystem />
+  </section>
 </BaseLayout>

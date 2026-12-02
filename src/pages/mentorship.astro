@@ -9,53 +9,64 @@ const mentoredPapers = (await getCollection('publications'))
 
 <BaseLayout
   title="Mentorship & Research Group"
-  description="Embedded Systems & IoT Cohort at KL University Hyderabad Campus, student research mentorship, and seed grants."
+  description="Embedded Systems & IoT Cohort at KL University Hyderabad (Bowrampet Campus), student research mentorship, and seed grants."
 >
+  <div class="pill-row">
+    <span class="pill pill-teal">KL University · Bowrampet Campus</span>
+    <span class="pill pill-indigo">Embedded Systems &amp; IoT Cohort Head</span>
+  </div>
+
   <h1>Mentorship &amp; Research Group</h1>
   <p class="lead">
     Head of the Embedded Systems &amp; IoT Cohort and Research Group in the Department of
-    Electronics and Communication Engineering at KL University, Hyderabad Campus.
+    Electronics and Communication Engineering at KL University, Hyderabad (Bowrampet Campus).
   </p>
 
-  <h2>Grants &amp; Recognition</h2>
-  <div class="grid grid-2">
-    <div class="card">
-      <h3>Research Seed Funding (₹1,00,000)</h3>
-      <p>
-        Awarded by the Kandula Group of Educational Institutions for
-        <em>"Implementation of OFDM Based Transmitter and Receiver in FPGA."</em>
-      </p>
+  <section aria-labelledby="grants-heading">
+    <h2 id="grants-heading">Grants &amp; Recognition</h2>
+    <div class="grid grid-2">
+      <div class="card highlight-card highlight-klu">
+        <h3>Research Seed Funding (₹1,00,000)</h3>
+        <p>
+          Awarded by the Kandula Group of Educational Institutions for
+          <em>"Implementation of OFDM Based Transmitter and Receiver in FPGA."</em>
+        </p>
+      </div>
+      <div class="card highlight-card highlight-drdo">
+        <h3>Student Innovation Award</h3>
+        <p>
+          Mentored an undergraduate team at K.S.R.M. College of Engineering to
+          <strong>All India First Prize</strong> for a smart medication reminder prototype.
+        </p>
+      </div>
     </div>
-    <div class="card">
-      <h3>Student Innovation Award</h3>
-      <p>
-        Mentored an undergraduate team at K.S.R.M. College of Engineering to
-        <strong>All India First Prize</strong> for a smart medication reminder prototype.
-      </p>
+  </section>
+
+  <section aria-labelledby="mentored-pubs-heading">
+    <h2 id="mentored-pubs-heading">2026 Mentored Conference Publications</h2>
+    <div class="grid">
+      {mentoredPapers.map((paper) => (
+        <article class="card">
+          <h3>{paper.title}</h3>
+          <p class="meta">{paper.venue} ({paper.publisher}, {paper.year}) &middot; Accepted</p>
+        </article>
+      ))}
     </div>
-  </div>
+  </section>
 
-  <h2>2026 Mentored Conference Publications</h2>
-  <div class="grid">
-    {mentoredPapers.map((paper) => (
-      <article class="card">
-        <h3>{paper.title}</h3>
-        <p class="meta">{paper.venue} ({paper.publisher}, {paper.year}) &middot; Accepted</p>
-      </article>
-    ))}
-  </div>
-
-  <h2>Prospective Students &amp; Collaborators</h2>
-  <div class="card">
-    <p>
-      Undergraduate and postgraduate students interested in thesis projects or joint publications are
-      welcome to reach out in the following areas:
-    </p>
-    <ul>
-      <li>Battery–supercapacitor Hybrid Energy Storage Systems and EV power management</li>
-      <li>Reinforcement learning and adaptive control validated on embedded HIL platforms</li>
-      <li>Component-level Digital Twins and predictive maintenance for industrial or defence hardware</li>
-      <li>Low-power edge AI, multi-sensor IoT, and hybrid energy harvesting</li>
-    </ul>
-  </div>
+  <section aria-labelledby="prospective-heading">
+    <h2 id="prospective-heading">Prospective Students &amp; Collaborators</h2>
+    <div class="card">
+      <p>
+        Undergraduate and postgraduate students interested in thesis projects or joint publications are
+        welcome to reach out in the following areas:
+      </p>
+      <ul>
+        <li>Battery–supercapacitor Hybrid Energy Storage Systems and EV power management</li>
+        <li>Reinforcement learning and adaptive control validated on dSPACE &amp; embedded HIL platforms</li>
+        <li>Component-level Digital Twins and predictive maintenance for industrial or defence hardware</li>
+        <li>Low-power edge AI, multi-sensor IoT, PV grid integration, and hybrid energy harvesting</li>
+      </ul>
+    </div>
+  </section>
 </BaseLayout>

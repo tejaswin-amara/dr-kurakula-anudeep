@@ -3,6 +3,8 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+test-results/
+playwright-report/
 
 # Environment & local secrets
 .env

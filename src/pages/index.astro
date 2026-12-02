@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import ResearchEcosystem from '../components/ResearchEcosystem.astro';
 import profile from '../data/profile.json';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import { formatDoiUrl, sortPublicationsDesc } from '../lib/bibtex';
 
 const allPubs = (await getCollection('publications')).map((entry) => entry.data);
@@ -10,9 +11,16 @@ const patents = (await getCollection('patents')).map((entry) => entry.data);
 ---
 
 <BaseLayout title="Academic Portfolio" description={profile.headline}>
-  <section aria-labelledby="hero-heading">
-    <p class="meta">{profile.role} &middot; {profile.institution}</p>
+  <section class="hero-panel" aria-labelledby="hero-heading">
+    <div class="pill-row">
+      <span class="pill pill-teal">KL University · Bowrampet Campus</span>
+      <span class="pill pill-indigo">Ph.D. (EEE) · BITS Pilani, Hyderabad</span>
+      <span class="pill pill-drdo">DRDO-CARS Fellow · Patent No. 582152</span>
+    </div>
     <h1 id="hero-heading">{profile.name}</h1>
+    <p style="font-weight: 600; font-size: 1.05rem; margin-bottom: 0.65rem;">
+      {profile.role} &mdash; {profile.institution}
+    </p>
     <p class="lead">{profile.headline}</p>
     <div class="button-row no-print">
       <a class="btn btn-primary" href="/research/hess-protection">Explore Doctoral Research</a>
@@ -23,10 +31,10 @@ const patents = (await getCollection('patents')).map((entry) => entry.data);
     </div>
   </section>
 
-  <section aria-label="Key academic metrics" style="margin-top: 2rem;">
+  <section aria-label="Key academic metrics">
     <div class="grid grid-4">
       {profile.stats.map((stat) => (
-        <div class="card">
+        <div class="card stat-card">
           <div class="stat-value">{stat.value}</div>
           <div class="stat-label">{stat.label}</div>
           <div class="meta">{stat.detail}</div>
@@ -35,13 +43,38 @@ const patents = (await getCollection('patents')).map((entry) => entry.data);
     </div>
   </section>
 
+  <section aria-labelledby="institutions-heading">
+    <h2 id="institutions-heading">DRDO, BITS Pilani &amp; Academic Leadership Highlights</h2>
+    <div class="grid grid-3">
+      {profile.institutionalHighlights.map((item) => (
+        <article class={`card highlight-card highlight-${item.theme}`}>
+          <div class="pill-row" style="margin-bottom: 0.75rem;">
+            <span class={`pill pill-${item.theme === 'bits' ? 'indigo' : item.theme === 'drdo' ? 'drdo' : 'teal'}`}>
+              {item.badge}
+            </span>
+          </div>
+          <h3>{item.title}</h3>
+          <p class="meta" style="margin-bottom: 0.65rem;">{item.period}</p>
+          <p style="font-size: 0.93rem; color: var(--text-muted);">{item.summary}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="ecosystem-heading">
+    <h2 id="ecosystem-heading">Research Ecosystem &amp; Technical Architecture</h2>
+    <ResearchEcosystem />
+  </section>
+
   <section aria-labelledby="bio-heading">
     <h2 id="bio-heading">Biography</h2>
-    <p>{profile.biography}</p>
+    <div class="card">
+      <p>{profile.biography}</p>
+    </div>
   </section>
 
   <section aria-labelledby="interests-heading">
-    <h2 id="interests-heading">Research Areas</h2>
+    <h2 id="interests-heading">Core Focus Areas</h2>
     <div class="grid grid-2">
       {profile.researchInterests.map((interest) => (
         <div class="card">
@@ -75,7 +108,7 @@ const patents = (await getCollection('patents')).map((entry) => entry.data);
         );
       })}
     </div>
-    <p style="margin-top: 1rem;">
+    <p style="margin-top: 1.15rem;">
       <a href="/publications">View all {allPubs.length} publications and {patents.length} patents &rarr;</a>
     </p>
   </section>

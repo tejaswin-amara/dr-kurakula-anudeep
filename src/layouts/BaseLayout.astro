@@ -22,7 +22,7 @@ const navItems = [
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,22 +32,40 @@ const navItems = [
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <title>{title} | {profile.name}</title>
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('portfolio-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="/">{profile.name}</a>
-        <nav class="site-nav" aria-label="Primary navigation">
-          {navItems.map((item) => (
-            <a
-              href={item.href}
-              aria-current={currentPath === item.href ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
+        <div class="nav-cluster">
+          <nav class="site-nav" aria-label="Primary navigation">
+            {navItems.map((item) => (
+              <a
+                href={item.href}
+                aria-current={currentPath === item.href ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <button
+            type="button"
+            class="theme-toggle no-print"
+            id="theme-toggle"
+            aria-label="Toggle color theme"
+          >
+            Dark
+          </button>
+        </div>
       </div>
     </header>
 
@@ -67,5 +85,24 @@ const navItems = [
         </p>
       </div>
     </footer>
+
+    <script>
+      const toggleBtn = document.getElementById('theme-toggle');
+      const syncLabel = () => {
+        if (!toggleBtn) return;
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        toggleBtn.textContent = current === 'dark' ? 'Light' : 'Dark';
+      };
+      syncLabel();
+      toggleBtn?.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('portfolio-theme', next);
+        } catch {}
+        syncLabel();
+      });
+    </script>
   </body>
 </html>

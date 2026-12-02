@@ -1,0 +1,282 @@
+---
+interface NodeDetail {
+  id: string;
+  shortTitle: string;
+  subline: string;
+  badge: string;
+  summary: string;
+  href: string;
+  cta: string;
+  accent: string;
+  x: number;
+  y: number;
+}
+
+const nodes: NodeDetail[] = [
+  {
+    id: 'pv-grid',
+    shortTitle: 'PV & Smart Grid',
+    subline: 'G2V 84% · V2G 94% · PV 97%',
+    badge: 'Renewable & Grid Integration',
+    summary:
+      'Unified bidirectional energy management linking solar photovoltaic generation (MPPT), utility grid charging (G2V), grid-support discharging (V2G), and filed Indian Patent No. 202611119647.',
+    href: '/research/hess-protection',
+    cta: 'View Grid & PV Results',
+    accent: '#0e5a6d',
+    x: 40,
+    y: 42,
+  },
+  {
+    id: 'ev-hess',
+    shortTitle: 'EV Hybrid Storage (HESS)',
+    subline: 'Battery–Supercapacitor · CC-CV SOC',
+    badge: 'BITS Pilani · Ph.D. Core',
+    summary:
+      'Modified passive LFP battery (12.8 V, 6.05 Ah) and supercapacitor (8 V, 10 F) architecture eliminating back-charging and undercharging, cutting battery charge time by 35% and supercapacitor charge time by 98.5%.',
+    href: '/research/hess-protection',
+    cta: 'Explore HESS Architecture',
+    accent: '#3730a3',
+    x: 680,
+    y: 42,
+  },
+  {
+    id: 'ai-ml',
+    shortTitle: 'AI & ML Controller',
+    subline: 'Fuzzy-RL · DDPG · Random Forest',
+    badge: 'Intelligent Adaptive Control',
+    summary:
+      'Hybrid Fuzzy Reinforcement Learning (100% simulation / 97.34% HIL efficiency; battery transient current reduced from 41.23% to 31.09%), DDPG protection (Wiley Energy Storage), and Random Forest degradation modelling (R² = 0.9999).',
+    href: '/publications',
+    cta: 'Read Springer & Wiley Papers',
+    accent: '#0f766e',
+    x: 700,
+    y: 205,
+  },
+  {
+    id: 'hil-testing',
+    shortTitle: 'dSPACE & HIL Testing',
+    subline: 'RTI 1202 · ESP32 · STM32 · ThingSpeak',
+    badge: 'Real-Time Hardware Validation',
+    summary:
+      'End-to-end real-time controller verification on dSPACE RTI 1202 MicroLabBox (ControlDesk 7.3) alongside embedded ESP32 + ThingSpeak IoT Cloud HIL loops and Raspberry Pi / STM32 NucleoL432KC sensor nodes.',
+    href: '/experience',
+    cta: 'View Lab & HIL Stack',
+    accent: '#0369a1',
+    x: 680,
+    y: 368,
+  },
+  {
+    id: 'digital-twin-drdo',
+    shortTitle: 'Digital Twin & DRDO Health',
+    subline: 'DRDO-CAS · ROCASIN · Patent 582152',
+    badge: 'DRDO-CARS Fellowship & Granted Patent',
+    summary:
+      'DRDO-CAS sponsored multi-sensor health monitoring for defence stored articles and ROCASIN protective casing Digital Twin (DMA thermal-mechanical sweeps, 0.0013–0.0088 sync error). Co-inventor of Granted Indian Patent No. 582152 and Springer ICDSA Best Paper Award.',
+    href: '/experience',
+    cta: 'Explore DRDO & Patent Work',
+    accent: '#9a3412',
+    x: 40,
+    y: 368,
+  },
+  {
+    id: 'klu-cohort',
+    shortTitle: 'Embedded & IoT Cohort',
+    subline: 'KL University · Bowrampet Campus',
+    badge: 'Assistant Professor & Cohort Head',
+    summary:
+      'Leading the Embedded Systems & IoT Cohort and Research Group in ECE at KL University, Bowrampet Campus—mentoring edge AI, ResQHub landslide early warning, smart railway, sleep monitoring, and hybrid energy harvesting teams (4 accepted 2026 IEEE/Springer papers).',
+    href: '/mentorship',
+    cta: 'Explore Cohort & Mentorship',
+    accent: '#7c2d12',
+    x: 20,
+    y: 205,
+  },
+];
+
+const edges: Array<{ from: string; to: string; d: string }> = [
+  { from: 'pv-grid', to: 'center', d: 'M 260 88 C 330 120, 360 165, 405 198' },
+  { from: 'ev-hess', to: 'center', d: 'M 680 88 C 615 120, 585 165, 555 198' },
+  { from: 'ai-ml', to: 'center', d: 'M 700 245 L 590 245' },
+  { from: 'hil-testing', to: 'center', d: 'M 680 404 C 615 370, 585 325, 555 292' },
+  { from: 'digital-twin-drdo', to: 'center', d: 'M 260 404 C 330 370, 360 325, 405 292' },
+  { from: 'klu-cohort', to: 'center', d: 'M 240 245 L 370 245' },
+  { from: 'pv-grid', to: 'ev-hess', d: 'M 260 66 C 410 22, 530 22, 680 66' },
+  { from: 'ev-hess', to: 'ai-ml', d: 'M 795 124 L 805 205' },
+  { from: 'ai-ml', to: 'hil-testing', d: 'M 805 285 L 795 368' },
+  { from: 'hil-testing', to: 'digital-twin-drdo', d: 'M 680 426 C 530 468, 410 468, 260 426' },
+  { from: 'digital-twin-drdo', to: 'klu-cohort', d: 'M 145 368 L 135 285' },
+  { from: 'klu-cohort', to: 'pv-grid', d: 'M 135 205 L 145 124' },
+];
+---
+
+<div class="ecosystem-shell" data-ecosystem>
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.75rem; margin-bottom: 1rem;">
+    <div>
+      <h3 style="margin: 0; font-family: var(--font-serif); font-size: 1.25rem;">
+        Interconnected Research &amp; Engineering Ecosystem
+      </h3>
+      <p class="meta" style="margin: 0.2rem 0 0;">
+        Select any domain node to inspect how PV Grid, EV HESS, AI/ML Control, dSPACE HIL, Digital Twin &amp; DRDO Health Monitoring, and the KL University Bowrampet IoT Cohort connect.
+      </p>
+    </div>
+    <span class="pill pill-teal">Interactive Map</span>
+  </div>
+
+  <div class="ecosystem-canvas">
+    <svg
+      class="ecosystem-svg"
+      viewBox="0 0 960 490"
+      role="img"
+      aria-label="Interconnected architecture showing Dr. Kurakula Anudeep's work across PV & Smart Grid, EV Hybrid Energy Storage, AI & ML Controllers, dSPACE & Embedded HIL Testing, Digital Twin & DRDO Health Monitoring, and the KL University Bowrampet Embedded Systems & IoT Cohort"
+    >
+      <defs>
+        <linearGradient id="hub-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0e5a6d" />
+          <stop offset="100%" stop-color="#3730a3" />
+        </linearGradient>
+      </defs>
+
+      <g>
+        {edges.map((edge) => (
+          <path
+            class="eco-edge"
+            d={edge.d}
+            data-from={edge.from}
+            data-to={edge.to}
+            stroke-dasharray={edge.to === 'center' ? undefined : '5 5'}
+          />
+        ))}
+      </g>
+
+      <g
+        class="eco-node"
+        tabindex="0"
+        role="button"
+        aria-pressed="true"
+        data-node-id="center"
+        data-badge="Unified Academic & Research Profile"
+        data-title="Dr. Kurakula Anudeep — Systems Integration Hub"
+        data-summary="Assistant Professor & Embedded Systems and IoT Cohort Head at KL University (Bowrampet Campus), Ph.D. in EEE from BITS Pilani Hyderabad, and former DRDO-CARS Junior Research Fellow uniting power electronics, AI/ML controllers, dSPACE HIL testing, and Digital Twin health monitoring."
+        data-href="/experience"
+        data-cta="View Full Academic Trajectory"
+      >
+        <rect x="366" y="182" width="228" height="126" rx="16" fill="url(#hub-grad)" />
+        <text x="480" y="216" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="16" font-weight="700">
+          Dr. Kurakula Anudeep
+        </text>
+        <text x="480" y="238" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600">
+          Assistant Professor &amp; Cohort Head
+        </text>
+        <text x="480" y="256" text-anchor="middle" fill="#cbd5e1" font-size="11">
+          Embedded Systems &amp; IoT · ECE
+        </text>
+        <text x="480" y="274" text-anchor="middle" fill="#cbd5e1" font-size="10.5">
+          KL University · Bowrampet Campus
+        </text>
+        <text x="480" y="295" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">
+          BITS Pilani Ph.D. · DRDO-CARS JRF
+        </text>
+      </g>
+
+      {nodes.map((node) => (
+        <g
+          class="eco-node"
+          tabindex="0"
+          role="button"
+          aria-pressed="false"
+          data-node-id={node.id}
+          data-badge={node.badge}
+          data-title={node.shortTitle}
+          data-summary={node.summary}
+          data-href={node.href}
+          data-cta={node.cta}
+        >
+          <rect class="node-card" x={node.x} y={node.y} width="240" height="82" rx="12" />
+          <rect x={node.x} y={node.y} width="6" height="82" rx="3" fill={node.accent} />
+          <text
+            x={node.x + 18}
+            y={node.y + 30}
+            fill="currentColor"
+            font-size="13.5"
+            font-weight="700"
+          >
+            {node.shortTitle}
+          </text>
+          <text
+            x={node.x + 18}
+            y={node.y + 52}
+            fill="var(--text-muted)"
+            font-size="11"
+          >
+            {node.subline}
+          </text>
+          <text
+            x={node.x + 18}
+            y={node.y + 70}
+            fill={node.accent}
+            font-size="10"
+            font-weight="600"
+          >
+            Click to inspect &rarr;
+          </text>
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  <div class="eco-inspector" aria-live="polite">
+    <div class="eco-inspector-body">
+      <div class="meta" data-eco-badge style="font-weight: 600; color: var(--accent); margin-bottom: 0.2rem;">
+        Unified Academic &amp; Research Profile
+      </div>
+      <p class="eco-inspector-title" data-eco-title>
+        Dr. Kurakula Anudeep — Systems Integration Hub
+      </p>
+      <p class="eco-inspector-desc" data-eco-summary>
+        Assistant Professor &amp; Embedded Systems and IoT Cohort Head at KL University (Bowrampet Campus), Ph.D. in EEE from BITS Pilani Hyderabad, and former DRDO-CARS Junior Research Fellow uniting power electronics, AI/ML controllers, dSPACE HIL testing, and Digital Twin health monitoring.
+      </p>
+    </div>
+    <a class="btn btn-primary no-print" href="/experience" data-eco-link>
+      View Full Academic Trajectory &rarr;
+    </a>
+  </div>
+</div>
+
+<script>
+  for (const shell of document.querySelectorAll<HTMLElement>('[data-ecosystem]')) {
+    const nodeEls = Array.from(shell.querySelectorAll<SVGGElement>('.eco-node'));
+    const edgeEls = Array.from(shell.querySelectorAll<SVGPathElement>('.eco-edge'));
+    const badgeEl = shell.querySelector<HTMLElement>('[data-eco-badge]');
+    const titleEl = shell.querySelector<HTMLElement>('[data-eco-title]');
+    const summaryEl = shell.querySelector<HTMLElement>('[data-eco-summary]');
+    const linkEl = shell.querySelector<HTMLAnchorElement>('[data-eco-link]');
+
+    const selectNode = (target: SVGGElement) => {
+      const id = target.dataset.nodeId ?? 'center';
+      for (const n of nodeEls) {
+        n.setAttribute('aria-pressed', String(n === target));
+      }
+      for (const e of edgeEls) {
+        const connected = id === 'center' || e.dataset.from === id || e.dataset.to === id;
+        e.classList.toggle('is-active', connected && id !== 'center');
+      }
+      if (badgeEl) badgeEl.textContent = target.dataset.badge ?? '';
+      if (titleEl) titleEl.textContent = target.dataset.title ?? '';
+      if (summaryEl) summaryEl.textContent = target.dataset.summary ?? '';
+      if (linkEl) {
+        linkEl.href = target.dataset.href ?? '/';
+        linkEl.textContent = `${target.dataset.cta ?? 'Explore'} →`;
+      }
+    };
+
+    for (const node of nodeEls) {
+      node.addEventListener('click', () => selectNode(node));
+      node.addEventListener('keydown', (evt) => {
+        if (evt.key === 'Enter' || evt.key === ' ') {
+          evt.preventDefault();
+          selectNode(node);
+        }
+      });
+    }
+  }
+</script>
