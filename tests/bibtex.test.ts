@@ -56,6 +56,21 @@ describe('Academic data integrity and PII-absence guardrails', () => {
     expect(pubStat?.value).toBe(String(publications.length));
   });
 
+  it('includes all five verified publication DOIs and co-author attribution', () => {
+    const dois = publications.map((p) => p.doi).filter(Boolean);
+    expect(dois).toEqual(
+      expect.arrayContaining([
+        '10.1007/s13369-026-11127-y',
+        '10.1002/est2.70436',
+        '10.1002/ente.70569',
+        '10.1007/978-3-032-10753-4_30',
+        '10.1109/IC363308.2025.10956600',
+      ]),
+    );
+    const ddpgPaper = publications.find((p) => p.id === 'wiley-est-2026-ddpg');
+    expect(ddpgPaper?.authors).toContain('Muzaffar Naveed');
+  });
+
   it('contains verified official M.Tech. CGPA (8.24) and granted patent number (582152)', () => {
     expect(profileRaw).toContain('8.24 CGPA');
     expect(patentsRaw).toContain('582152');
