@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/export-cv-pdf.mjs",
+    "build": "astro build && npx playwright install --with-deps chromium && node scripts/export-cv-pdf.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "biome check .",
@@ -16,7 +16,7 @@
     "verify": "npm run lint && npm run check && npm test && npm run build",
     "deploy": "npm run build && wrangler deploy",
     "test:e2e": "playwright test",
-    "links": "linkinator dist --recurse --skip linkedin.com",
+    "links": "linkinator dist --recurse --skip linkedin.com --skip 'tejaswinamara\\.workers\\.dev'",
     "lhci": "lhci autorun"
   },
   "dependencies": {
