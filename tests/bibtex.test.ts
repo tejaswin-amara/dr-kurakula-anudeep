@@ -68,9 +68,8 @@ describe('Academic data integrity and PII-absence guardrails', () => {
     expect(combinedData).not.toMatch(/\b[2-9][0-9]{3}[\s-][0-9]{4}[\s-][0-9]{4}\b/);
   });
 
-  it('omits personal mobile numbers and house/PIN address strings', () => {
+  it('omits personal mobile numbers and residential house-number patterns', () => {
     expect(combinedData).not.toMatch(/\+91[\s-]?[6-9][0-9]{9}/);
-    expect(combinedData).not.toMatch(/\b500078\b/);
-    expect(combinedData).not.toMatch(/\b1-120\/35\b/);
+    expect(combinedData).not.toMatch(/\b\d{1,3}-\d{1,4}\/\d{1,4}\b/);
   });
 });
