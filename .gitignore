@@ -22,3 +22,6 @@ raw-sources/
 Thumbs.db
 .vscode/
 .idea/
+test-results/
+playwright-report/
+.lighthouseci/
