@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "dr-kurakula-anudeep",
+  "name": "dr-kurakula-anudeep-portfolio",
   "compatibility_date": "2026-12-02",
   "assets": {
     "directory": "./dist",
