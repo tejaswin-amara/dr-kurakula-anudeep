@@ -133,3 +133,27 @@ test("patent details have no stray spacing", async ({ page }) => {
   const text = (await page.locator("main").innerText()).replace(/\s+/g, " ");
   expect(text).not.toMatch(/ ,/);
 });
+
+test("experience and CV list roles newest first", async ({ page }) => {
+  for (const r of ["/experience", "/cv"]) {
+    await page.goto(r);
+    const text = await page.locator("main").innerText();
+    expect(text.indexOf("KL University"), r).toBeLessThan(text.indexOf("Junior Research Fellow"));
+    expect(text.indexOf("Junior Research Fellow"), r).toBeLessThan(
+      text.indexOf("Ph.D. Research Scholar"),
+    );
+  }
+});
+
+test("hero illustration is decorative and captioned", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".scope svg")).toHaveAttribute("aria-hidden", "true");
+  await expect(page.locator(".scope figcaption")).toContainText("Illustration");
+});
+
+test("motion stops when reduced motion is requested", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const anim = await page.$eval(".trace-cap", (e) => getComputedStyle(e).animationName);
+  expect(anim).toBe("none");
+});

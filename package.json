@@ -15,7 +15,9 @@
     "knip": "knip",
     "verify": "npm run lint && npm run check && npm test && npm run build",
     "deploy": "npm run build && wrangler deploy",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "links": "linkinator dist --recurse --skip linkedin.com",
+    "lhci": "lhci autorun"
   },
   "dependencies": {
     "@fontsource-variable/source-serif-4": "^5.3.1",
@@ -26,11 +28,13 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.9",
+    "@lhci/cli": "^0.16.1",
     "@observablehq/plot": "^0.6.19",
     "@playwright/test": "^1.65.2",
     "katex": "^0.19.1",
     "knip": "^6.50.0",
     "linkedom": "^0.18.15",
+    "linkinator": "^8.1.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "wrangler": "^4.170.0"

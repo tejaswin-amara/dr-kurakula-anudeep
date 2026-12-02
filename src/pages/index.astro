@@ -1,5 +1,7 @@
 ---
 import { getCollection } from "astro:content";
+import HeroScope from "../components/HeroScope.astro";
+import ResearchMini from "../components/ResearchMini.astro";
 import StatTile from "../components/StatTile.astro";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -39,16 +41,22 @@ const stats = [
 const research = [
   {
     href: "/research/hess-protection",
+    kind: "efficiency" as const,
+    note: "Ph.D. thesis, BITS Pilani, 2026",
     title: "Protecting battery–supercapacitor storage in electric vehicles",
     text: "Doctoral work on power coordination, charging and bidirectional control of a passive hybrid storage system, validated in simulation and on hardware.",
   },
   {
     href: "/research/component-digital-twin",
+    kind: "twin" as const,
+    note: "DRDO-CARS project, granted patent",
     title: "A component Digital Twin for a protective casing",
     text: "Health monitoring of ROCASIN rubber from dynamic mechanical analysis, with a Random Forest model and a Safe, Caution and Danger index.",
   },
   {
     href: "/research/embedded-iot",
+    kind: "iot" as const,
+    note: "KL University research group",
     title: "Embedded systems, IoT and defence health monitoring",
     text: "Multi-sensor acquisition platforms, edge intelligence and energy harvesting, including the student research group at KL University.",
   },
@@ -71,32 +79,37 @@ const personLd = {
   description={profile.headline}
   jsonLd={personLd}
 >
-  <section aria-labelledby="hero-heading">
-    <p class="eyebrow">{profile.role}, {profile.institution}</p>
-    <h1 id="hero-heading">{profile.name}</h1>
-    <p class="lead">{profile.headline}</p>
-    <div class="button-row no-print">
-      <a class="btn btn-primary" href="/research">Research</a>
-      <a class="btn" href="/publications">Publications and BibTeX</a>
-      <a class="btn" href="/cv">CV</a>
-      <a class="btn" href={profile.orcidUrl}>ORCID</a>
-      <a class="btn" href={`mailto:${profile.email}`}>Email</a>
+  <section class="hero" slot="hero" aria-labelledby="hero-heading">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <p class="hero-role">{profile.role}, {profile.institution}</p>
+        <h1 id="hero-heading" translate="no">{profile.name}</h1>
+        <p class="hero-lead">{profile.headline}</p>
+        <div class="button-row no-print">
+          <a class="btn btn-scope" href="/research">See the research</a>
+          <a class="btn btn-ghost" href="/publications">Publications</a>
+          <a class="btn btn-ghost" href="/cv">CV</a>
+        </div>
+      </div>
+      <HeroScope />
     </div>
   </section>
 
-  <section aria-label="Key figures" class="key-figures">
-    <div class="grid grid-4">
-      {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
-    </div>
+  <section aria-label="Key figures" class="key-figures grid grid-4">
+    {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
   </section>
 
   <section aria-labelledby="research-heading">
     <h2 id="research-heading">Research</h2>
-    <div class="grid">
+    <div class="showcase">
       {research.map((r) => (
-        <article class="card link-card">
-          <h3><a href={r.href}>{r.title}</a></h3>
-          <p>{r.text}</p>
+        <article class="showcase-item">
+          <div class="showcase-text">
+            <p class="meta">{r.note}</p>
+            <h3><a href={r.href}>{r.title}</a></h3>
+            <p>{r.text}</p>
+          </div>
+          <ResearchMini kind={r.kind} />
         </article>
       ))}
     </div>
@@ -129,5 +142,16 @@ const personLd = {
     <p class="after-grid">
       <a href="/publications">All {published.length} published papers, {accepted.length} accepted papers and {patents.length} patents</a>
     </p>
+  </section>
+
+  <section class="contact-band" slot="end" aria-labelledby="contact-heading">
+    <div class="container">
+      <h2 id="contact-heading">Working on storage, control or Digital Twins?</h2>
+      <p>Collaborations, invited talks, peer-review requests and student projects are welcome.</p>
+      <div class="button-row">
+        <a class="btn btn-scope" href={`mailto:${profile.email}`}>Email {profile.email}</a>
+        <a class="btn btn-ghost" href={profile.orcidUrl}>ORCID profile</a>
+      </div>
+    </div>
   </section>
 </BaseLayout>

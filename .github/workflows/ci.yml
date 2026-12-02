@@ -31,8 +31,23 @@ jobs:
       - name: Typecheck Astro and TypeScript
         run: npm run check
 
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
+
       - name: Run unit and PII-guard tests
         run: npm test
 
-      - name: Build static bundle
+      - name: Install Chromium for PDF export and browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Build static bundle and CV PDF
         run: npm run build
+
+      - name: Browser tests (axe light and dark, responsive, quality)
+        run: npm run test:e2e
+
+      - name: Lighthouse budgets
+        run: CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") npm run lhci
+
+      - name: Check links (DOIs, ORCID, internal)
+        run: npm run links

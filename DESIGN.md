@@ -4,19 +4,28 @@ Single source of truth for the visual system. Tokens live in `src/styles/global.
 
 ## Character
 
-A readable research paper that happens to be a website: serif text, quiet chrome, one teal accent. Boldness is spent on the figures, not on decoration.
+An instrument and a paper. The home page opens on an oscilloscope screen: a dark teal panel whose battery (amber) and supercapacitor (cyan) traces draw in once on load, illustrating the thesis idea that the supercapacitor absorbs fast load steps. Everything else is quiet: serif text on cool lab paper, one teal accent.
 
 ## Tokens
 
-| Token       | Light   | Dark    | Use                                |
-| ----------- | ------- | ------- | ---------------------------------- |
-| `--bg`      | #f7f5ef | #111315 | page                               |
-| `--text`    | #181a18 | #eef1f0 | body                               |
-| `--accent`  | #0f4c5c | #5ec2d6 | links, key numbers, chart series 1 |
-| `--chart-2` | #9a5b00 | #f4c66a | chart series 2                     |
-| `--chart-3` | #8a948f | #7c8783 | reference series                   |
+| Token             | Light   | Dark    | Use                                               |
+| ----------------- | ------- | ------- | ------------------------------------------------- |
+| `--bg`            | #f4f6f5 | #111315 | page                                              |
+| `--text`          | #181a18 | #eef1f0 | body                                              |
+| `--accent`        | #0f4c5c | #5ec2d6 | links, key numbers, chart series 1                |
+| `--scope`         | #0b2a30 | #0b2a30 | hero and contact band                             |
+| `--trace-cap`     | #6fd3e0 | #6fd3e0 | supercapacitor trace, primary button on the panel |
+| `--trace-battery` | #f2b544 | #f2b544 | battery trace                                     |
 
-Type: Source Serif 4 (body, headings), system sans (navigation, labels), IBM Plex Mono (code only). Numbers use tabular lining numerals.
+Type: Source Serif 4 (headings, body), system sans (navigation, labels, chart text), IBM Plex Mono 400 (course codes only).
+
+## Motion
+
+- One orchestrated moment: the scope grid fades in, the battery trace draws, the supercapacitor trace draws, a cursor sweeps once.
+- Responses to the visitor: research mini figures react on hover or focus; buttons lift 1 px.
+- Chart bars and dots grow in as they scroll into view (CSS scroll-driven animations, where supported).
+- Pages crossfade (CSS cross-document view transitions); the header stays put.
+- All motion sits inside `@media (prefers-reduced-motion: no-preference)` and is CSS only.
 
 ## Rules
 

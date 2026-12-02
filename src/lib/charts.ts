@@ -47,7 +47,7 @@ export function efficiencyChart(narrow = false): string {
       y: { label: null, domain: data.map((d) => d.name) },
       color: { domain: ["Simulation", "HIL (dSPACE)"], range: [C1, C2] },
       marks: [
-        Plot.barX(data, { x: "value", y: "name", fill: "platform" }),
+        Plot.barX(data, { x: "value", y: "name", fill: "platform", className: "grow-x" }),
         Plot.text(data, {
           x: "value",
           y: "name",
@@ -78,7 +78,13 @@ export function modeChart(narrow = false): string {
       y: { domain: [0, 100], grid: true, label: "Efficiency (%)" },
       color: { domain: ["Stateflow baseline", "Proposed RL controller"], range: [C3, C1] },
       marks: [
-        Plot.barY(rows, { fx: "mode", x: "series", y: "value", fill: "series" }),
+        Plot.barY(rows, {
+          fx: "mode",
+          x: "series",
+          y: "value",
+          fill: "series",
+          className: "grow-y",
+        }),
         Plot.text(rows, {
           fx: "mode",
           x: "series",
@@ -122,7 +128,7 @@ export function chargingChart(narrow = false): string {
               strokeOpacity: 0.4,
             }),
             Plot.dot([d], { x: "before", y: "component", fill: C3, r: 6 }),
-            Plot.dot([d], { x: "after", y: "component", fill: C1, r: 6 }),
+            Plot.dot([d], { x: "after", y: "component", fill: C1, r: 6, className: "pop" }),
             Plot.text([d], { x: "before", y: "component", text: () => `${d.before} s`, dy: -14 }),
             Plot.text([d], { x: "after", y: "component", text: () => `${d.after} s`, dy: -14 }),
           ],
@@ -163,6 +169,7 @@ export function regressionChart(narrow = false): string {
           strokeOpacity: 0.3,
         }),
         Plot.dot(d, {
+          className: "pop",
           x: "mae",
           y: "model",
           r: 6,

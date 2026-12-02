@@ -1,0 +1,56 @@
+---
+// Small decorative figures for the home research showcase. Drawn from results.json where data exists;
+// the IoT figure is a schematic. aria-hidden: the card text carries the meaning.
+import results from "../data/results.json";
+
+interface Props {
+  kind: "efficiency" | "twin" | "iot";
+}
+const { kind } = Astro.props;
+const eff = results.efficiencyProgression;
+const reg = results.regression;
+const maxLog = Math.log10(1000);
+const minLog = Math.log10(0.01);
+const xOf = (mae: number) => 20 + ((Math.log10(mae) - minLog) / (maxLog - minLog)) * 200;
+const nodes = [
+  [40, 40],
+  [40, 120],
+  [200, 40],
+  [200, 120],
+] as const;
+---
+
+<svg class={`mini mini-${kind}`} viewBox="0 0 240 160" aria-hidden="true" focusable="false">
+  {kind === "efficiency" &&
+    eff.map((d, i) => (
+      <rect
+        class:list={["mini-bar", d.platform !== "Simulation" && "mini-alt"]}
+        x="20"
+        y={22 + i * 32}
+        height="20"
+        width={(d.value / 100) * 200}
+        rx="3"
+      />
+    ))}
+  {kind === "twin" && (
+    <>
+      <line class="mini-rule" x1="20" x2="220" y1="140" y2="140" />
+      {reg.map((d, i) => (
+        <circle
+          class:list={["mini-dot", d.model.includes("selected") && "mini-pick"]}
+          cx={xOf(d.mae)}
+          cy={18 + i * 15}
+          r={d.model.includes("selected") ? 7 : 5}
+        />
+      ))}
+    </>
+  )}
+  {kind === "iot" && (
+    <>
+      {nodes.map(([x, y]) => <line class="mini-link" x1={x} y1={y} x2="120" y2="80" />)}
+      {nodes.map(([x, y]) => <circle class="mini-node" cx={x} cy={y} r="10" />)}
+      <rect class="mini-hub" x="100" y="60" width="40" height="40" rx="6" />
+      <circle class="mini-pulse" cx="120" cy="80" r="26" />
+    </>
+  )}
+</svg>

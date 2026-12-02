@@ -15,7 +15,10 @@
         "http://localhost/contact/index.html",
         "http://localhost/accessibility/index.html"
       ],
-      "numberOfRuns": 1
+      "numberOfRuns": 1,
+      "settings": {
+        "chromeFlags": "--headless=new --no-sandbox"
+      }
     },
     "assert": {
       "assertions": {

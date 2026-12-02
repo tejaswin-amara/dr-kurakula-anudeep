@@ -74,8 +74,12 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : nu
       </div>
     </header>
 
-    <main id="main-content" class="container">
-      <slot />
+    <main id="main-content">
+      <slot name="hero" />
+      <div class="container">
+        <slot />
+      </div>
+      <slot name="end" />
     </main>
 
     <footer class="site-footer">

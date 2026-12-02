@@ -2,8 +2,9 @@
 import { getCollection } from "astro:content";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { byStartDesc } from "../lib/site";
 
-const experience = (await getCollection("experience")).map((entry) => entry.data);
+const experience = byStartDesc((await getCollection("experience")).map((entry) => entry.data));
 ---
 
 <BaseLayout
@@ -17,7 +18,7 @@ const experience = (await getCollection("experience")).map((entry) => entry.data
   </p>
 
   <h2>Academic and research appointments</h2>
-  <div class="grid">
+  <div class="grid timeline">
     {experience.map((item) => (
       <article class="card">
         <h3>{item.role}, {item.institution}</h3>
