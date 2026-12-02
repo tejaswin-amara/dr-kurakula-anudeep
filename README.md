@@ -36,4 +36,4 @@ npm run deploy
 - [STRIDE Threat Model](docs/STRIDE.md)
 - [SLO Specification](docs/slo.yml)
 - [PR Verification Evidence](docs/PR_EVIDENCE.md)
-- [SHA-Pinned CI Workflow Template](docs/ci.workflow.yml) (move to `.github/workflows/ci.yml` locally once Actions are enabled)
+- [SHA-pinned CI workflow](.github/workflows/ci.yml)
