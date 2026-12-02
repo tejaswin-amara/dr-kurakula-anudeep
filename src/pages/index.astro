@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import profile from '../data/profile.json';
+import { formatDoiUrl, sortPublicationsDesc } from '../lib/bibtex';
+
+const allPubs = (await getCollection('publications')).map((entry) => entry.data);
+const featuredPubs = sortPublicationsDesc(allPubs).slice(0, 4);
+const patents = (await getCollection('patents')).map((entry) => entry.data);
+---
+
+<BaseLayout title="Academic Portfolio" description={profile.headline}>
+  <section aria-labelledby="hero-heading">
+    <p class="meta">{profile.role} &middot; {profile.institution}</p>
+    <h1 id="hero-heading">{profile.name}</h1>
+    <p class="lead">{profile.headline}</p>
+    <div class="button-row no-print">
+      <a class="btn btn-primary" href="/research/hess-protection">Explore Doctoral Research</a>
+      <a class="btn" href="/publications">Publications &amp; BibTeX</a>
+      <a class="btn" href={profile.orcidUrl} target="_blank" rel="noopener noreferrer">ORCID Profile</a>
+      <a class="btn" href={`mailto:${profile.email}`}>Email</a>
+    </div>
+  </section>
+
+  <section aria-label="Key academic metrics" style="margin-top: 2rem;">
+    <div class="grid grid-4">
+      {profile.stats.map((stat) => (
+        <div class="card">
+          <div class="stat-value">{stat.value}</div>
+          <div class="stat-label">{stat.label}</div>
+          <div class="meta">{stat.detail}</div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="bio-heading">
+    <h2 id="bio-heading">Biography</h2>
+    <p>{profile.biography}</p>
+  </section>
+
+  <section aria-labelledby="interests-heading">
+    <h2 id="interests-heading">Research Areas</h2>
+    <div class="grid grid-2">
+      {profile.researchInterests.map((interest) => (
+        <div class="card">
+          <strong>{interest}</strong>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="selected-pubs-heading">
+    <h2 id="selected-pubs-heading">Selected Publications</h2>
+    <div class="grid">
+      {featuredPubs.map((pub) => {
+        const doiUrl = formatDoiUrl(pub.doi);
+        return (
+          <article class="card">
+            <h3>
+              {pub.title}
+              {pub.award && <span class="badge-award">{pub.award}</span>}
+            </h3>
+            <p class="meta">
+              {pub.venue} ({pub.publisher}, {pub.year})
+              {doiUrl && (
+                <>
+                  {' '}&middot;{' '}
+                  <a href={doiUrl} target="_blank" rel="noopener noreferrer">DOI: {pub.doi}</a>
+                </>
+              )}
+            </p>
+          </article>
+        );
+      })}
+    </div>
+    <p style="margin-top: 1rem;">
+      <a href="/publications">View all {allPubs.length} publications and {patents.length} patents &rarr;</a>
+    </p>
+  </section>
+</BaseLayout>

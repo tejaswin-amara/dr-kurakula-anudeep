@@ -1,0 +1,69 @@
+---
+import '../styles/global.css';
+import profile from '../data/profile.json';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = profile.headline } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/research/hess-protection', label: 'Doctoral Research' },
+  { href: '/publications', label: 'Publications & Patents' },
+  { href: '/experience', label: 'Experience & Teaching' },
+  { href: '/mentorship', label: 'Mentorship' },
+  { href: '/contact', label: 'Contact' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={`${title} | ${profile.name}`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <title>{title} | {profile.name}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/">{profile.name}</a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              aria-current={currentPath === item.href ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>
+          <strong>{profile.name}</strong> &middot; {profile.role}, {profile.institution}
+        </p>
+        <p class="meta">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a> &middot;
+          <a href={profile.orcidUrl} rel="noopener noreferrer" target="_blank">ORCID {profile.orcid}</a> &middot;
+          <a href={profile.linkedinUrl} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
