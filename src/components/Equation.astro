@@ -10,7 +10,7 @@ const { tex, label } = Astro.props;
 const html = katex.renderToString(tex, { output: "mathml", displayMode: true, throwOnError: true });
 ---
 
-<div class="equation" role="group" aria-label={`Equation ${label}`} tabindex="0">
-  <div class="eq-body" set:html={html} />
+<div class="equation" role="group" aria-label={`Equation ${label}`}>
+  <div class="eq-body" tabindex="0" set:html={html} />
   <span class="eq-label">({label})</span>
 </div>

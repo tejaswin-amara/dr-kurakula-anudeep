@@ -14,7 +14,7 @@ verify:
 
 a11y:
   npm run build
-  npm run test:a11y
+  npm run test:e2e
 
 deploy:
   npm run verify

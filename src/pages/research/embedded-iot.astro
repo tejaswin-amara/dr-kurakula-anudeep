@@ -10,11 +10,11 @@ const patent = (await getCollection("patents"))
 ---
 
 <BaseLayout
-  title="Embedded Systems and IoT"
+  title="Embedded systems and IoT"
   description="Embedded multi-sensor platforms, defence asset health monitoring, and the Embedded Systems and IoT research group at KL University."
 >
   <p class="eyebrow">Research thread: Embedded systems and IoT</p>
-  <h1>Embedded Platforms, Edge Intelligence and Energy Harvesting</h1>
+  <h1>Embedded platforms, edge intelligence and energy harvesting</h1>
   <p class="lead">
     Sensing, acquisition and on-device learning on small hardware, from a defence health-monitoring
     project to the student work now led at KL University.
@@ -57,9 +57,9 @@ const patent = (await getCollection("patents"))
     {mentored.map((p) => (
       <article class="card">
         <h3>{p.title}</h3>
-        <p class="meta">{p.venue} ({p.publisher}, {p.year}) &middot; <span class="pill pill-accepted">Accepted</span></p>
+        <p class="meta">{p.venue} ({p.publisher}, {p.year}), <span class="pill pill-accepted">Accepted</span></p>
       </article>
     ))}
   </div>
-  <p style="margin-top: 1rem;"><a href="/group">Prospective students and collaborators &rarr;</a></p>
+  <p class="after-grid"><a href="/group">Prospective students and collaborators</a></p>
 </BaseLayout>

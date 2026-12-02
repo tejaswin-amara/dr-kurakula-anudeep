@@ -47,10 +47,18 @@ describe("thesis-verified results data", () => {
 });
 
 describe("build-time charts", () => {
-  it("render static SVG with no script", () => {
-    for (const svg of [efficiencyChart(), modeChart(), chargingChart(), regressionChart()]) {
-      expect(svg).toContain("<svg");
-      expect(svg).not.toContain("<script");
+  it("render static SVG with no script or inline style (strict CSP)", () => {
+    for (const narrow of [false, true]) {
+      for (const svg of [
+        efficiencyChart(narrow),
+        modeChart(narrow),
+        chargingChart(narrow),
+        regressionChart(narrow),
+      ]) {
+        expect(svg).toContain("<svg");
+        expect(svg).not.toContain("<script");
+        expect(svg).not.toMatch(/<style|\sstyle=/);
+      }
     }
   });
 });

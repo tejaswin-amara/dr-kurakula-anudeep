@@ -95,7 +95,8 @@ describe("#20 font payload", () => {
     const layout = read("src/layouts/BaseLayout.astro");
     expect(layout).not.toMatch(/ibm-plex-mono\/500/);
     expect(layout).not.toMatch(/"@fontsource-variable\/source-serif-4";/);
-    expect(layout).toMatch(/source-serif-4\/latin/);
+    expect(read("src/styles/fonts.css")).not.toMatch(/cyrillic|greek|vietnamese/);
+    expect(layout).toContain("styles/fonts.css");
   });
 });
 

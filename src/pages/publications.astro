@@ -31,10 +31,10 @@ const articleLd = {
 
 <BaseLayout
   jsonLd={articleLd}
-  title="Publications & Patents"
+  title="Publications and patents"
   description="Peer-reviewed journal articles, IEEE and Springer conference papers, Best Paper Awards, and Indian patents by Dr. Kurakula Anudeep."
 >
-  <h1>Publications &amp; Patents</h1>
+  <h1>Publications and patents</h1>
   <p class="lead">
     Peer-reviewed journal articles, international conference proceedings, and Indian patent filings
     in Hybrid Energy Storage Systems, Digital Twins, intelligent control, and edge IoT.
@@ -50,27 +50,28 @@ const articleLd = {
         </h3>
         <p class="meta">
           Application No. {patent.applicationNo}
-          {patent.grantNo && <> &middot; Grant No. {patent.grantNo}</>}
-          {' '}&middot; {patent.year}
+          {patent.grantNo && <>, Grant No. {patent.grantNo}</>}
+          , {patent.year}
         </p>
         <p>{patent.summary}</p>
       </article>
     ))}
   </div>
 
-  <h2>Journal &amp; Conference Publications ({publications.length})</h2>
+  <h2>Journal and conference papers ({publications.length})</h2>
   <div class="filter-bar no-print" role="region" aria-label="Filter publications">
     <button type="button" class="btn filter-btn" data-filter="all" aria-pressed="true">All ({publications.length})</button>
     <button type="button" class="btn filter-btn" data-filter="journal" aria-pressed="false">Journals</button>
     <button type="button" class="btn filter-btn" data-filter="conference" aria-pressed="false">Conferences</button>
-    <button type="button" class="btn filter-btn" data-filter="award" aria-pressed="false">Award-Winning</button>
+    <button type="button" class="btn filter-btn" data-filter="award" aria-pressed="false">Award-winning</button>
     <input
       id="pub-search"
       type="search"
-      placeholder="Filter by keyword, venue, or year..."
+      placeholder="Keyword, venue or year…"
       aria-label="Filter publications by keyword"
     />
   </div>
+  <p id="pub-status" class="meta" aria-live="polite"></p>
 
   <div id="pub-list" class="grid">
     {publications.map((pub) => {
@@ -90,8 +91,7 @@ const articleLd = {
           </h3>
           <p class="meta">{pub.authors}</p>
           <p class="meta">
-            <strong>{pub.venue}</strong> &middot; {pub.publisher} ({pub.year}) &middot;{' '}
-            {pub.status.replace('-', ' ')}
+            <strong>{pub.venue}</strong>, {pub.publisher} ({pub.year}), {pub.status.replace('-', ' ')}
           </p>
           <ul class="tag-list">
             {pub.tags.map((tag) => (
@@ -100,9 +100,7 @@ const articleLd = {
           </ul>
           <div class="button-row no-print">
             {doiUrl && (
-              <a class="btn" href={doiUrl} target="_blank" rel="noopener noreferrer">
-                DOI: {pub.doi}
-              </a>
+              <a class="btn" href={doiUrl} title={pub.doi} aria-label={`DOI ${pub.doi}`}>DOI</a>
             )}
             <button type="button" class="btn copy-bibtex-btn" data-bibtex={pub.bibtex}>
               Copy BibTeX
@@ -113,58 +111,57 @@ const articleLd = {
     })}
   </div>
 
-  <p id="pub-empty" class="meta" hidden>No publications match the current filter.</p>
+  <p id="pub-empty" class="meta" hidden>No papers match. Clear the search box or choose All.</p>
 
   <script>
+    // Filter state lives in the URL (?type=journal&q=twin) so it survives refresh and sharing.
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
     const cards = Array.from(document.querySelectorAll<HTMLElement>('.pub-card'));
-    const searchInput = document.getElementById('pub-search');
-    const emptyMsg = document.getElementById('pub-empty');
-    let activeFilter = 'all';
+    const search = document.getElementById('pub-search') as HTMLInputElement;
+    const status = document.getElementById('pub-status') as HTMLElement;
+    const emptyMsg = document.getElementById('pub-empty') as HTMLElement;
+    const params = new URLSearchParams(location.search);
+    let activeFilter = params.get('type') ?? 'all';
+    if (!buttons.some((b) => b.dataset.filter === activeFilter)) activeFilter = 'all';
+    search.value = params.get('q') ?? '';
 
-    function applyFilter() {
-      const query =
-        searchInput instanceof HTMLInputElement ? searchInput.value.trim().toLowerCase() : '';
-      let visibleCount = 0;
-
+    function apply() {
+      const query = search.value.trim().toLowerCase();
+      let shown = 0;
       for (const card of cards) {
         const typeMatch =
           activeFilter === 'all' ||
-          (activeFilter === 'award'
-            ? card.dataset.award === 'true'
-            : card.dataset.type === activeFilter);
-        const queryMatch = !query || (card.dataset.search ?? '').includes(query);
-        const show = typeMatch && queryMatch;
-        card.hidden = !show;
-        if (show) visibleCount += 1;
+          (activeFilter === 'award' ? card.dataset.award === 'true' : card.dataset.type === activeFilter);
+        card.hidden = !(typeMatch && (card.dataset.search ?? '').includes(query));
+        if (!card.hidden) shown += 1;
       }
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === activeFilter));
+      emptyMsg.hidden = shown > 0;
+      status.textContent = `${shown} of ${cards.length} papers shown`;
 
-      if (emptyMsg) emptyMsg.hidden = visibleCount > 0;
+      const next = new URLSearchParams();
+      if (activeFilter !== 'all') next.set('type', activeFilter);
+      if (query) next.set('q', search.value.trim());
+      const qs = next.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
     }
 
-    for (const btn of buttons) {
-      btn.addEventListener('click', () => {
-        activeFilter = btn.dataset.filter ?? 'all';
-        for (const other of buttons) {
-          other.setAttribute('aria-pressed', String(other === btn));
-        }
-        applyFilter();
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        activeFilter = b.dataset.filter ?? 'all';
+        apply();
       });
     }
-
-    searchInput?.addEventListener('input', applyFilter);
+    search.addEventListener('input', apply);
+    apply();
 
     for (const copyBtn of document.querySelectorAll<HTMLButtonElement>('.copy-bibtex-btn')) {
       copyBtn.addEventListener('click', async () => {
-        const bibtex = copyBtn.dataset.bibtex ?? '';
         try {
-          await navigator.clipboard.writeText(bibtex);
-          copyBtn.textContent = 'Copied BibTeX';
-          setTimeout(() => {
-            copyBtn.textContent = 'Copy BibTeX';
-          }, 1800);
+          await navigator.clipboard.writeText(copyBtn.dataset.bibtex ?? '');
+          status.textContent = 'BibTeX copied to the clipboard.';
         } catch {
-          copyBtn.textContent = 'Clipboard unavailable';
+          status.textContent = 'Could not copy. Select the DOI page and use its citation export instead.';
         }
       });
     }

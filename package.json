@@ -5,18 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/export-cv-pdf.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "biome check .",
     "format": "biome format --write .",
     "test": "vitest run",
-    "test:a11y": "playwright test",
     "og": "node scripts/make-og.mjs",
-    "export:cv": "node scripts/export-cv-pdf.mjs",
     "knip": "knip",
     "verify": "npm run lint && npm run check && npm test && npm run build",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/source-serif-4": "^5.3.1",

@@ -8,21 +8,21 @@ import { chargingChart, efficiencyChart, modeChart } from "../../lib/charts";
 
 const eff = results.efficiencyProgression;
 const legendEff = [
-  { label: "Simulation", color: "var(--chart-1)" },
-  { label: "Hardware-in-the-Loop", color: "var(--chart-2)" },
-];
+  { label: "Simulation", series: 1 },
+  { label: "Hardware-in-the-Loop", series: 2 },
+] as const;
 const legendMode = [
-  { label: "Stateflow baseline", color: "var(--chart-3)" },
-  { label: "Proposed RL controller", color: "var(--chart-1)" },
-];
+  { label: "Stateflow baseline", series: 3 },
+  { label: "Proposed RL controller", series: 1 },
+] as const;
 const legendCharge = [
-  { label: "Passive topology", color: "var(--chart-3)" },
-  { label: "Proposed controller", color: "var(--chart-1)" },
-];
+  { label: "Passive topology", series: 3 },
+  { label: "Proposed controller", series: 1 },
+] as const;
 ---
 
 <BaseLayout
-  title="Doctoral Research: HESS Protection"
+  title="Doctoral research: HESS protection"
   description="Dual-layered electrical and physical protection framework for battery-supercapacitor Hybrid Energy Storage Systems in electric vehicles."
 >
   <p class="eyebrow">Ph.D. thesis, Department of EEE, BITS Pilani, Hyderabad Campus (2026)</p>
@@ -33,7 +33,7 @@ const legendCharge = [
     Systems (CAS), Hyderabad.
   </p>
 
-  <div class="grid grid-4" style="margin: 1.5rem 0;">
+  <div class="grid grid-4 stats">
     <StatTile value={`${eff[3].value}%`} label="Average HIL efficiency" detail="Fuzzy-RL, Chapter 4" />
     <StatTile value="41.23 → 31.09%" label="Battery current share" detail="Passive vs Fuzzy-RL transient" />
     <StatTile value="70 s / 0.15 s" label="Time to full SOC" detail="Battery / supercapacitor, simulation" />
@@ -84,6 +84,7 @@ const legendCharge = [
     number="1"
     title="Energy-management efficiency from the passive topology to Fuzzy-RL control."
     svg={efficiencyChart()}
+    svgNarrow={efficiencyChart(true)}
     alt="Horizontal bar chart. Passive topology 77.69 percent, standalone fuzzy 88.586 percent, Fuzzy-RL 100 percent in simulation and 97.34 percent in hardware-in-the-loop."
     source="Thesis Chapter 4. Simulation reaches 100% under ideal conditions; 97.34% is the average on dSPACE hardware."
     legend={legendEff}
@@ -109,7 +110,8 @@ const legendCharge = [
     number="2"
     title="Time to full state of charge, passive topology versus the proposed controller."
     svg={chargingChart()}
-    alt="Dumbbell chart on a logarithmic scale. Battery 200 seconds reduced to 70 seconds. Supercapacitor 10 seconds reduced to 0.15 seconds."
+    svgNarrow={chargingChart(true)}
+    alt="Two dumbbell charts, one per component. Battery 200 seconds reduced to 70 seconds. Supercapacitor 10 seconds reduced to 0.15 seconds."
     source="Thesis Chapter 5, Table 5.1 (MATLAB/Simulink 2023b simulation)."
     legend={legendCharge}
     table={{
@@ -130,6 +132,7 @@ const legendCharge = [
     number="3"
     title="Efficiency by operating mode, Stateflow baseline versus the proposed controller."
     svg={modeChart()}
+    svgNarrow={modeChart(true)}
     alt="Grouped bar chart. G2V 68 to 84 percent. V2G 62 to 94 percent. EV traction 80 to 95 percent. PV-integrated 66 to 97 percent."
     source="Thesis abstract and Chapter 6. Values are rounded as reported in the abstract."
     legend={legendMode}
@@ -195,5 +198,5 @@ const legendCharge = [
     <li>Energy Storage, Wiley (2026), DDPG protection and coordination.</li>
     <li>Energy Technology, Wiley (2026), review of hybrid storage topologies.</li>
   </ul>
-  <p><a href="/publications">Full list with DOIs and BibTeX &rarr;</a></p>
+  <p><a href="/publications">Full list with DOIs and BibTeX</a></p>
 </BaseLayout>

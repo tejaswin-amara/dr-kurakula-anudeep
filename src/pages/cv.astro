@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { sortPublicationsDesc } from "../lib/bibtex";
+import { cvPdfPath as pdfPath } from "../lib/site";
 
 const experience = (await getCollection("experience")).map((entry) => entry.data);
 const patents = (await getCollection("patents")).map((entry) => entry.data);
@@ -12,21 +13,24 @@ const publications = sortPublicationsDesc(
 ---
 
 <BaseLayout
-  title="Curriculum Vitae"
-  description="Sanitized public academic Curriculum Vitae for Dr. Kurakula Anudeep."
+  title="Curriculum vitae"
+  description="Public academic curriculum vitae of Dr. Kurakula Anudeep."
 >
-  <div class="no-print" style="margin-bottom: 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
-    <button type="button" class="btn btn-primary" id="print-cv-btn">Print / Save as PDF</button>
-    <a class="btn" href="/publications">BibTeX &amp; DOIs</a>
-  </div>
-
-  <header style="margin-bottom: 1.5rem;">
+  <header class="cv-header">
     <h1>{profile.name}</h1>
-    <p><strong>{profile.role}</strong> &middot; {profile.institution}</p>
-    <p class="meta">
-      {profile.location} &middot; {profile.email} &middot; ORCID: {profile.orcid} &middot; linkedin.com/in/anudeepkurakula
-    </p>
+    <p><strong>{profile.role}</strong>, {profile.institution}</p>
+    <ul class="cv-contact meta">
+      <li>{profile.location}</li>
+      <li>{profile.email}</li>
+      <li>ORCID {profile.orcid}</li>
+      <li>linkedin.com/in/anudeepkurakula</li>
+    </ul>
   </header>
+
+  <div class="button-row no-print">
+    <a class="btn btn-primary" href={pdfPath} download>Download CV (PDF)</a>
+    <a class="btn" href="/publications">BibTeX and DOIs</a>
+  </div>
 
   <section>
     <h2>Biography</h2>
@@ -38,7 +42,7 @@ const publications = sortPublicationsDesc(
     <ul>
       {profile.education.map((edu) => (
         <li>
-          <strong>{edu.degree}</strong>, {edu.institution} ({edu.period}) &mdash; {edu.grade}.
+          <strong>{edu.degree}</strong>, {edu.institution} ({edu.period}), {edu.grade}.
           {edu.thesis && <> Thesis: <em>{edu.thesis}</em>.</>}
         </li>
       ))}
@@ -46,9 +50,9 @@ const publications = sortPublicationsDesc(
   </section>
 
   <section>
-    <h2>Academic &amp; Research Experience</h2>
+    <h2>Academic and research experience</h2>
     {experience.map((item) => (
-      <div style="margin-bottom: 1rem;">
+      <div class="cv-entry">
         <p><strong>{item.role}</strong>, {item.institution} ({item.period})</p>
         <ul>
           {item.highlights.map((bullet) => (
@@ -72,27 +76,26 @@ const publications = sortPublicationsDesc(
   </section>
 
   <section>
-    <h2>Selected Publications</h2>
+    <h2>Publications</h2>
     <ol>
       {publications.map((pub) => (
         <li>
           {pub.authors}, &ldquo;{pub.title},&rdquo; <em>{pub.venue}</em> ({pub.publisher}, {pub.year})
           {pub.doi ? `, DOI: ${pub.doi}` : ''}
-          {pub.award ? ` — ${pub.award}` : ''}.
+          {pub.award ? `, ${pub.award}` : ''}
+          {pub.status !== 'published' ? ` (${pub.status.replace('-', ' ')})` : ''}.
         </li>
       ))}
     </ol>
   </section>
 
   <section>
-    <h2>Grants &amp; Awards</h2>
+    <h2>Grants and awards</h2>
     <ul>
-      <li><strong>Best Paper Awards:</strong> IEEE ICEFEET 2024 (NIT Patna); Springer ICDSA 2026 (MNIT Jaipur).</li>
-      <li><strong>Research Seed Funding:</strong> ₹1,00,000 for <em>"Implementation of OFDM Based Transmitter and Receiver in FPGA"</em> (Kandula Group of Educational Institutions).</li>
+      {profile.recognition.map((r) => (
+        <li><strong>{r.amount ? `${r.title} (${r.amount})` : r.title}:</strong> {r.detail}.</li>
+      ))}
     </ul>
   </section>
 
-  <script>
-    document.getElementById('print-cv-btn')?.addEventListener('click', () => window.print());
-  </script>
 </BaseLayout>

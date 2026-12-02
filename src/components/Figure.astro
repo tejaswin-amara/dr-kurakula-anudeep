@@ -3,21 +3,26 @@ interface Props {
   number: string;
   title: string;
   svg: string;
+  /** Narrow (phone) rendering of the same chart; shown below 40rem. */
+  svgNarrow?: string;
   alt: string;
   source: string;
-  legend?: { label: string; color: string }[];
+  legend?: readonly { label: string; series: 1 | 2 | 3 }[];
   table?: { head: string[]; rows: (string | number)[][] };
 }
-const { number, title, svg, alt, source, legend, table } = Astro.props;
+const { number, title, svg, svgNarrow, alt, source, legend, table } = Astro.props;
 ---
 
 <figure class="figure card">
   <figcaption><strong>Figure {number}.</strong> {title}</figcaption>
-  <div class="chart" role="img" aria-label={alt} set:html={svg} />
+  <div class="chart-group" role="img" aria-label={alt}>
+    <div class:list={["chart", svgNarrow && "chart-wide"]} set:html={svg} />
+    {svgNarrow && <div class="chart chart-narrow" set:html={svgNarrow} />}
+  </div>
   {legend && (
     <ul class="legend" aria-label="Legend">
       {legend.map((item) => (
-        <li><span class="swatch" style={`background:${item.color}`}></span>{item.label}</li>
+        <li><span class={`swatch swatch-${item.series}`}></span>{item.label}</li>
       ))}
     </ul>
   )}

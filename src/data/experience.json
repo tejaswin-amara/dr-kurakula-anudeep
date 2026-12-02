@@ -14,20 +14,6 @@
     ]
   },
   {
-    "id": "bits-phd-ta",
-    "role": "Ph.D. Research Scholar & Teaching Assistant",
-    "department": "Department of Electrical & Electronics Engineering",
-    "institution": "BITS Pilani, Hyderabad Campus",
-    "location": "Hyderabad, India",
-    "period": "Sep 2021 – Nov 2026",
-    "category": "research",
-    "highlights": [
-      "Conducted doctoral research on internal electrical protection, intelligent power coordination (Fuzzy-RL, DDPG), and physical ROCASIN Digital Twin health monitoring for EV battery–supercapacitor HESS.",
-      "Validated control strategies in real time on dSPACE RTI 1202 MicroLabBox and ESP32 + ThingSpeak Hardware-in-the-Loop testbeds.",
-      "Served as Teaching Assistant across ten semesters for Embedded System Design, Microprocessors & Interfacing, Digital Design, and Electrical Machines."
-    ]
-  },
-  {
     "id": "drdo-cars-jrf",
     "role": "Junior Research Fellow (DRDO-CARS)",
     "department": "Sponsored Research & Consultancy Division / Dept. of Mechanical Engineering",
@@ -39,6 +25,20 @@
       "Worked on the DRDO-CARS project 'Design and Development of a Multi Sensor System for Health Monitoring of Defence Stored Article' under Prof. Sandip S. Deshmukh.",
       "Built embedded multi-sensor acquisition nodes using Raspberry Pi, STM32 NucleoL432KC, Arduino, ESP32, and Embedded C.",
       "Trained and benchmarked predictive maintenance models (XGBoost, SVM, LSTM, ANN, Decision Tree, Random Forest) and co-invented a granted Digital Twin patent."
+    ]
+  },
+  {
+    "id": "bits-phd-ta",
+    "role": "Ph.D. Research Scholar & Teaching Assistant",
+    "department": "Department of Electrical & Electronics Engineering",
+    "institution": "BITS Pilani, Hyderabad Campus",
+    "location": "Hyderabad, India",
+    "period": "Sep 2021 – Nov 2026",
+    "category": "research",
+    "highlights": [
+      "Conducted doctoral research on internal electrical protection, intelligent power coordination (Fuzzy-RL, DDPG), and physical ROCASIN Digital Twin health monitoring for EV battery–supercapacitor HESS.",
+      "Validated control strategies in real time on dSPACE RTI 1202 MicroLabBox and ESP32 + ThingSpeak Hardware-in-the-Loop testbeds.",
+      "Served as Teaching Assistant across ten semesters for Embedded System Design, Microprocessors & Interfacing, Digital Design, and Electrical Machines."
     ]
   },
   {

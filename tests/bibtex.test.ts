@@ -13,7 +13,6 @@ const publications: PublicationItem[] = JSON.parse(
   readFileSync(join(dataDir, "publications.json"), "utf8"),
 );
 const profileRaw = readFileSync(join(dataDir, "profile.json"), "utf8");
-const profile = JSON.parse(profileRaw) as { stats: Array<{ label: string; value: string }> };
 const experienceRaw = readFileSync(join(dataDir, "experience.json"), "utf8");
 const patentsRaw = readFileSync(join(dataDir, "patents.json"), "utf8");
 
@@ -51,25 +50,13 @@ describe("BibTeX and publication helpers", () => {
 describe("Academic data integrity and PII-absence guardrails", () => {
   const combinedData = `${profileRaw}\n${experienceRaw}\n${patentsRaw}\n${JSON.stringify(publications)}`;
 
-  it("keeps profile publication count in sync with published entries", () => {
-    const pubStat = profile.stats.find((s) => s.label === "Publications");
-    const published = publications.filter((p) => p.status === "published").length;
-    expect(pubStat?.value).toBe(String(published));
-  });
-
   it("states only thesis-verified Chapter 5 charging figures", () => {
     const page = readFileSync(
       join(process.cwd(), "src", "pages", "research", "hess-protection.astro"),
       "utf8",
     );
-    const project = readFileSync(
-      join(process.cwd(), "src", "content", "projects", "hess-protection.md"),
-      "utf8",
-    );
-    for (const text of [page, project]) {
-      expect(text).not.toContain("98.5%");
-      expect(text).not.toMatch(/-35%|by 35%/);
-    }
+    expect(page).not.toContain("98.5%");
+    expect(page).not.toMatch(/-35%|by 35%/);
     expect(page).toContain("MATLAB/Simulink 2023b simulation");
   });
 

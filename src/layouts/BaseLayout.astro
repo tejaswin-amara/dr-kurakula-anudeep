@@ -1,7 +1,6 @@
 ---
-import "@fontsource-variable/source-serif-4";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/fonts.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
 import "../styles/global.css";
 import serifUrl from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
 import profile from "../data/profile.json";
@@ -11,9 +10,11 @@ interface Props {
   title: string;
   description?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Keep the page out of search results (404). */
+  noindex?: boolean;
 }
 
-const { title, description = profile.headline, jsonLd } = Astro.props;
+const { title, description = profile.headline, jsonLd, noindex = false } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 const canonical = new URL(currentPath, Astro.site).href;
 const fullTitle = `${title} | ${profile.name}`;
@@ -31,7 +32,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : nu
     <meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)" />
     <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap.xml" />
     <meta property="og:site_name" content={profile.name} />
@@ -84,8 +85,8 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : nu
         </p>
         <ul class="footer-links">
           <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
-          <li><a href={profile.orcidUrl} rel="noopener noreferrer" target="_blank">ORCID {profile.orcid}</a></li>
-          <li><a href={profile.linkedinUrl} rel="noopener noreferrer" target="_blank">LinkedIn</a></li>
+          <li><a href={profile.orcidUrl}>ORCID {profile.orcid}</a></li>
+          <li><a href={profile.linkedinUrl}>LinkedIn</a></li>
           <li><a href="/accessibility">Accessibility</a></li>
         </ul>
       </div>

@@ -10,6 +10,31 @@ const published = sortPublicationsDesc(allPubs.filter((p) => p.status === "publi
 const featuredPubs = published.slice(0, 4);
 const accepted = allPubs.filter((p) => p.status === "accepted");
 const patents = (await getCollection("patents")).map((entry) => entry.data);
+const underReview = allPubs.filter((p) => p.status === "under-review");
+const granted = patents.filter((p) => p.status === "granted");
+const awards = profile.recognition.filter((r) => r.kind === "award");
+const grant = profile.recognition.find((r) => r.kind === "grant");
+if (!grant) throw new Error("profile.json: recognition needs a grant entry");
+
+// Key figures are derived from the data files, so they cannot drift from the lists.
+const stats = [
+  {
+    value: String(published.length),
+    label: "Published papers",
+    detail: `Plus ${accepted.length} accepted and ${underReview.length} under review`,
+  },
+  {
+    value: String(patents.length),
+    label: "Indian patents",
+    detail: `${granted.length} granted (No. ${granted.map((p) => p.grantNo).join(", ")}), ${patents.length - granted.length} filed`,
+  },
+  {
+    value: String(awards.length),
+    label: "Best paper awards",
+    detail: awards.map((a) => a.title.replace("Best Paper Award, ", "")).join(" and "),
+  },
+  { value: grant.amount ?? "", label: "Research seed grant", detail: grant.short },
+];
 
 const research = [
   {
@@ -41,23 +66,27 @@ const personLd = {
 };
 ---
 
-<BaseLayout title="Academic Portfolio" description={profile.headline} jsonLd={personLd}>
+<BaseLayout
+  title="Hybrid energy storage, Digital Twins and EV protection"
+  description={profile.headline}
+  jsonLd={personLd}
+>
   <section aria-labelledby="hero-heading">
     <p class="eyebrow">{profile.role}, {profile.institution}</p>
     <h1 id="hero-heading">{profile.name}</h1>
     <p class="lead">{profile.headline}</p>
     <div class="button-row no-print">
       <a class="btn btn-primary" href="/research">Research</a>
-      <a class="btn" href="/publications">Publications &amp; BibTeX</a>
+      <a class="btn" href="/publications">Publications and BibTeX</a>
       <a class="btn" href="/cv">CV</a>
-      <a class="btn" href={profile.orcidUrl} target="_blank" rel="noopener noreferrer">ORCID</a>
+      <a class="btn" href={profile.orcidUrl}>ORCID</a>
       <a class="btn" href={`mailto:${profile.email}`}>Email</a>
     </div>
   </section>
 
-  <section aria-label="Key figures" style="margin-top: 2rem;">
+  <section aria-label="Key figures" class="key-figures">
     <div class="grid grid-4">
-      {profile.stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
+      {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
     </div>
   </section>
 
@@ -91,14 +120,14 @@ const personLd = {
             </h3>
             <p class="meta">
               {pub.venue} ({pub.publisher}, {pub.year})
-              {doiUrl && (<> &middot; <a href={doiUrl} target="_blank" rel="noopener noreferrer">DOI: {pub.doi}</a></>)}
+              {doiUrl && (<>. <a href={doiUrl}>DOI {pub.doi}</a></>)}
             </p>
           </article>
         );
       })}
     </div>
-    <p style="margin-top: 1rem;">
-      <a href="/publications">All {published.length} published papers, {accepted.length} accepted papers and {patents.length} patents &rarr;</a>
+    <p class="after-grid">
+      <a href="/publications">All {published.length} published papers, {accepted.length} accepted papers and {patents.length} patents</a>
     </p>
   </section>
 </BaseLayout>

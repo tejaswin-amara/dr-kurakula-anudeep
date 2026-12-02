@@ -7,3 +7,6 @@ export const nav = [
   { href: "/cv", label: "CV" },
   { href: "/contact", label: "Contact" },
 ] as const;
+
+/** Built by scripts/export-cv-pdf.mjs after astro build. */
+export const cvPdfPath = "/cv/Kurakula_Anudeep_CV.pdf";

@@ -90,3 +90,46 @@ test("#27 strict CSP with no violations", async ({ page }) => {
     page.removeAllListeners("console");
   }
 });
+
+test("skip link is readable when focused (dark)", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const colors = await page.$eval(".skip-link", (e) => [
+    getComputedStyle(e).color,
+    getComputedStyle(e).backgroundColor,
+  ]);
+  expect(colors[0]).not.toBe("rgb(255, 255, 255)");
+});
+
+test("equation number never overlaps the equation on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/research/hess-protection");
+  for (const eq of await page.locator(".equation").all()) {
+    const body = await eq.locator(".eq-body").boundingBox();
+    const label = await eq.locator(".eq-label").boundingBox();
+    expect(body && label && body.x + body.width <= label.x + 1).toBe(true);
+  }
+});
+
+test("chart labels are not clipped on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const r of ["/research/hess-protection", "/research/component-digital-twin"]) {
+    await page.goto(r);
+    const clipped = await page.$$eval(".chart-narrow svg", (svgs) =>
+      svgs.flatMap((svg) => {
+        const box = svg.getBoundingClientRect();
+        return [...svg.querySelectorAll("text")]
+          .filter((t) => t.getBoundingClientRect().left < box.left - 0.5)
+          .map((t) => t.textContent);
+      }),
+    );
+    expect(clipped, r).toEqual([]);
+  }
+});
+
+test("patent details have no stray spacing", async ({ page }) => {
+  await page.goto("/publications");
+  const text = (await page.locator("main").innerText()).replace(/\s+/g, " ");
+  expect(text).not.toMatch(/ ,/);
+});

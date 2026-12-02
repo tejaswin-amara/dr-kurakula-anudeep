@@ -7,6 +7,7 @@
   --border: #dcdfd8;
   --accent: #0f4c5c;
   --accent-soft: #e6f0f2;
+  --on-accent: #ffffff;
   --award: #7c4d00;
   --award-bg: #fdf3dc;
   --radius: 8px;
@@ -32,6 +33,7 @@
     --chart-2: #f4c66a;
     --chart-3: #7c8783;
     --accent-soft: #172a30;
+    --on-accent: #111315;
     --award: #f4c66a;
     --award-bg: #2f240f;
   }
@@ -78,7 +80,7 @@ body {
   left: -9999px;
   top: 0;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   padding: 0.5rem 1rem;
   z-index: 100;
 }
@@ -202,7 +204,7 @@ a {
 }
 .btn-primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 .btn:hover {
@@ -292,28 +294,19 @@ th {
 }
 .filter-bar input[type="search"] {
   flex: 1 1 15rem;
+  font: inherit;
+  font-family: var(--font-sans);
+  font-size: max(1rem, 16px);
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
   color: var(--text);
-  font-size: 0.92rem;
 }
 .filter-btn[aria-pressed="true"] {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
-}
-
-.chart-wrap {
-  overflow-x: auto;
-  margin: 1rem 0;
-}
-.chart-svg {
-  width: 100%;
-  max-width: 680px;
-  height: auto;
-  display: block;
 }
 
 footer.site-footer {
@@ -439,6 +432,17 @@ thead th {
   max-width: 100%;
   height: auto;
   display: block;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+.chart svg text,
+.chart svg tspan {
+  white-space: pre;
+}
+.chart-narrow svg {
+  font-size: 12px;
 }
 .legend {
   list-style: none;
@@ -477,7 +481,6 @@ summary {
   padding: 0.75rem 1rem;
   background: var(--surface-muted);
   border-radius: var(--radius);
-  overflow-x: auto;
 }
 .equation math {
   font-size: 1.2rem;
@@ -504,10 +507,6 @@ summary:focus-visible {
 }
 nav.site-nav {
   gap: 0.4rem 1.1rem;
-}
-
-.chart svg {
-  min-width: 34rem;
 }
 
 /* Interface guidelines (Vercel web-interface-guidelines, MIT): anchors, numerals, targets */
@@ -558,6 +557,7 @@ summary,
 
 .eq-body {
   min-width: 0;
+  overflow-x: auto;
 }
 .eq-label {
   flex: none;
@@ -565,4 +565,68 @@ summary,
 
 .table-wrap {
   overflow-x: auto;
+}
+
+/* Audit fixes, December 2026 (docs/FIX_PLAN.md) */
+@media (max-width: 40rem) {
+  /* Two-row nav on phones: let it scroll away instead of covering the page (#7). */
+  header.site-header {
+    position: static;
+  }
+  html {
+    scroll-padding-top: 1rem;
+  }
+}
+.card > :last-child {
+  margin-bottom: 0;
+}
+.key-figures,
+.stats {
+  margin-block: 1.5rem;
+}
+.after-grid {
+  margin-top: 1rem;
+}
+.after-lead {
+  margin-top: 1.5rem;
+}
+.card-title {
+  border: 0;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 1.25rem;
+}
+.cv-header {
+  margin-bottom: 1rem;
+}
+.cv-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  list-style: none;
+  padding: 0;
+}
+.cv-entry {
+  margin-bottom: 1rem;
+}
+.swatch-1 {
+  background: var(--chart-1);
+}
+.swatch-2 {
+  background: var(--chart-2);
+}
+.swatch-3 {
+  background: var(--chart-3);
+}
+/* Wide chart on desktop, narrow chart on phones (#24); both are static SVG. */
+.chart-narrow {
+  display: none;
+}
+@media (max-width: 40rem) {
+  .chart-wide {
+    display: none;
+  }
+  .chart-narrow {
+    display: block;
+  }
 }

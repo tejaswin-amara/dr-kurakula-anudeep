@@ -21,14 +21,14 @@ const fmt = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 4 
   description="A component Digital Twin for ROCASIN rubber: dynamic mechanical analysis, a regression benchmark and a Safe, Caution, Danger health index."
 >
   <p class="eyebrow">Research thread: Digital Twin and predictive maintenance</p>
-  <h1>A Component Digital Twin for a Protective Casing</h1>
+  <h1>A component Digital Twin for a protective casing</h1>
   <p class="lead">
     The doctoral thesis protects a battery–supercapacitor pack from the outside as well as the
     inside. ROCASIN rubber houses the cells, and a Digital Twin tracks how its stiffness changes so
     that maintenance can be planned before damage spreads to the cells.
   </p>
 
-  <div class="grid grid-4" style="margin: 1.5rem 0;">
+  <div class="grid grid-4 stats">
     <StatTile value="0.0258" label="Mean absolute error" detail="Random Forest" />
     <StatTile value="0.0049" label="Mean squared error" detail="Random Forest" />
     <StatTile value="0.0013–0.0088" label="Synchronisation error" detail="Physical vs virtual" />
@@ -63,11 +63,12 @@ const fmt = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 4 
     number="1"
     title="Mean absolute error of eight regression models on the ROCASIN data."
     svg={regressionChart()}
+    svgNarrow={regressionChart(true)}
     alt="Dot plot on a logarithmic scale of mean absolute error. Linear regression 647.793, polynomial 284.696, support vector machine 148.893, LSTM 20.417, neural network 13.704, XGBoost 4.809, decision tree 0.05, random forest 0.0258."
     source="Thesis Chapter 7, Table 7.2."
     legend={[
-      { label: "Other models", color: "var(--chart-3)" },
-      { label: "Selected model", color: "var(--chart-1)" },
+      { label: "Other models", series: 3 },
+      { label: "Selected model", series: 1 },
     ]}
     table={{
       head: ["Model", "Split", "MSE", "MAE", "R²"],
@@ -112,7 +113,7 @@ const fmt = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 4 
       <li>
         {icdsa.title}. {icdsa.venue} ({icdsa.publisher}, {icdsa.year}).
         {icdsa.award && <strong> {icdsa.award}.</strong>}
-        {icdsa.doi && <> <a href={formatDoiUrl(icdsa.doi) ?? "#"} target="_blank" rel="noopener noreferrer">DOI {icdsa.doi}</a></>}
+        {icdsa.doi && <> <a href={formatDoiUrl(icdsa.doi) ?? "#"}>DOI {icdsa.doi}</a></>}
       </li>
     )}
     {patent && (
@@ -123,5 +124,5 @@ const fmt = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 4 
       </li>
     )}
   </ul>
-  <p><a href="/research/hess-protection">Back to the doctoral research &rarr;</a></p>
+  <p><a href="/research/hess-protection">Back to the doctoral research</a></p>
 </BaseLayout>

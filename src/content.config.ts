@@ -1,5 +1,5 @@
 import { defineCollection } from "astro:content";
-import { file, glob } from "astro/loaders";
+import { file } from "astro/loaders";
 import { z } from "astro/zod";
 
 const publications = defineCollection({
@@ -47,16 +47,4 @@ const experience = defineCollection({
   }),
 });
 
-const projects = defineCollection({
-  loader: glob({ base: "./src/content/projects", pattern: "**/*.md" }),
-  schema: z.object({
-    title: z.string(),
-    subtitle: z.string(),
-    period: z.string(),
-    institution: z.string(),
-    tags: z.array(z.string()),
-    featured: z.boolean().default(false),
-  }),
-});
-
-export const collections = { publications, patents, experience, projects };
+export const collections = { publications, patents, experience };

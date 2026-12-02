@@ -15,7 +15,7 @@ npm run dev
 
 ```bash
 npm run verify      # Biome lint/format + Astro typecheck + Vitest unit/PII tests + production build
-npm run test:a11y   # Playwright + axe-core WCAG 2.2 AA audit across all 10 routes
+npm run test:e2e    # Playwright: axe WCAG 2.2 AA (light + dark), responsive, quality checks
 npm run knip        # Dead file and unused export check
 npm run og          # Regenerate public/og.png (needs Playwright Chromium)
 ```

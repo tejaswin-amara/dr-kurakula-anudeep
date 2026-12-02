@@ -15,7 +15,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
   <div class="grid grid-2">
     <div class="card">
-      <h2>Institutional Affiliation</h2>
+      <h2>Affiliation</h2>
       <p><strong>{profile.name}</strong></p>
       <p>{profile.role}</p>
       <p>{profile.institution}</p>
@@ -23,7 +23,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </div>
 
     <div class="card">
-      <h2>Direct Channels</h2>
+      <h2>Email and profiles</h2>
       <ul>
         <li>
           <strong>Email:</strong>{' '}
@@ -31,16 +31,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </li>
         <li>
           <strong>ORCID:</strong>{' '}
-          <a href={profile.orcidUrl} target="_blank" rel="noopener noreferrer">{profile.orcid}</a>
+          <a href={profile.orcidUrl}>{profile.orcid}</a>
         </li>
         <li>
           <strong>LinkedIn:</strong>{' '}
-          <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer">linkedin.com/in/anudeepkurakula</a>
+          <a href={profile.linkedinUrl}>linkedin.com/in/anudeepkurakula</a>
         </li>
       </ul>
-      <p class="meta">
-        Tip: Use your browser's Print function on any page for a clean, formatted summary sheet.
-      </p>
     </div>
   </div>
 </BaseLayout>
