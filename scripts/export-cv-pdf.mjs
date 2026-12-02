@@ -1,7 +1,14 @@
 // Renders dist/cv/index.html to dist/cv/Kurakula_Anudeep_CV.pdf after `astro build`.
 // Uses Playwright's Chromium when available; in minimal build containers without browser
 // shared libraries (such as Cloudflare Workers Builds), generates an A4 PDF directly from src/data.
-import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import { dirname, extname, join, normalize } from "node:path";
 import { chromium } from "@playwright/test";
@@ -106,7 +113,9 @@ function writeFallbackCvPdf(targetPath) {
     y -= 6;
     ensureSpace(26);
     drawLine(title, "F2", 12, 0, 14);
-    ops.push(`0.75 w 0.8 0.84 0.84 RG ${marginX} ${(y + 8).toFixed(1)} m 541 ${(y + 8).toFixed(1)} l S 0 0 0 RG`);
+    ops.push(
+      `0.75 w 0.8 0.84 0.84 RG ${marginX} ${(y + 8).toFixed(1)} m 541 ${(y + 8).toFixed(1)} l S 0 0 0 RG`,
+    );
     y -= 4;
   };
 
@@ -199,7 +208,9 @@ function writeFallbackCvPdf(targetPath) {
     const streamId = 6 + i * 2;
     const pageId = 7 + i * 2;
     const byteLen = Buffer.byteLength(stream, "latin1");
-    objects.push(`${streamId} 0 obj\n<< /Length ${byteLen} >>\nstream\n${stream}\nendstream\nendobj\n`);
+    objects.push(
+      `${streamId} 0 obj\n<< /Length ${byteLen} >>\nstream\n${stream}\nendstream\nendobj\n`,
+    );
     objects.push(
       `${pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${streamId} 0 R >>\nendobj\n`,
     );
@@ -263,7 +274,9 @@ if (process.env.WORKERS_CI) {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (/shared libraries|Executable doesn't exist|cannot open shared object/i.test(msg)) {
-      console.warn(`Playwright Chromium unavailable (${msg.split("\n")[0]}); using pure-Node PDF fallback.`);
+      console.warn(
+        `Playwright Chromium unavailable (${msg.split("\n")[0]}); using pure-Node PDF fallback.`,
+      );
       writeFallbackCvPdf(outFile);
     } else {
       throw err;
