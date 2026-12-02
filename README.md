@@ -14,7 +14,7 @@ npm run dev
 ## Quality Gates
 
 ```bash
-npm run verify      # Biome lint/format + Astro typecheck + Vitest unit/PII tests + production build
+npm run verify      # Biome lint/format + Astro typecheck + Vitest unit/PII tests + static production build
 npm run test:e2e    # Playwright: axe WCAG 2.2 AA (light + dark), responsive, quality checks
 npm run knip        # Dead file and unused export check
 npm run og          # Regenerate public/og.png (needs Playwright Chromium)
@@ -28,16 +28,18 @@ One-time setup on your machine:
 
 ```bash
 npm ci
-npx playwright install --with-deps chromium   # required by the CV PDF export in the build
+npx playwright install --with-deps chromium   # required only for local PDF generation / browser tests
 npx wrangler login                             # opens Cloudflare in your browser
 ```
 
 Each release:
 
 ```bash
-npm run verify && npm run test:e2e   # all checks must pass
-npm run deploy                       # builds, then publishes dist/ to
+npm run verify && npm run build:pdf && npm run test:e2e   # all checks must pass
+npm run deploy                       # builds static assets, then publishes dist/ to
                                      # https://dr-kurakula-anudeep.tejaswinamara.workers.dev
+
+Cloudflare Workers Builds runs only the static Astro build. Chromium PDF generation is kept in GitHub CI/local workflows because the Workers Builds Ubuntu image does not include Chromium's full set of shared libraries and does not permit installing OS packages as root. The CV page offers a browser print action so the deployed page can still be saved as PDF.
 ```
 
 ## Content switches
