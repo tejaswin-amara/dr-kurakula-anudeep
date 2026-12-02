@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import profile from '../data/profile.json';
+import { sortPublicationsDesc } from '../lib/bibtex';
+
+const experience = (await getCollection('experience')).map((entry) => entry.data);
+const patents = (await getCollection('patents')).map((entry) => entry.data);
+const publications = sortPublicationsDesc(
+  (await getCollection('publications')).map((entry) => entry.data),
+);
+---
+
+<BaseLayout
+  title="Curriculum Vitae"
+  description="Sanitized public academic Curriculum Vitae for Dr. Kurakula Anudeep."
+>
+  <div class="no-print" style="margin-bottom: 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+    <button type="button" class="btn btn-primary" id="print-cv-btn">Print / Save as PDF</button>
+    <a class="btn" href="/publications">BibTeX &amp; DOIs</a>
+  </div>
+
+  <header style="margin-bottom: 1.5rem;">
+    <h1>{profile.name}</h1>
+    <p><strong>{profile.role}</strong> &middot; {profile.institution}</p>
+    <p class="meta">
+      {profile.location} &middot; {profile.email} &middot; ORCID: {profile.orcid} &middot; linkedin.com/in/anudeepkurakula
+    </p>
+  </header>
+
+  <section>
+    <h2>Biography</h2>
+    <p>{profile.biography}</p>
+  </section>
+
+  <section>
+    <h2>Education</h2>
+    <ul>
+      {profile.education.map((edu) => (
+        <li>
+          <strong>{edu.degree}</strong>, {edu.institution} ({edu.period}) &mdash; {edu.grade}.
+          {edu.thesis && <> Thesis: <em>{edu.thesis}</em>.</>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Academic &amp; Research Experience</h2>
+    {experience.map((item) => (
+      <div style="margin-bottom: 1rem;">
+        <p><strong>{item.role}</strong>, {item.institution} ({item.period})</p>
+        <ul>
+          {item.highlights.map((bullet) => (
+            <li>{bullet}</li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <section>
+    <h2>Patents</h2>
+    <ul>
+      {patents.map((p) => (
+        <li>
+          <strong>[{p.status === 'granted' ? 'Granted' : 'Filed'}]</strong> {p.title}.
+          Application No. {p.applicationNo}{p.grantNo ? `; Grant No. ${p.grantNo}` : ''} ({p.year}).
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Selected Publications</h2>
+    <ol>
+      {publications.map((pub) => (
+        <li>
+          {pub.authors}, &ldquo;{pub.title},&rdquo; <em>{pub.venue}</em> ({pub.publisher}, {pub.year})
+          {pub.doi ? `, DOI: ${pub.doi}` : ''}
+          {pub.award ? ` — ${pub.award}` : ''}.
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section>
+    <h2>Grants &amp; Awards</h2>
+    <ul>
+      <li><strong>Best Paper Awards:</strong> IEEE ICEFEET 2024 (NIT Patna); Springer ICDSA 2026 (MNIT Jaipur).</li>
+      <li><strong>Research Seed Funding:</strong> ₹1,00,000 for <em>"Implementation of OFDM Based Transmitter and Receiver in FPGA"</em> (Kandula Group of Educational Institutions).</li>
+    </ul>
+  </section>
+
+  <script>
+    document.getElementById('print-cv-btn')?.addEventListener('click', () => window.print());
+  </script>
+</BaseLayout>

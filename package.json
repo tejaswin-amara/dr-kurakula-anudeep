@@ -11,6 +11,9 @@
     "lint": "biome check .",
     "format": "biome format --write .",
     "test": "vitest run",
+    "test:a11y": "playwright test",
+    "knip": "knip",
+    "verify": "npm run lint && npm run check && npm test && npm run build",
     "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
@@ -18,7 +21,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@axe-core/playwright": "^4.10.2",
     "@biomejs/biome": "^2.0.0",
+    "@playwright/test": "^1.52.0",
+    "knip": "^5.50.0",
     "typescript": "^5.8.0",
     "vitest": "^3.1.0",
     "wrangler": "^4.14.0"

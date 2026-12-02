@@ -17,6 +17,7 @@ const patents = (await getCollection('patents')).map((entry) => entry.data);
     <div class="button-row no-print">
       <a class="btn btn-primary" href="/research/hess-protection">Explore Doctoral Research</a>
       <a class="btn" href="/publications">Publications &amp; BibTeX</a>
+      <a class="btn" href="/cv">Printable CV</a>
       <a class="btn" href={profile.orcidUrl} target="_blank" rel="noopener noreferrer">ORCID Profile</a>
       <a class="btn" href={`mailto:${profile.email}`}>Email</a>
     </div>

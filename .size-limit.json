@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Client-side JS budget",
+    "path": "dist/_astro/*.js",
+    "limit": "15 KB"
+  }
+]
