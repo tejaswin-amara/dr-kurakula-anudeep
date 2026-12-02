@@ -20,7 +20,15 @@
     "lineWidth": 100
   },
   "files": {
-    "includes": ["**", "!!**/dist", "!!**/.astro", "!!**/node_modules"]
+    "includes": [
+      "**",
+      "!!**/dist",
+      "!!**/.astro",
+      "!!**/node_modules",
+      "!!**/.lighthouseci",
+      "!!**/test-results",
+      "!!**/playwright-report"
+    ]
   },
   "overrides": [
     {

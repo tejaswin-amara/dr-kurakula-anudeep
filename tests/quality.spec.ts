@@ -130,6 +130,7 @@ test("chart labels are not clipped on phones", async ({ page }) => {
 
 test("patent details have no stray spacing", async ({ page }) => {
   await page.goto("/publications");
+  // biome-ignore lint/performance/useDomNodeTextContent: Playwright innerText is rendered text, which this test needs
   const text = (await page.locator("main").innerText()).replace(/\s+/g, " ");
   expect(text).not.toMatch(/ ,/);
 });
@@ -137,6 +138,7 @@ test("patent details have no stray spacing", async ({ page }) => {
 test("experience and CV list roles newest first", async ({ page }) => {
   for (const r of ["/experience", "/cv"]) {
     await page.goto(r);
+    // biome-ignore lint/performance/useDomNodeTextContent: Playwright innerText is rendered text, which this test needs
     const text = await page.locator("main").innerText();
     expect(text.indexOf("KL University"), r).toBeLessThan(text.indexOf("Junior Research Fellow"));
     expect(text.indexOf("Junior Research Fellow"), r).toBeLessThan(
