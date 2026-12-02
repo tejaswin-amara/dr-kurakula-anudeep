@@ -4,7 +4,7 @@ These came from comparing the CV, the revised thesis, the certificates and the s
 
 ## Wording and evidence
 
-1. **Ph.D. conferral.** The BITS letters dated 16 Jul 2026 say the thesis was submitted and under examination; the revised thesis is dated 30 Nov 2026. No uploaded document shows the degree conferred. The site uses "Dr." (`profile.json` `name`) and "Ph.D. ... Sep 2021 – Nov 2026" (`education[0]`). Keep, or change to "thesis submitted" until the award letter is available.
+1. **Ph.D. conferral.** Decided 2 Dec 2026: keep "Dr." and "Ph.D. Sep 2021 – Nov 2026" (author's decision).
 2. **KSRMCE end date (Jul 2021).** No end-date document was provided.
 
 ## Thesis inconsistencies
@@ -23,4 +23,6 @@ The CV PDF built by `npm run build` (`/cv/Kurakula_Anudeep_CV.pdf`) already uses
 
 ## Content still needed
 
-Headshot, KL University course list, award and patent certificates, Google Scholar or GitHub links, student co-author consent for the four 2026 group papers, public-release limits for DRDO-CARS details.
+Headshot, KL University course list, award and patent certificates, Google Scholar or GitHub links, public-release limits for DRDO-CARS details.
+
+Student co-author consent for the four 2026 group papers: pending. The papers are hidden (`"listed": false`) until the students agree.

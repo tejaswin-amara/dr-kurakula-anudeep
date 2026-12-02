@@ -100,7 +100,8 @@
     "type": "conference",
     "status": "accepted",
     "tags": ["IoT", "Embedded Systems", "Mentored Research"],
-    "bibtex": "@inproceedings{anudeep2026icmete,\n  author    = {Anudeep, Kurakula and others},\n  title     = {Integrated Smart Railway Ticketing and Passenger Assistance System},\n  booktitle = {10th International Conference on Micro-Electronics and Telecommunication Engineering (ICMETE)},\n  series    = {Lecture Notes in Networks and Systems},\n  publisher = {Springer},\n  year      = {2026}\n}"
+    "bibtex": "@inproceedings{anudeep2026icmete,\n  author    = {Anudeep, Kurakula and others},\n  title     = {Integrated Smart Railway Ticketing and Passenger Assistance System},\n  booktitle = {10th International Conference on Micro-Electronics and Telecommunication Engineering (ICMETE)},\n  series    = {Lecture Notes in Networks and Systems},\n  publisher = {Springer},\n  year      = {2026}\n}",
+    "listed": false
   },
   {
     "id": "icacrs-2026-resqhub",
@@ -112,7 +113,8 @@
     "type": "conference",
     "status": "accepted",
     "tags": ["IoT", "Early Warning", "Mentored Research"],
-    "bibtex": "@inproceedings{anudeep2026icacrs,\n  author    = {Anudeep, Kurakula and others},\n  title     = {ResQHub: A Scalable IoT-Based Landslide Early Warning and Multi-Hazard Emergency Response Framework},\n  booktitle = {5th International Conference on Automation, Computing and Renewable Systems (ICACRS)},\n  publisher = {IEEE},\n  year      = {2026}\n}"
+    "bibtex": "@inproceedings{anudeep2026icacrs,\n  author    = {Anudeep, Kurakula and others},\n  title     = {ResQHub: A Scalable IoT-Based Landslide Early Warning and Multi-Hazard Emergency Response Framework},\n  booktitle = {5th International Conference on Automation, Computing and Renewable Systems (ICACRS)},\n  publisher = {IEEE},\n  year      = {2026}\n}",
+    "listed": false
   },
   {
     "id": "icsss-2026-sleep",
@@ -124,7 +126,8 @@
     "type": "conference",
     "status": "accepted",
     "tags": ["Edge AI", "IoT", "Health Monitoring", "Mentored Research"],
-    "bibtex": "@inproceedings{anudeep2026icsss,\n  author    = {Anudeep, Kurakula and others},\n  title     = {An Edge-Intelligent IoT Framework for Real-Time Sleep Monitoring and Abnormality Detection Using Decision-Tree-Based Classification},\n  booktitle = {11th International Conference on Smart Structures and Systems (ICSSS)},\n  publisher = {IEEE},\n  year      = {2026}\n}"
+    "bibtex": "@inproceedings{anudeep2026icsss,\n  author    = {Anudeep, Kurakula and others},\n  title     = {An Edge-Intelligent IoT Framework for Real-Time Sleep Monitoring and Abnormality Detection Using Decision-Tree-Based Classification},\n  booktitle = {11th International Conference on Smart Structures and Systems (ICSSS)},\n  publisher = {IEEE},\n  year      = {2026}\n}",
+    "listed": false
   },
   {
     "id": "ic3-2026-harvesting",
@@ -136,7 +139,8 @@
     "type": "conference",
     "status": "accepted",
     "tags": ["Energy Harvesting", "Solar", "IoT", "Mentored Research"],
-    "bibtex": "@inproceedings{anudeep2026ic3harvest,\n  author    = {Anudeep, Kurakula and others},\n  title     = {Energy-Efficient Hybrid Footstep and Solar Energy Harvesting with Battery Storage and Real-Time Monitoring},\n  booktitle = {2nd International Conference on Intelligent Control, Computing and Communications (IC3)},\n  publisher = {IEEE},\n  year      = {2026}\n}"
+    "bibtex": "@inproceedings{anudeep2026ic3harvest,\n  author    = {Anudeep, Kurakula and others},\n  title     = {Energy-Efficient Hybrid Footstep and Solar Energy Harvesting with Battery Storage and Real-Time Monitoring},\n  booktitle = {2nd International Conference on Intelligent Control, Computing and Communications (IC3)},\n  publisher = {IEEE},\n  year      = {2026}\n}",
+    "listed": false
   },
   {
     "id": "ijr-2020-irrigation",

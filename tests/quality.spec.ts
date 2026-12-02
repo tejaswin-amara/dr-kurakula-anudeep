@@ -176,3 +176,17 @@ test("screen-reader structure: figures, lists and buttons", async ({ page }) => 
   expect(described.every(Boolean)).toBe(true);
   expect(new Set(described).size).toBe(described.length);
 });
+
+test("student papers stay off the site until consent (listed: false)", async ({ page }) => {
+  const hidden = [
+    "Integrated Smart Railway Ticketing",
+    "ResQHub",
+    "Real-Time Sleep Monitoring",
+    "Footstep and Solar",
+  ];
+  for (const r of ["/", "/publications", "/cv", "/group", "/research/embedded-iot"]) {
+    await page.goto(r);
+    const html = await page.content();
+    for (const t of hidden) expect(html, `${r}: ${t}`).not.toContain(t);
+  }
+});

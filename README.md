@@ -22,9 +22,25 @@ npm run og          # Regenerate public/og.png (needs Playwright Chromium)
 
 ## Deployment (Cloudflare Workers Static Assets)
 
+One-time setup on your machine:
+
 ```bash
-npm run deploy
+npm ci
+npx playwright install chromium   # the build renders the CV PDF with it
+npx wrangler login                # opens Cloudflare in your browser
 ```
+
+Each release:
+
+```bash
+npm run verify && npm run test:e2e   # all checks must pass
+npm run deploy                       # builds, then publishes dist/ to
+                                     # https://dr-kurakula-anudeep-portfolio.tejaswinamara.workers.dev
+```
+
+## Content switches
+
+- Student papers awaiting consent: `"listed": false` in `src/data/publications.json`. Set it to `true` (or delete the line) once the students agree; the Group page sentence about the four 2026 papers can then become a list again.
 
 ## Architecture & Governance
 

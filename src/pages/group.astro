@@ -1,11 +1,7 @@
 ---
-import { getCollection } from "astro:content";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-const mentoredPapers = (await getCollection("publications"))
-  .map((entry) => entry.data)
-  .filter((pub) => pub.tags.includes("Mentored Research"));
 const groupRecognition = profile.recognition.filter((r) => r.kind !== "award");
 ---
 
@@ -29,15 +25,10 @@ const groupRecognition = profile.recognition.filter((r) => r.kind !== "award");
     ))}
   </div>
 
-  <h2>Mentored conference papers, 2026</h2>
-  <div class="grid">
-    {mentoredPapers.map((paper) => (
-      <article class="card">
-        <h3>{paper.title}</h3>
-        <p class="meta">{paper.venue} ({paper.publisher}, {paper.year}), accepted</p>
-      </article>
-    ))}
-  </div>
+  <h2>Student research, 2026</h2>
+  <p>
+    Four papers by students in the group were accepted at IEEE and Springer conferences in 2026.
+  </p>
 
   <h2>Prospective students and collaborators</h2>
   <div class="card">

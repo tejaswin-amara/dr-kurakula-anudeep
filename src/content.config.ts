@@ -17,6 +17,8 @@ const publications = defineCollection({
     award: z.string().optional(),
     tags: z.array(z.string()),
     bibtex: z.string(),
+    /** false keeps an entry off the site, e.g. student papers awaiting the students' consent. */
+    listed: z.boolean().default(true),
   }),
 });
 

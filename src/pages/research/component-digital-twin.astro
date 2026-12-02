@@ -7,8 +7,9 @@ import results from "../../data/results.json";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { formatDoiUrl } from "../../lib/bibtex";
 import { regressionChart } from "../../lib/charts";
+import { listedPublications } from "../../lib/publications";
 
-const pubs = (await getCollection("publications")).map((e) => e.data);
+const pubs = await listedPublications();
 const icdsa = pubs.find((p) => p.id === "springer-icdsa-2026-rocasin");
 const patent = (await getCollection("patents"))
   .map((e) => e.data)

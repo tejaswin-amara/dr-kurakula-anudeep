@@ -3,13 +3,12 @@ import { getCollection } from "astro:content";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { sortPublicationsDesc } from "../lib/bibtex";
+import { listedPublications } from "../lib/publications";
 import { byStartDesc, cvPdfPath as pdfPath } from "../lib/site";
 
 const experience = byStartDesc((await getCollection("experience")).map((entry) => entry.data));
 const patents = (await getCollection("patents")).map((entry) => entry.data);
-const publications = sortPublicationsDesc(
-  (await getCollection("publications")).map((entry) => entry.data),
-);
+const publications = sortPublicationsDesc(await listedPublications());
 ---
 
 <BaseLayout

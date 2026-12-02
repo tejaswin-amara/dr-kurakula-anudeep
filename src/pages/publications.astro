@@ -2,10 +2,9 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { formatDoiUrl, sortPublicationsDesc } from "../lib/bibtex";
+import { listedPublications } from "../lib/publications";
 
-const publications = sortPublicationsDesc(
-  (await getCollection("publications")).map((entry) => entry.data),
-);
+const publications = sortPublicationsDesc(await listedPublications());
 const patents = (await getCollection("patents")).map((entry) => entry.data);
 
 const articleLd = {

@@ -6,8 +6,9 @@ import StatTile from "../components/StatTile.astro";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { formatDoiUrl, sortPublicationsDesc } from "../lib/bibtex";
+import { listedPublications } from "../lib/publications";
 
-const allPubs = (await getCollection("publications")).map((entry) => entry.data);
+const allPubs = await listedPublications();
 const published = sortPublicationsDesc(allPubs.filter((p) => p.status === "published"));
 const featuredPubs = published.slice(0, 4);
 const accepted = allPubs.filter((p) => p.status === "accepted");
@@ -23,7 +24,12 @@ const stats = [
   {
     value: String(published.length),
     label: "Published papers",
-    detail: `Plus ${accepted.length} accepted and ${underReview.length} under review`,
+    detail: `Plus ${[
+      accepted.length && `${accepted.length} accepted`,
+      underReview.length && `${underReview.length} under review`,
+    ]
+      .filter(Boolean)
+      .join(" and ")}`,
   },
   {
     value: String(patents.length),
@@ -142,7 +148,7 @@ const personLd = {
       })}
     </div>
     <p class="after-grid">
-      <a href="/publications">All {published.length} published papers, {accepted.length} accepted papers and {patents.length} patents</a>
+      <a href="/publications">All publications and patents</a>
     </p>
   </section>
 
