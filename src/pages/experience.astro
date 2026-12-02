@@ -1,78 +1,109 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
 import profile from '../data/profile.json';
+import BaseLayout from '../layouts/BaseLayout.astro';
 
 const experience = (await getCollection('experience')).map((entry) => entry.data);
+
+const badgeFor = (id: string) => {
+  if (id === 'drdo-cars-jrf') {
+    return { text: 'DRDO-CARS Defence R&D', cls: 'pill-drdo', border: 'highlight-drdo' };
+  }
+  if (id === 'bits-phd-ta') {
+    return { text: 'BITS Pilani · Ph.D. & 10-Sem TA', cls: 'pill-indigo', border: 'highlight-bits' };
+  }
+  if (id === 'klu-asst-prof') {
+    return { text: 'KL University · Bowrampet Campus', cls: 'pill-teal', border: 'highlight-klu' };
+  }
+  return null;
+};
 ---
 
 <BaseLayout
   title="Experience & Teaching"
-  description="Academic appointments, DRDO-CARS research fellowship, education, and laboratory capabilities of Dr. Kurakula Anudeep."
+  description="Academic appointments, DRDO-CARS research fellowship, BITS Pilani doctoral research, education, and laboratory capabilities of Dr. Kurakula Anudeep."
 >
   <h1>Experience, Education &amp; Teaching</h1>
   <p class="lead">
-    Over six years across university teaching, doctoral research in electrical engineering,
-    DRDO-sponsored defence health monitoring, and embedded HIL systems.
+    Over six years across university teaching, doctoral research at BITS Pilani Hyderabad,
+    DRDO-sponsored defence health monitoring, and embedded Hardware-in-the-Loop systems.
   </p>
 
-  <h2>Academic &amp; Research Appointments</h2>
-  <div class="grid">
-    {experience.map((item) => (
-      <article class="card">
-        <h3>{item.role} &mdash; {item.institution}</h3>
-        <p class="meta">{item.department} &middot; {item.location} &middot; {item.period}</p>
-        <ul>
-          {item.highlights.map((bullet) => (
-            <li>{bullet}</li>
-          ))}
-        </ul>
-      </article>
-    ))}
-  </div>
+  <section aria-labelledby="appointments-heading">
+    <h2 id="appointments-heading">Academic &amp; Research Appointments</h2>
+    <div class="grid">
+      {experience.map((item) => {
+        const badge = badgeFor(item.id);
+        return (
+          <article class={`card ${badge ? `highlight-card ${badge.border}` : ''}`}>
+            {badge && (
+              <div class="pill-row" style="margin-bottom: 0.65rem;">
+                <span class={`pill ${badge.cls}`}>{badge.text}</span>
+              </div>
+            )}
+            <h3>{item.role} &mdash; {item.institution}</h3>
+            <p class="meta">{item.department} &middot; {item.location} &middot; {item.period}</p>
+            <ul>
+              {item.highlights.map((bullet) => (
+                <li>{bullet}</li>
+              ))}
+            </ul>
+          </article>
+        );
+      })}
+    </div>
+  </section>
 
-  <h2>Education</h2>
-  <div class="grid">
-    {profile.education.map((edu) => (
-      <article class="card">
-        <h3>{edu.degree}</h3>
-        <p class="meta">{edu.institution} &middot; {edu.period} &middot; {edu.grade}</p>
-        {edu.thesis && <p><strong>Thesis:</strong> {edu.thesis}</p>}
-      </article>
-    ))}
-  </div>
-
-  <h2>Teaching Assistantship at BITS Pilani, Hyderabad Campus (10 Semesters)</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Course</th>
-        <th>Course Code</th>
-        <th>Semesters</th>
-      </tr>
-    </thead>
-    <tbody>
-      {profile.teachingAssistantCourses.map((course) => (
-        <tr>
-          <td>{course.course}</td>
-          <td><code>{course.code}</code></td>
-          <td>{course.terms}</td>
-        </tr>
+  <section aria-labelledby="education-heading">
+    <h2 id="education-heading">Education</h2>
+    <div class="grid">
+      {profile.education.map((edu) => (
+        <article class="card">
+          <h3>{edu.degree}</h3>
+          <p class="meta">{edu.institution} &middot; {edu.period} &middot; {edu.grade}</p>
+          {edu.thesis && <p><strong>Thesis:</strong> {edu.thesis}</p>}
+        </article>
       ))}
-    </tbody>
-  </table>
+    </div>
+  </section>
 
-  <h2>Laboratory &amp; Technical Stack</h2>
-  <div class="grid grid-2">
-    {profile.technicalStack.map((group) => (
-      <div class="card">
-        <h3>{group.group}</h3>
-        <ul class="tag-list">
-          {group.items.map((skill) => (
-            <li class="tag">{skill}</li>
+  <section aria-labelledby="ta-heading">
+    <h2 id="ta-heading">Teaching Assistantship at BITS Pilani, Hyderabad Campus (10 Semesters)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Course</th>
+            <th>Course Code</th>
+            <th>Semesters</th>
+          </tr>
+        </thead>
+        <tbody>
+          {profile.teachingAssistantCourses.map((course) => (
+            <tr>
+              <td>{course.course}</td>
+              <td><code>{course.code}</code></td>
+              <td>{course.terms}</td>
+            </tr>
           ))}
-        </ul>
-      </div>
-    ))}
-  </div>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="lab-heading">
+    <h2 id="lab-heading">Laboratory &amp; Technical Stack</h2>
+    <div class="grid grid-2">
+      {profile.technicalStack.map((group) => (
+        <div class="card">
+          <h3>{group.group}</h3>
+          <ul class="tag-list">
+            {group.items.map((skill) => (
+              <li class="tag">{skill}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
 </BaseLayout>

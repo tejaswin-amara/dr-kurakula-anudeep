@@ -1,27 +1,53 @@
 {
   "name": "Dr. Kurakula Anudeep",
-  "role": "Assistant Professor, Department of Electronics & Communication Engineering",
-  "institution": "KL University, Hyderabad Campus",
+  "role": "Assistant Professor (ECE) & Embedded Systems and IoT Cohort Head",
+  "institution": "KL University, Hyderabad (Bowrampet Campus)",
   "location": "Hyderabad, Telangana, India",
   "email": "kurakulaanudeep@gmail.com",
   "orcid": "0009-0002-7934-1942",
   "orcidUrl": "https://orcid.org/0009-0002-7934-1942",
   "linkedinUrl": "https://linkedin.com/in/anudeepkurakula",
-  "headline": "Researcher and educator working on Hybrid Energy Storage Systems, intelligent control, component Digital Twins, and real-time Hardware-in-the-Loop validation.",
-  "biography": "Kurakula Anudeep earned his B.Tech. in Electronics and Communication Engineering from K.S.R.M. College of Engineering, Kadapa (2017), and his M.Tech. in Mechatronics from JNTUH College of Engineering Hyderabad (2019), both with First Class with Distinction. He taught as an Assistant Professor at Global College of Engineering and Technology and K.S.R.M. College of Engineering, Kadapa. At BITS Pilani, Hyderabad Campus, he joined the Department of Electrical and Electronics Engineering as a Ph.D. scholar in September 2021 and worked as a Teaching Assistant and a Junior Research Fellow on a DRDO-CARS project. Since July 2026, he has been an Assistant Professor of Electronics and Communication Engineering at KL University, Hyderabad Campus. His research covers hybrid energy storage systems for electric vehicles, intelligent control, Digital Twins, health monitoring, embedded systems, and Hardware-in-the-Loop validation. He co-invented a granted Indian patent. Two of his conference papers won Best Paper Awards at IEEE ICEFEET 2024 and the Springer International Conference on Data Science and Applications, with journal publications in Springer Nature and Wiley.",
+  "headline": "Assistant Professor and Embedded Systems & IoT Cohort Head at KL University (Bowrampet Campus), Ph.D. from BITS Pilani Hyderabad, and former DRDO-CARS Fellow specializing in EV Hybrid Energy Storage, AI/ML Control, dSPACE HIL Testing, PV Grid Integration, and Component Digital Twins.",
+  "biography": "Kurakula Anudeep earned his B.Tech. in Electronics and Communication Engineering from K.S.R.M. College of Engineering, Kadapa (2017), and his M.Tech. in Mechatronics from JNTUH College of Engineering Hyderabad (2019), both with First Class with Distinction. He taught as an Assistant Professor at Global College of Engineering and Technology and K.S.R.M. College of Engineering, Kadapa. At BITS Pilani, Hyderabad Campus, he joined the Department of Electrical and Electronics Engineering as a Ph.D. scholar in September 2021 and worked as a Teaching Assistant and a Junior Research Fellow on a DRDO-CARS project. Since July 2026, he has been an Assistant Professor of Electronics and Communication Engineering and Head of the Embedded Systems and IoT Cohort at KL University, Hyderabad (Bowrampet Campus). His research covers hybrid energy storage systems for electric vehicles, intelligent control, Digital Twins, health monitoring, embedded systems, and Hardware-in-the-Loop validation. He co-invented a granted Indian patent. Two of his conference papers won Best Paper Awards at IEEE ICEFEET 2024 and the Springer International Conference on Data Science and Applications, with journal publications in Springer Nature and Wiley.",
   "stats": [
     { "label": "Publications", "value": "13", "detail": "Springer Nature, Wiley & IEEE" },
     { "label": "Indian Patents", "value": "1 Granted / 1 Filed", "detail": "Grant No. 582152" },
     { "label": "Best Paper Awards", "value": "2", "detail": "IEEE ICEFEET & Springer ICDSA" },
     { "label": "Research Seed Grant", "value": "₹1,00,000", "detail": "FPGA OFDM Implementation" }
   ],
+  "institutionalHighlights": [
+    {
+      "id": "drdo",
+      "theme": "drdo",
+      "badge": "Defence R&D · DRDO-CARS",
+      "title": "DRDO — Centre for Advanced Systems (CAS), Hyderabad",
+      "period": "Feb 2022 – Jul 2023",
+      "summary": "Served as Junior Research Fellow on the DRDO-CARS project 'Design and Development of a Multi Sensor System for Health Monitoring of Defence Stored Article'. Engineered embedded sensor platforms (Raspberry Pi, STM32 NucleoL432KC, ESP32), trained predictive maintenance ML/DL models, co-invented Granted Indian Patent No. 582152, and received initial DRDO support for doctoral HESS protection research."
+    },
+    {
+      "id": "bits",
+      "theme": "bits",
+      "badge": "Doctoral Research · 10.0 CGPA",
+      "title": "BITS Pilani, Hyderabad Campus",
+      "period": "Sep 2021 – Nov 2026",
+      "summary": "Completed Ph.D. in Electrical & Electronics Engineering focusing on EV Battery–Supercapacitor HESS protection, Fuzzy-RL/DDPG control, dSPACE RTI 1202 HIL validation, and ROCASIN Component Digital Twins. Served 10 semesters as Teaching Assistant across Embedded Systems, Microprocessors, Digital Design, and Electrical Machines, earning 2 Best Paper Awards."
+    },
+    {
+      "id": "klu",
+      "theme": "klu",
+      "badge": "Faculty & Cohort Leadership",
+      "title": "KL University, Hyderabad (Bowrampet Campus)",
+      "period": "Jul 2026 – Present",
+      "summary": "Assistant Professor in Electronics & Communication Engineering, Head of the Embedded Systems & IoT Cohort and Research Group, and Department In-Charge for Alumni Affairs. Mentors multidisciplinary student batches in Edge AI, IoT early warning, and energy harvesting with four accepted 2026 IEEE & Springer conference papers."
+    }
+  ],
   "researchInterests": [
-    "Hybrid Energy Storage Systems (HESS) for Electric Vehicles",
-    "Intelligent & Adaptive Control (Fuzzy-RL, DDPG, Stateflow)",
-    "Component Digital Twins & Predictive Maintenance",
-    "Engineering Health Monitoring & Protective Materials",
-    "Embedded Systems & Real-Time HIL Validation (dSPACE, ESP32)",
-    "AI/ML, Deep Learning & Time-Series Analytics"
+    "PV Grid Integration (G2V, V2G & Bidirectional Power Management)",
+    "Electric Vehicle Hybrid Energy Storage Systems (Battery–Supercapacitor)",
+    "AI & ML Intelligent Controllers (Fuzzy-RL, DDPG, Random Forest, LSTM)",
+    "dSPACE RTI 1202 & Embedded Hardware-in-the-Loop (HIL) Testing",
+    "Component Digital Twins, ROCASIN Safeguarding & Defence Health Monitoring",
+    "Embedded Systems, Edge AI & Multi-Sensor IoT Architectures"
   ],
   "education": [
     {

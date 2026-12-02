@@ -16,6 +16,14 @@ const profileRaw = readFileSync(join(dataDir, 'profile.json'), 'utf8');
 const profile = JSON.parse(profileRaw) as { stats: Array<{ label: string; value: string }> };
 const experienceRaw = readFileSync(join(dataDir, 'experience.json'), 'utf8');
 const patentsRaw = readFileSync(join(dataDir, 'patents.json'), 'utf8');
+const doctoralPageRaw = readFileSync(
+  join(process.cwd(), 'src', 'pages', 'research', 'hess-protection.astro'),
+  'utf8',
+);
+const doctoralContentRaw = readFileSync(
+  join(process.cwd(), 'src', 'content', 'projects', 'hess-protection.md'),
+  'utf8',
+);
 
 describe('BibTeX and publication helpers', () => {
   it('filters by publication type, awards, and search query', () => {
@@ -48,12 +56,25 @@ describe('BibTeX and publication helpers', () => {
   });
 });
 
-describe('Academic data integrity and PII-absence guardrails', () => {
+describe('Academic data integrity, presentation rules, and PII-absence guardrails', () => {
   const combinedData = `${profileRaw}\n${experienceRaw}\n${patentsRaw}\n${JSON.stringify(publications)}`;
 
   it('keeps profile publication count in sync with publications.json', () => {
     const pubStat = profile.stats.find((s) => s.label === 'Publications');
     expect(pubStat?.value).toBe(String(publications.length));
+  });
+
+  it('highlights DRDO, BITS Pilani, and KL University Bowrampet Campus', () => {
+    expect(profileRaw).toContain('DRDO');
+    expect(profileRaw).toContain('BITS Pilani');
+    expect(profileRaw).toContain('Bowrampet Campus');
+  });
+
+  it('omits chapter numbers from the Doctoral Research tab and project summary', () => {
+    expect(doctoralPageRaw).not.toMatch(/\bCh\.?\s*\d/i);
+    expect(doctoralPageRaw).not.toMatch(/\bChapters?\s*\d/i);
+    expect(doctoralContentRaw).not.toMatch(/\bCh\.?\s*\d/i);
+    expect(doctoralContentRaw).not.toMatch(/\bChapters?\s*\d/i);
   });
 
   it('includes all five verified publication DOIs and co-author attribution', () => {
