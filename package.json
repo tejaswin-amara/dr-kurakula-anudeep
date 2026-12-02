@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && npx playwright install --with-deps chromium && node scripts/export-cv-pdf.mjs",
+    "build": "astro build && npx playwright install chromium && node scripts/export-cv-pdf.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "biome check .",
