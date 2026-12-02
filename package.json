@@ -12,6 +12,7 @@
     "format": "biome format --write .",
     "test": "vitest run",
     "test:a11y": "playwright test",
+    "export:cv": "node scripts/export-cv-pdf.mjs",
     "knip": "knip",
     "verify": "npm run lint && npm run check && npm test && npm run build",
     "deploy": "astro build && wrangler deploy"

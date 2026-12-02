@@ -15,28 +15,28 @@
   {
     "id": "wiley-est-2026-ddpg",
     "title": "Protection and Coordination Control Strategy Using Deep Deterministic Policy Gradient for Passive Hybrid Energy Storage Systems",
-    "authors": "Kurakula Anudeep, Alivelu Manga Parimi, Sandip S. Deshmukh, Parikshit Sahatiya",
-    "venue": "Energy Storage",
+    "authors": "Kurakula Anudeep, Muzaffar Naveed, Alivelu Manga Parimi, Sandip S. Deshmukh, Parikshit Sahatiya",
+    "venue": "Energy Storage, Vol. 8, Issue 5",
     "publisher": "Wiley",
     "year": 2026,
     "type": "journal",
     "status": "published",
     "doi": "10.1002/est2.70436",
     "tags": ["DDPG", "Passive HESS", "Protection Control"],
-    "bibtex": "@article{anudeep2026energystorage,\n  author  = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {Protection and Coordination Control Strategy Using Deep Deterministic Policy Gradient for Passive Hybrid Energy Storage Systems},\n  journal = {Energy Storage},\n  year    = {2026},\n  doi     = {10.1002/est2.70436}\n}"
+    "bibtex": "@article{anudeep2026energystorage,\n  author  = {Anudeep, Kurakula and Naveed, Muzaffar and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {Protection and Coordination Control Strategy Using Deep Deterministic Policy Gradient for Passive Hybrid Energy Storage Systems},\n  journal = {Energy Storage},\n  volume  = {8},\n  number  = {5},\n  year    = {2026},\n  doi     = {10.1002/est2.70436}\n}"
   },
   {
     "id": "wiley-ente-2026-review",
     "title": "A Comprehensive Review on Hybrid Energy Storage for Effective Energy Management on Existing Topologies in Electric Vehicular Applications",
     "authors": "Kurakula Anudeep, Alivelu Manga Parimi, Sandip S. Deshmukh, Parikshit Sahatiya",
-    "venue": "Energy Technology",
+    "venue": "Energy Technology, Vol. 14",
     "publisher": "Wiley",
     "year": 2026,
     "type": "journal",
     "status": "published",
     "doi": "10.1002/ente.70569",
     "tags": ["Review", "HESS Topologies", "Energy Management"],
-    "bibtex": "@article{anudeep2026energytech,\n  author  = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {A Comprehensive Review on Hybrid Energy Storage for Effective Energy Management on Existing Topologies in Electric Vehicular Applications},\n  journal = {Energy Technology},\n  year    = {2026},\n  doi     = {10.1002/ente.70569}\n}"
+    "bibtex": "@article{anudeep2026energytech,\n  author  = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {A Comprehensive Review on Hybrid Energy Storage for Effective Energy Management on Existing Topologies in Electric Vehicular Applications},\n  journal = {Energy Technology},\n  volume  = {14},\n  year    = {2026},\n  doi     = {10.1002/ente.70569}\n}"
   },
   {
     "id": "surrogate-rl-g2v-v2g-2026",
@@ -54,14 +54,15 @@
     "id": "springer-icdsa-2026-rocasin",
     "title": "Component Digital Twin Framework for ROCASIN Deterioration Monitoring and Predictive Maintenance",
     "authors": "Kurakula Anudeep, Alivelu Manga Parimi, Sandip S. Deshmukh, Parikshit Sahatiya",
-    "venue": "Springer International Conference on Data Science and Applications (ICDSA), MNIT Jaipur",
-    "publisher": "Springer",
+    "venue": "Data Science and Applications (ICDSA), MNIT Jaipur",
+    "publisher": "Springer Nature Switzerland",
     "year": 2026,
     "type": "conference",
     "status": "published",
+    "doi": "10.1007/978-3-032-10753-4_30",
     "award": "Best Paper Award",
     "tags": ["Digital Twin", "ROCASIN", "Random Forest", "Predictive Maintenance"],
-    "bibtex": "@inproceedings{anudeep2026icdsa,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Component Digital Twin Framework for ROCASIN Deterioration Monitoring and Predictive Maintenance},\n  booktitle = {International Conference on Data Science and Applications (ICDSA)},\n  publisher = {Springer},\n  year      = {2026}\n}"
+    "bibtex": "@incollection{anudeep2026icdsa,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Component Digital Twin Framework for ROCASIN Deterioration Monitoring and Predictive Maintenance},\n  booktitle = {Data Science and Applications},\n  publisher = {Springer Nature Switzerland},\n  year      = {2026},\n  doi       = {10.1007/978-3-032-10753-4_30}\n}"
   },
   {
     "id": "ieee-ic3-2025-soc",
@@ -72,8 +73,9 @@
     "year": 2025,
     "type": "conference",
     "status": "published",
+    "doi": "10.1109/IC363308.2025.10956600",
     "tags": ["CC-CV Charging", "SOC Regulation", "Modified Passive Topology"],
-    "bibtex": "@inproceedings{anudeep2025ic3,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Design of a Controller for State of Charge Regulation in Battery-Supercapacitor Systems: CC-CV Charging with Modified Passive Topology},\n  booktitle = {IEEE International Conference on Intelligent Control, Computing and Communications (IC3)},\n  year      = {2025}\n}"
+    "bibtex": "@inproceedings{anudeep2025ic3,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Design of a Controller for State of Charge Regulation in Battery-Supercapacitor Systems: CC-CV Charging with Modified Passive Topology},\n  booktitle = {2025 International Conference on Intelligent Control, Computing and Communications (IC3)},\n  publisher = {IEEE},\n  year      = {2025},\n  doi       = {10.1109/IC363308.2025.10956600}\n}"
   },
   {
     "id": "ieee-icefeet-2024-pcc",
