@@ -1,0 +1,40 @@
+---
+interface Props {
+  number: string;
+  title: string;
+  svg: string;
+  alt: string;
+  source: string;
+  legend?: { label: string; color: string }[];
+  table?: { head: string[]; rows: (string | number)[][] };
+}
+const { number, title, svg, alt, source, legend, table } = Astro.props;
+---
+
+<figure class="figure card">
+  <figcaption><strong>Figure {number}.</strong> {title}</figcaption>
+  <div class="chart" role="img" aria-label={alt} set:html={svg} />
+  {legend && (
+    <ul class="legend" aria-label="Legend">
+      {legend.map((item) => (
+        <li><span class="swatch" style={`background:${item.color}`}></span>{item.label}</li>
+      ))}
+    </ul>
+  )}
+  {table && (
+    <details>
+      <summary>View data as a table</summary>
+      <div class="table-wrap" role="region" aria-label="Figure data table" tabindex="0">
+      <table>
+        <thead><tr>{table.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>
+          {table.rows.map((r) => (
+            <tr>{r.map((c, i) => (i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>))}</tr>
+          ))}
+        </tbody>
+      </table>
+</div>
+    </details>
+  )}
+  <p class="meta source">Source: {source}</p>
+</figure>

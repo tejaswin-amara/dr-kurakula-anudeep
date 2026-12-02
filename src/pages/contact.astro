@@ -1,0 +1,46 @@
+---
+import profile from "../data/profile.json";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Contact"
+  description="Academic and research contact details for Dr. Kurakula Anudeep."
+>
+  <h1>Contact</h1>
+  <p class="lead">
+    For research collaborations, invited talks, journal peer-review invitations, or student
+    supervision inquiries, please reach out via email or academic profiles below.
+  </p>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h2>Institutional Affiliation</h2>
+      <p><strong>{profile.name}</strong></p>
+      <p>{profile.role}</p>
+      <p>{profile.institution}</p>
+      <p class="meta">{profile.location}</p>
+    </div>
+
+    <div class="card">
+      <h2>Direct Channels</h2>
+      <ul>
+        <li>
+          <strong>Email:</strong>{' '}
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </li>
+        <li>
+          <strong>ORCID:</strong>{' '}
+          <a href={profile.orcidUrl} target="_blank" rel="noopener noreferrer">{profile.orcid}</a>
+        </li>
+        <li>
+          <strong>LinkedIn:</strong>{' '}
+          <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer">linkedin.com/in/anudeepkurakula</a>
+        </li>
+      </ul>
+      <p class="meta">
+        Tip: Use your browser's Print function on any page for a clean, formatted summary sheet.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

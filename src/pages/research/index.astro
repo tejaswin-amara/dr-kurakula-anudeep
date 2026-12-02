@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const threads = [
+  {
+    href: "/research/hess-protection",
+    kicker: "Doctoral research at BITS Pilani",
+    title: "Intelligent protection of battery–supercapacitor storage",
+    text: "A passive hybrid storage system for electric vehicles, protected by a supervisory current limit, a Fuzzy Reinforcement Learning controller, sequential CC-CV charging and a surrogate RL controller for grid, traction and PV modes.",
+  },
+  {
+    href: "/research/component-digital-twin",
+    kicker: "Digital Twin at ROCASIN",
+    title: "Component Digital Twin for a protective casing",
+    text: "Dynamic mechanical analysis of ROCASIN rubber from −140 °C to 100 °C, a benchmark of eight regression models and a health index with Safe, Caution and Danger states. Related to a granted patent.",
+  },
+  {
+    href: "/research/embedded-iot",
+    kicker: "Embedded systems and IoT",
+    title: "Embedded platforms, edge intelligence and energy harvesting",
+    text: "Multi-sensor acquisition for defence stored articles, earlier IoT prototypes, and the 2026 student papers from the KL University research group.",
+  },
+];
+---
+
+<BaseLayout
+  title="Research"
+  description="Research threads: hybrid energy storage protection, component Digital Twins, and embedded IoT systems."
+>
+  <h1>Research</h1>
+  <p class="lead">Three threads, from storage control and protection to material health monitoring and embedded sensing.</p>
+  <div class="grid" style="margin-top: 1.5rem;">
+    {threads.map((t) => (
+      <article class="card link-card">
+        <p class="eyebrow">{t.kicker}</p>
+        <h2 style="border: 0; margin: 0 0 0.5rem; padding: 0; font-size: 1.25rem;"><a href={t.href}>{t.title}</a></h2>
+        <p>{t.text}</p>
+      </article>
+    ))}
+  </div>
+</BaseLayout>

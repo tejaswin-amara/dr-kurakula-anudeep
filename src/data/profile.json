@@ -1,0 +1,115 @@
+{
+  "name": "Dr. Kurakula Anudeep",
+  "role": "Assistant Professor, Department of Electronics & Communication Engineering",
+  "institution": "KL University, Hyderabad Campus",
+  "location": "Hyderabad, Telangana, India",
+  "email": "kurakulaanudeep@gmail.com",
+  "orcid": "0009-0002-7934-1942",
+  "orcidUrl": "https://orcid.org/0009-0002-7934-1942",
+  "linkedinUrl": "https://linkedin.com/in/anudeepkurakula",
+  "headline": "Researcher and educator working on Hybrid Energy Storage Systems, intelligent control, component Digital Twins, and real-time Hardware-in-the-Loop validation.",
+  "biography": "Kurakula Anudeep earned his B.Tech. in Electronics and Communication Engineering from K.S.R.M. College of Engineering, Kadapa (2017), and his M.Tech. in Mechatronics from JNTUH College of Engineering Hyderabad (2019), both with First Class with Distinction. He taught as an Assistant Professor at Global College of Engineering and Technology and K.S.R.M. College of Engineering, Kadapa. At BITS Pilani, Hyderabad Campus, he joined the Department of Electrical and Electronics Engineering as a Ph.D. scholar in September 2021 and worked as a Teaching Assistant and a Junior Research Fellow on a DRDO-CARS project. Since July 2026, he has been an Assistant Professor of Electronics and Communication Engineering at KL University, Hyderabad Campus. His research covers hybrid energy storage systems for electric vehicles, intelligent control, Digital Twins, health monitoring, embedded systems, and Hardware-in-the-Loop validation. He co-invented a granted Indian patent. Two of his conference papers won Best Paper Awards at IEEE ICEFEET 2024 and the Springer International Conference on Data Science and Applications, with journal publications in Springer Nature and Wiley.",
+  "stats": [
+    { "label": "Publications", "value": "8", "detail": "Published; 4 accepted, 1 under review" },
+    { "label": "Indian Patents", "value": "1 Granted / 1 Filed", "detail": "Grant No. 582152" },
+    { "label": "Best Paper Awards", "value": "2", "detail": "IEEE ICEFEET & Springer ICDSA" },
+    { "label": "Research Seed Grant", "value": "₹1,00,000", "detail": "FPGA OFDM Implementation" }
+  ],
+  "researchInterests": [
+    "Hybrid Energy Storage Systems (HESS) for Electric Vehicles",
+    "Intelligent & Adaptive Control (Fuzzy-RL, DDPG, Stateflow)",
+    "Component Digital Twins & Predictive Maintenance",
+    "Engineering Health Monitoring & Protective Materials",
+    "Embedded Systems & Real-Time HIL Validation (dSPACE, ESP32)",
+    "AI/ML, Deep Learning & Time-Series Analytics"
+  ],
+  "education": [
+    {
+      "degree": "Ph.D. in Electrical & Electronics Engineering",
+      "institution": "BITS Pilani, Hyderabad Campus",
+      "period": "Sep 2021 – Nov 2026",
+      "grade": "10.0 CGPA (Coursework)",
+      "thesis": "Intelligent Protection and Safeguarding of Battery–Supercapacitor Hybrid Energy Storage Systems for Electric Vehicles"
+    },
+    {
+      "degree": "M.Tech. in Mechanical Engineering (Mechatronics)",
+      "institution": "JNTUH College of Engineering Hyderabad (Autonomous)",
+      "period": "2017 – 2019",
+      "grade": "8.24 CGPA — First Class with Distinction"
+    },
+    {
+      "degree": "B.Tech. in Electronics & Communication Engineering",
+      "institution": "K.S.R.M. College of Engineering (Autonomous), Kadapa (JNTUA)",
+      "period": "2013 – 2017",
+      "grade": "72.47% — First Class with Distinction"
+    }
+  ],
+  "teachingAssistantCourses": [
+    { "course": "Embedded System Design", "code": "EEE G512", "terms": "Sem I (2021–22)" },
+    {
+      "course": "Microprocessors & Interfacing",
+      "code": "ECE/EEE/CS F241",
+      "terms": "Sem II (2021–22, 2022–23, 2023–24, 2024–25, 2025–26)"
+    },
+    { "course": "Digital Design", "code": "ECE/EEE/CS F215", "terms": "Sem I (2022–23)" },
+    {
+      "course": "Electrical Machines",
+      "code": "ECE/EEE/INSTR F211",
+      "terms": "Sem I (2023–24, 2024–25, 2025–26)"
+    }
+  ],
+  "technicalStack": [
+    {
+      "group": "Programming & AI/ML",
+      "items": [
+        "Python",
+        "Embedded C",
+        "NumPy",
+        "Pandas",
+        "Scikit-learn",
+        "TensorFlow",
+        "PyTorch",
+        "Keras",
+        "Random Forest",
+        "XGBoost",
+        "LSTM",
+        "SVM",
+        "ANN"
+      ]
+    },
+    {
+      "group": "Control & Simulation",
+      "items": [
+        "MATLAB / Simulink",
+        "Stateflow",
+        "Fuzzy Reinforcement Learning",
+        "DDPG",
+        "CC-CV Charging & SOC Regulation",
+        "Mathematical Modelling"
+      ]
+    },
+    {
+      "group": "Embedded & HIL Hardware",
+      "items": [
+        "dSPACE RTI 1202 MicroLabBox",
+        "ControlDesk 7.3",
+        "ESP32",
+        "STM32 NucleoL432KC",
+        "Raspberry Pi",
+        "Arduino",
+        "ThingSpeak IoT Cloud"
+      ]
+    },
+    {
+      "group": "Engineering & Diagnostics",
+      "items": [
+        "Dynamic Mechanical Analysis (DMA)",
+        "Component Digital Twins",
+        "KiCad",
+        "Proteus",
+        "AutoCAD",
+        "Linux"
+      ]
+    }
+  ]
+}

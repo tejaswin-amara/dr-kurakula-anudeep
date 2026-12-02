@@ -1,0 +1,104 @@
+---
+import { getCollection } from "astro:content";
+import StatTile from "../components/StatTile.astro";
+import profile from "../data/profile.json";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatDoiUrl, sortPublicationsDesc } from "../lib/bibtex";
+
+const allPubs = (await getCollection("publications")).map((entry) => entry.data);
+const published = sortPublicationsDesc(allPubs.filter((p) => p.status === "published"));
+const featuredPubs = published.slice(0, 4);
+const accepted = allPubs.filter((p) => p.status === "accepted");
+const patents = (await getCollection("patents")).map((entry) => entry.data);
+
+const research = [
+  {
+    href: "/research/hess-protection",
+    title: "Protecting battery–supercapacitor storage in electric vehicles",
+    text: "Doctoral work on power coordination, charging and bidirectional control of a passive hybrid storage system, validated in simulation and on hardware.",
+  },
+  {
+    href: "/research/component-digital-twin",
+    title: "A component Digital Twin for a protective casing",
+    text: "Health monitoring of ROCASIN rubber from dynamic mechanical analysis, with a Random Forest model and a Safe, Caution and Danger index.",
+  },
+  {
+    href: "/research/embedded-iot",
+    title: "Embedded systems, IoT and defence health monitoring",
+    text: "Multi-sensor acquisition platforms, edge intelligence and energy harvesting, including the student research group at KL University.",
+  },
+];
+
+const personLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: "Assistant Professor",
+  affiliation: { "@type": "CollegeOrUniversity", name: profile.institution },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "BITS Pilani, Hyderabad Campus" },
+  sameAs: [profile.orcidUrl, profile.linkedinUrl],
+  knowsAbout: profile.researchInterests,
+};
+---
+
+<BaseLayout title="Academic Portfolio" description={profile.headline} jsonLd={personLd}>
+  <section aria-labelledby="hero-heading">
+    <p class="eyebrow">{profile.role}, {profile.institution}</p>
+    <h1 id="hero-heading">{profile.name}</h1>
+    <p class="lead">{profile.headline}</p>
+    <div class="button-row no-print">
+      <a class="btn btn-primary" href="/research">Research</a>
+      <a class="btn" href="/publications">Publications &amp; BibTeX</a>
+      <a class="btn" href="/cv">CV</a>
+      <a class="btn" href={profile.orcidUrl} target="_blank" rel="noopener noreferrer">ORCID</a>
+      <a class="btn" href={`mailto:${profile.email}`}>Email</a>
+    </div>
+  </section>
+
+  <section aria-label="Key figures" style="margin-top: 2rem;">
+    <div class="grid grid-4">
+      {profile.stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
+    </div>
+  </section>
+
+  <section aria-labelledby="research-heading">
+    <h2 id="research-heading">Research</h2>
+    <div class="grid">
+      {research.map((r) => (
+        <article class="card link-card">
+          <h3><a href={r.href}>{r.title}</a></h3>
+          <p>{r.text}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="bio-heading">
+    <h2 id="bio-heading">Biography</h2>
+    <div class="prose"><p>{profile.biography}</p></div>
+  </section>
+
+  <section aria-labelledby="selected-pubs-heading">
+    <h2 id="selected-pubs-heading">Selected publications</h2>
+    <div class="grid">
+      {featuredPubs.map((pub) => {
+        const doiUrl = formatDoiUrl(pub.doi);
+        return (
+          <article class="card">
+            <h3>
+              {pub.title}
+              {pub.award && <span class="badge-award">{pub.award}</span>}
+            </h3>
+            <p class="meta">
+              {pub.venue} ({pub.publisher}, {pub.year})
+              {doiUrl && (<> &middot; <a href={doiUrl} target="_blank" rel="noopener noreferrer">DOI: {pub.doi}</a></>)}
+            </p>
+          </article>
+        );
+      })}
+    </div>
+    <p style="margin-top: 1rem;">
+      <a href="/publications">All {published.length} published papers, {accepted.length} accepted papers and {patents.length} patents &rarr;</a>
+    </p>
+  </section>
+</BaseLayout>

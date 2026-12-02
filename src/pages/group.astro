@@ -1,0 +1,61 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const mentoredPapers = (await getCollection("publications"))
+  .map((entry) => entry.data)
+  .filter((pub) => pub.tags.includes("Mentored Research"));
+---
+
+<BaseLayout
+  title="Research Group"
+  description="Embedded Systems & IoT Cohort at KL University Hyderabad Campus, student research mentorship, and seed grants."
+>
+  <h1>Research Group and Mentorship</h1>
+  <p class="lead">
+    Head of the Embedded Systems &amp; IoT Cohort and Research Group in the Department of
+    Electronics and Communication Engineering at KL University, Hyderabad Campus.
+  </p>
+
+  <h2>Grants &amp; Recognition</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Research Seed Funding (₹1,00,000)</h3>
+      <p>
+        Awarded by the Kandula Group of Educational Institutions for
+        <em>"Implementation of OFDM Based Transmitter and Receiver in FPGA."</em>
+      </p>
+    </div>
+    <div class="card">
+      <h3>Student Innovation Award</h3>
+      <p>
+        Mentored an undergraduate team at K.S.R.M. College of Engineering to
+        <strong>All India First Prize</strong> for a smart medication reminder prototype.
+      </p>
+    </div>
+  </div>
+
+  <h2>2026 Mentored Conference Publications</h2>
+  <div class="grid">
+    {mentoredPapers.map((paper) => (
+      <article class="card">
+        <h3>{paper.title}</h3>
+        <p class="meta">{paper.venue} ({paper.publisher}, {paper.year}) &middot; Accepted</p>
+      </article>
+    ))}
+  </div>
+
+  <h2>Prospective Students &amp; Collaborators</h2>
+  <div class="card">
+    <p>
+      Undergraduate and postgraduate students interested in thesis projects or joint publications are
+      welcome to reach out in the following areas:
+    </p>
+    <ul>
+      <li>Battery–supercapacitor Hybrid Energy Storage Systems and EV power management</li>
+      <li>Reinforcement learning and adaptive control validated on embedded HIL platforms</li>
+      <li>Component-level Digital Twins and predictive maintenance for industrial or defence hardware</li>
+      <li>Low-power edge AI, multi-sensor IoT, and hybrid energy harvesting</li>
+    </ul>
+  </div>
+</BaseLayout>

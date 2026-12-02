@@ -1,0 +1,39 @@
+{
+  "name": "dr-kurakula-anudeep-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "vitest run",
+    "test:a11y": "playwright test",
+    "og": "node scripts/make-og.mjs",
+    "export:cv": "node scripts/export-cv-pdf.mjs",
+    "knip": "knip",
+    "verify": "npm run lint && npm run check && npm test && npm run build",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-serif-4": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "astro": "^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@axe-core/playwright": "^4.10.2",
+    "@biomejs/biome": "^2.0.0",
+    "@observablehq/plot": "^0.6.19",
+    "@playwright/test": "^1.52.0",
+    "katex": "^0.19.1",
+    "knip": "^5.50.0",
+    "linkedom": "^0.18.15",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0",
+    "wrangler": "^4.14.0"
+  }
+}
