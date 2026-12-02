@@ -2,7 +2,7 @@
 
 Static academic portfolio built with **Astro** and deployed on **Cloudflare Workers Static Assets**.
 
-- **Live URL:** https://dr-kurakula-anudeep-portfolio.tejaswinamara.workers.dev
+- **Live URL:** https://dr-kurakula-anudeep.tejaswinamara.workers.dev
 
 ## Quick Start
 
@@ -14,11 +14,13 @@ npm run dev
 ## Quality Gates
 
 ```bash
-npm run verify      # Biome lint/format + Astro typecheck + Vitest unit/PII tests + production build
+npm run verify      # Biome lint/format + Astro typecheck + Vitest unit/PII tests + static production build
 npm run test:e2e    # Playwright: axe WCAG 2.2 AA (light + dark), responsive, quality checks
 npm run knip        # Dead file and unused export check
 npm run og          # Regenerate public/og.png (needs Playwright Chromium)
 ```
+
+The link check validates the generated local site and external DOI/ORCID links. It intentionally skips the portfolio's own `workers.dev` origin because pull-request checks run before the production Worker deploys the new build.
 
 ## Deployment (Cloudflare Workers Static Assets)
 
@@ -26,16 +28,18 @@ One-time setup on your machine:
 
 ```bash
 npm ci
-npx playwright install chromium   # the build renders the CV PDF with it
-npx wrangler login                # opens Cloudflare in your browser
+npx playwright install --with-deps chromium   # required only for local PDF generation / browser tests
+npx wrangler login                             # opens Cloudflare in your browser
 ```
 
 Each release:
 
 ```bash
-npm run verify && npm run test:e2e   # all checks must pass
-npm run deploy                       # builds, then publishes dist/ to
-                                     # https://dr-kurakula-anudeep-portfolio.tejaswinamara.workers.dev
+npm run verify && npm run build:pdf && npm run test:e2e   # all checks must pass
+npm run deploy                       # builds static assets, then publishes dist/ to
+                                     # https://dr-kurakula-anudeep.tejaswinamara.workers.dev
+
+Cloudflare Workers Builds runs only the static Astro build. Chromium PDF generation is kept in GitHub CI/local workflows because the Workers Builds Ubuntu image does not include Chromium's full set of shared libraries and does not permit installing OS packages as root. The CV page offers a browser print action so the deployed page can still be saved as PDF.
 ```
 
 ## Content switches
