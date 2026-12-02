@@ -37,13 +37,19 @@ test("#9 copy confirmation is announced", async ({ page, context }) => {
   await expect(page.locator("#pub-status")).toContainText(/BibTeX copied/);
 });
 
-test("#13 CV PDF is linked and served", async ({ page, request }) => {
+test("#13 CV print control invokes the browser print dialog", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as Window & { __printCalled?: boolean }).print = () => {
+      (window as Window & { __printCalled?: boolean }).__printCalled = true;
+    };
+  });
   await page.goto("/cv");
-  const href = await page.locator('a[href$=".pdf"]').first().getAttribute("href");
-  expect(href).toBeTruthy();
-  const res = await request.get(href as string);
-  expect(res.status()).toBe(200);
-  expect(res.headers()["content-type"]).toContain("pdf");
+  const printButton = page.getByRole("button", { name: "Print / Save as PDF" });
+  await expect(printButton).toBeVisible();
+  await printButton.click();
+  expect(
+    await page.evaluate(() => (window as Window & { __printCalled?: boolean }).__printCalled),
+  ).toBe(true);
 });
 
 test("#14 404 page is not indexed", async ({ page }) => {
