@@ -46,8 +46,11 @@ jobs:
       - name: Install Chromium for PDF export and browser tests
         run: npx playwright install --with-deps chromium
 
-      - name: Build static bundle and CV PDF
+      - name: Build static bundle
         run: npm run build
+
+      - name: Generate CV PDF (CI only; Cloudflare build image lacks Chromium system libraries)
+        run: npm run build:pdf
 
       - name: Browser tests (axe light and dark, responsive, quality)
         run: npm run test:e2e
