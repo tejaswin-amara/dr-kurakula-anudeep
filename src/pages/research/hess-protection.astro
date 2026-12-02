@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const modeBenchmarks = [
+  { mode: 'G2V Charging', baseline: 68.01, rl: 84.15, hil: 83.57 },
+  { mode: 'V2G Support', baseline: 62.05, rl: 94.42, hil: 94.12 },
+  { mode: 'EV Traction', baseline: 80.21, rl: 94.92, hil: 93.79 },
+  { mode: 'PV-Integrated', baseline: 66.67, rl: 97.28, hil: 96.35 },
+];
+
+const regressionBenchmarks = [
+  { model: 'Linear Regression', mse: '648,391.36', mae: '647.793', r2: '0.8495' },
+  { model: 'Polynomial Regression', mse: '134,654.64', mae: '284.696', r2: '0.9687' },
+  { model: 'Support Vector Machine', mse: '78,664.53', mae: '148.893', r2: '0.9817' },
+  { model: 'LSTM', mse: '1,167.95', mae: '20.417', r2: '0.9997' },
+  { model: 'Artificial Neural Network', mse: '411.83', mae: '13.704', r2: '0.9999' },
+  { model: 'XGBoost', mse: '171.54', mae: '4.809', r2: '0.9999' },
+  { model: 'Decision Tree', mse: '0.0140', mae: '0.0500', r2: '0.9999' },
+  { model: 'Random Forest (Selected)', mse: '0.0049', mae: '0.0258', r2: '0.9999' },
+];
+---
+
+<BaseLayout
+  title="Doctoral Research — HESS Protection"
+  description="Dual-layered electrical and physical protection framework for battery-supercapacitor Hybrid Energy Storage Systems in electric vehicles."
+>
+  <p class="meta">Ph.D. Thesis &middot; Department of EEE, BITS Pilani, Hyderabad Campus (2026)</p>
+  <h1>Intelligent Protection and Safeguarding of Battery–Supercapacitor Hybrid Energy Storage Systems for Electric Vehicles</h1>
+  <p class="lead">
+    Supervised by Prof. Alivelu Manga Parimi (EEE) and co-supervised by Prof. Sandip S. Deshmukh (ME)
+    and Prof. Parikshit Sahatiya (EEE). Initially supported by DRDO through the Centre for Advanced Systems (CAS), Hyderabad.
+  </p>
+
+  <h2>Dual-Layered Framework Overview</h2>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Internal Electrical Protection (Chapters 3–6)</h3>
+      <p>
+        Retains the simplicity and low cost of a passive 12.8 V, 6.05 Ah LFP battery and 8 V, 10 F
+        supercapacitor topology while adding supervisory power coordination, Fuzzy Reinforcement Learning
+        (FRL), sequential CC-CV SOC charging, and unified G2V/V2G/traction/PV reinforcement learning control.
+      </p>
+    </div>
+    <div class="card">
+      <h3>External Physical Safeguarding &amp; Digital Twin (Chapter 7)</h3>
+      <p>
+        Uses ROCASIN (NBR-based Rocket Case Insulation Rubber) to shield cells against vibration, shocks,
+        humidity, and high heat flux, paired with a Random Forest Component Digital Twin for predictive
+        maintenance alerts (Safe, Caution, Danger).
+      </p>
+    </div>
+  </div>
+
+  <h2>Key Experimental &amp; HIL Milestones</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Module</th>
+        <th>Validation Platform</th>
+        <th>Baseline</th>
+        <th>Proposed Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Static Power Coordination (Ch. 3)</td>
+        <td>MATLAB/Simulink &amp; dSPACE RTI 1202</td>
+        <td>Unregulated 1.85 A / 2.462 A transient split</td>
+        <td>Balanced 6 A current limiting; exact HIL parity</td>
+      </tr>
+      <tr>
+        <td>Dynamic Fuzzy-RL Control (Ch. 4)</td>
+        <td>dSPACE RTI 1202 MicroLabBox HIL</td>
+        <td>77.69% passive / 88.59% standalone fuzzy</td>
+        <td>100% simulation / 97.34% avg HIL; battery transient share 41.23% &rarr; 31.09%</td>
+      </tr>
+      <tr>
+        <td>Sequential CC-CV SOC Charging (Ch. 5)</td>
+        <td>dSPACE RTI 1202 MicroLabBox HIL</td>
+        <td>200 s battery / 10 s SC (50% undercharge)</td>
+        <td>70 s battery (-35%) / 0.15 s SC (-98.5%, 100% SOC)</td>
+      </tr>
+      <tr>
+        <td>Bidirectional Grid &amp; PV Control (Ch. 6)</td>
+        <td>ESP32 + ThingSpeak IoT Cloud HIL</td>
+        <td>62%–80% Stateflow efficiency</td>
+        <td>84% G2V, 94% V2G, 95% Traction, 97% PV-integrated</td>
+      </tr>
+      <tr>
+        <td>ROCASIN Component Digital Twin (Ch. 7)</td>
+        <td>DMA (-140 °C to 100 °C) + Python RF</td>
+        <td>No mechanical casing degradation model</td>
+        <td>R&sup2; = 0.9999, MAE = 0.0258, physical-virtual error 0.0013–0.0088</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Bidirectional Efficiency Across Operating Modes (Chapter 6)</h2>
+  <p class="meta">Comparison of Stateflow baseline, Reinforcement Learning simulation, and ESP32 Hardware-in-the-Loop efficiency (%).</p>
+  <div class="chart-wrap card">
+    <svg class="chart-svg" viewBox="0 0 640 240" role="img" aria-label="Bar chart comparing Stateflow baseline, RL simulation, and ESP32 HIL efficiency across G2V, V2G, EV Traction, and PV-Integrated modes">
+      {modeBenchmarks.map((row, idx) => {
+        const y = 26 + idx * 52;
+        const scale = 3.8;
+        return (
+          <g>
+            <text x="8" y={y + 14} fill="currentColor" font-size="13" font-weight="600">{row.mode}</text>
+            <rect x="135" y={y} width={row.baseline * scale} height="10" rx="2" fill="#94a3b8" />
+            <text x={142 + row.baseline * scale} y={y + 9} fill="currentColor" font-size="11">{row.baseline}% Stateflow</text>
+            <rect x="135" y={y + 14} width={row.rl * scale} height="10" rx="2" fill="#0f4c5c" />
+            <text x={142 + row.rl * scale} y={y + 23} fill="currentColor" font-size="11">{row.rl}% RL ({row.hil}% HIL)</text>
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+
+  <h2>ROCASIN Viscoelastic Regression Benchmark (Chapter 7)</h2>
+  <p class="meta">Benchmarked on 100,000 interpolated DMA points (80/20 split; 70/30 for XGBoost) predicting storage-modulus change across thermal sweeps.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Algorithm</th>
+        <th>MSE</th>
+        <th>MAE</th>
+        <th>R&sup2;</th>
+      </tr>
+    </thead>
+    <tbody>
+      {regressionBenchmarks.map((row) => (
+        <tr>
+          <td><strong>{row.model}</strong></td>
+          <td>{row.mse}</td>
+          <td>{row.mae}</td>
+          <td>{row.r2}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</BaseLayout>
