@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/export-cv-pdf.mjs",
+    "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "biome check .",
@@ -17,7 +17,8 @@
     "deploy": "npm run build && wrangler deploy",
     "test:e2e": "playwright test",
     "links": "linkinator dist --recurse --skip linkedin.com --skip 'tejaswinamara\\.workers\\.dev'",
-    "lhci": "lhci autorun"
+    "lhci": "lhci autorun",
+    "build:pdf": "node scripts/export-cv-pdf.mjs"
   },
   "dependencies": {
     "@fontsource-variable/source-serif-4": "^5.3.1",
