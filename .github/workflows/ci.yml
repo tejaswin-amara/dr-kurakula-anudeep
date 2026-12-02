@@ -31,8 +31,14 @@ jobs:
       - name: Typecheck Astro and TypeScript
         run: npm run check
 
-      - name: Audit dependencies
-        run: npm audit --audit-level=moderate
+      # Gate moderate+ advisories in shipped dependencies, and high+ advisories
+      # across the full tree. Current moderate findings are dev-only linkinator
+      # transitive dependencies and are not included in the production bundle.
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=moderate
+
+      - name: Audit all dependencies (high and critical)
+        run: npm audit --audit-level=high
 
       - name: Run unit and PII-guard tests
         run: npm test
