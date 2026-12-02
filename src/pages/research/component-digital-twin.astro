@@ -28,12 +28,12 @@ const fmt = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 4 
     that maintenance can be planned before damage spreads to the cells.
   </p>
 
-  <div class="grid grid-4 stats">
+  <ul class="grid grid-4 stats stat-list" aria-label="Key results">
     <StatTile value="0.0258" label="Mean absolute error" detail="Random Forest" />
     <StatTile value="0.0049" label="Mean squared error" detail="Random Forest" />
     <StatTile value="0.0013–0.0088" label="Synchronisation error" detail="Physical vs virtual" />
     <StatTile value="−140 to 100 °C" label="DMA temperature sweep" detail="Dual cantilever" />
-  </div>
+  </ul>
 
   <h2>Material and measurements</h2>
   <div class="prose">

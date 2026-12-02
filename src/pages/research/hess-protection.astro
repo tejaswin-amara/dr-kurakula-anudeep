@@ -33,12 +33,12 @@ const legendCharge = [
     Systems (CAS), Hyderabad.
   </p>
 
-  <div class="grid grid-4 stats">
+  <ul class="grid grid-4 stats stat-list" aria-label="Key results">
     <StatTile value={`${eff[3].value}%`} label="Average HIL efficiency" detail="Fuzzy-RL, Chapter 4" />
-    <StatTile value="41.23 → 31.09%" label="Battery current share" detail="Passive vs Fuzzy-RL transient" />
-    <StatTile value="70 s / 0.15 s" label="Time to full SOC" detail="Battery / supercapacitor, simulation" />
+    <StatTile value="41.23% to 31.09%" label="Battery current share" detail="Passive vs Fuzzy-RL transient" />
+    <StatTile value="70 s, 0.15 s" label="Time to full SOC" detail="Battery and supercapacitor, simulation and HIL" />
     <StatTile value="MAE 0.0258" label="Digital Twin model" detail="Random Forest, Chapter 7" />
-  </div>
+  </ul>
 
   <h2>The problem and the approach</h2>
   <div class="grid grid-2">
@@ -102,8 +102,10 @@ const legendCharge = [
   <div class="prose">
     <p>
       Charging the battery and supercapacitor in sequence removes back-charging between them and the
-      50% undercharge of the supercapacitor seen in the conventional passive topology. This chapter
-      is a MATLAB/Simulink 2023b simulation.
+      50% undercharge of the supercapacitor seen in the conventional passive topology. The
+      controller was simulated in MATLAB/Simulink 2023b and validated in real time on a dSPACE RTI
+      1202 MicroLabBox; both give the same charging times. The passive baseline comes from
+      simulation.
     </p>
   </div>
   <Figure
@@ -112,7 +114,7 @@ const legendCharge = [
     svg={chargingChart()}
     svgNarrow={chargingChart(true)}
     alt="Two dumbbell charts, one per component. Battery 200 seconds reduced to 70 seconds. Supercapacitor 10 seconds reduced to 0.15 seconds."
-    source="Thesis Chapter 5, Table 5.1 (MATLAB/Simulink 2023b simulation)."
+    source="Thesis Chapter 5, Table 5.1. Proposed controller: simulation and dSPACE hardware-in-the-loop agree. Passive baseline: simulation."
     legend={legendCharge}
     table={{
       head: ["Component", "Passive (s)", "Proposed (s)"],
@@ -172,7 +174,7 @@ const legendCharge = [
       </tr>
       <tr>
         <td>Sequential CC-CV charging (Ch. 5)</td>
-        <td>MATLAB/Simulink 2023b simulation</td>
+        <td>MATLAB/Simulink 2023b and dSPACE RTI 1202 HIL</td>
         <td>200 s battery, 10 s supercapacitor (50% undercharge)</td>
         <td>70 s battery, 0.15 s supercapacitor (100% SOC)</td>
       </tr>

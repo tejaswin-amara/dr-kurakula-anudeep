@@ -159,3 +159,20 @@ test("motion stops when reduced motion is requested", async ({ page }) => {
   const anim = await page.$eval(".trace-cap", (e) => getComputedStyle(e).animationName);
   expect(anim).toBe("none");
 });
+
+test("screen-reader structure: figures, lists and buttons", async ({ page }) => {
+  await page.goto("/research/hess-protection");
+  // each chart is announced once, by its description, not tick by tick
+  for (const svg of await page.locator(".chart svg").all()) {
+    await expect(svg).toHaveAttribute("aria-hidden", "true");
+  }
+  await expect(page.locator("ul.stat-list > li")).toHaveCount(4);
+  await page.goto("/publications");
+  const described = await page.$$eval(".copy-bibtex-btn", (bs) =>
+    bs.map((b) =>
+      document.getElementById(b.getAttribute("aria-describedby") ?? "")?.textContent?.trim(),
+    ),
+  );
+  expect(described.every(Boolean)).toBe(true);
+  expect(new Set(described).size).toBe(described.length);
+});

@@ -46,7 +46,7 @@ const articleLd = {
       <article class="card">
         <h3>
           {patent.title}
-          <span class="badge-award">{patent.status === 'granted' ? 'Granted' : 'Filed'}</span>
+          <span class="badge-award"><span class="sr-only">status: </span>{patent.status === 'granted' ? 'Granted' : 'Filed'}</span>
         </h3>
         <p class="meta">
           Application No. {patent.applicationNo}
@@ -85,9 +85,9 @@ const articleLd = {
           data-award={pub.award ? 'true' : 'false'}
           data-search={searchText}
         >
-          <h3>
+          <h3 id={`pub-${pub.id}`}>
             {pub.title}
-            {pub.award && <span class="badge-award">{pub.award}</span>}
+            {pub.award && <span class="badge-award"><span class="sr-only">award: </span>{pub.award}</span>}
           </h3>
           <p class="meta">{pub.authors}</p>
           <p class="meta">
@@ -102,7 +102,7 @@ const articleLd = {
             {doiUrl && (
               <a class="btn" href={doiUrl} title={pub.doi} aria-label={`DOI ${pub.doi}`}>DOI</a>
             )}
-            <button type="button" class="btn copy-bibtex-btn" data-bibtex={pub.bibtex}>
+            <button type="button" class="btn copy-bibtex-btn" data-bibtex={pub.bibtex} aria-describedby={`pub-${pub.id}`}>
               Copy BibTeX
             </button>
           </div>

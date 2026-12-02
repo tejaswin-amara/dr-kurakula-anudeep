@@ -19,9 +19,13 @@ function out(el: Element | SVGElement | HTMLElement): string {
   // Plot labels inner <g> groups with aria-label, which axe rejects on role-less elements.
   // The figure is exposed once, as role="img" with its own label, plus a data table.
   // Plot also injects a <style> block, which a hash-based CSP would block; global.css replaces it.
-  return (el as HTMLElement).outerHTML
-    .replace(/ aria-(label|hidden)="[^"]*"/g, "")
-    .replace(/<style>[\s\S]*?<\/style>/g, "");
+  return (
+    (el as HTMLElement).outerHTML
+      .replace(/ aria-(label|hidden)="[^"]*"/g, "")
+      .replace(/<style>[\s\S]*?<\/style>/g, "")
+      // The figure wrapper (role="img") carries the description; hide the raw ticks from screen readers.
+      .replace(/^<svg /, '<svg aria-hidden="true" focusable="false" ')
+  );
 }
 
 export function efficiencyChart(narrow = false): string {

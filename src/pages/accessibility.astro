@@ -24,8 +24,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
   <h2>How it was checked</h2>
   <p>
-    Every page is tested with axe-core against the WCAG 2.0, 2.1 and 2.2 A and AA rule sets, and with Lighthouse, on each
-    build. These tools find only part of the possible problems. Manual testing with a screen reader has not been done yet.
+    Every build tests every page with axe-core against the WCAG 2.0, 2.1 and 2.2 A and AA rules, in light and dark
+    mode, and with Lighthouse. Page layouts are checked at phone, tablet and desktop widths. The accessibility tree
+    (what a screen reader is given) was reviewed for the home, research and publications pages, which led to
+    charts being announced once by their description and to clearer button names.
+  </p>
+  <p>
+    Automated tools find only part of the possible problems, and the site has not yet been tested by a person
+    using a screen reader.
   </p>
 
   <h2>Report a barrier</h2>

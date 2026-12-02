@@ -55,9 +55,12 @@ describe("Academic data integrity and PII-absence guardrails", () => {
       join(process.cwd(), "src", "pages", "research", "hess-protection.astro"),
       "utf8",
     );
-    expect(page).not.toContain("98.5%");
-    expect(page).not.toMatch(/-35%|by 35%/);
-    expect(page).toContain("MATLAB/Simulink 2023b simulation");
+    // 200 s to 70 s is a 65% reduction; the thesis text's "35%" is an error (docs/THESIS_ERRATA.md).
+    expect(page).not.toMatch(/-35%|by 35%|35% faster/);
+    // Table 5.1: the proposed controller was simulated and validated on dSPACE hardware.
+    const ch5 = page.slice(page.indexOf("Chapter 5."), page.indexOf("Chapter 6."));
+    expect(ch5).toContain("dSPACE");
+    expect(ch5).not.toContain("is a MATLAB/Simulink 2023b simulation");
   });
 
   it("includes all five verified publication DOIs and co-author attribution", () => {

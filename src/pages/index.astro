@@ -95,8 +95,10 @@ const personLd = {
     </div>
   </section>
 
-  <section aria-label="Key figures" class="key-figures grid grid-4">
-    {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
+  <section aria-label="Key figures" class="key-figures">
+    <ul class="grid grid-4 stat-list">
+      {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
+    </ul>
   </section>
 
   <section aria-labelledby="research-heading">
@@ -129,7 +131,7 @@ const personLd = {
           <article class="card">
             <h3>
               {pub.title}
-              {pub.award && <span class="badge-award">{pub.award}</span>}
+              {pub.award && <span class="badge-award"><span class="sr-only">award: </span>{pub.award}</span>}
             </h3>
             <p class="meta">
               {pub.venue} ({pub.publisher}, {pub.year})
