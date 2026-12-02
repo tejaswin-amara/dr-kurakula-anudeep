@@ -1,7 +1,7 @@
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: "https://dr-kurakula-anudeep-portfolio.tejaswinamara.workers.dev",
+  site: "https://dr-kurakula-anudeep.tejaswinamara.workers.dev",
   output: "static",
   trailingSlash: "ignore",
   // No Markdown code blocks on this site; Shiki's inline styles would conflict with the CSP.
