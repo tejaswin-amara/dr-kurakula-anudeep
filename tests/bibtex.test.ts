@@ -13,6 +13,7 @@ const publications: PublicationItem[] = JSON.parse(
   readFileSync(join(dataDir, 'publications.json'), 'utf8'),
 );
 const profileRaw = readFileSync(join(dataDir, 'profile.json'), 'utf8');
+const profile = JSON.parse(profileRaw) as { stats: Array<{ label: string; value: string }> };
 const experienceRaw = readFileSync(join(dataDir, 'experience.json'), 'utf8');
 const patentsRaw = readFileSync(join(dataDir, 'patents.json'), 'utf8');
 
@@ -50,6 +51,11 @@ describe('BibTeX and publication helpers', () => {
 describe('Academic data integrity and PII-absence guardrails', () => {
   const combinedData = `${profileRaw}\n${experienceRaw}\n${patentsRaw}\n${JSON.stringify(publications)}`;
 
+  it('keeps profile publication count in sync with publications.json', () => {
+    const pubStat = profile.stats.find((s) => s.label === 'Publications');
+    expect(pubStat?.value).toBe(String(publications.length));
+  });
+
   it('contains verified official M.Tech. CGPA (8.24) and granted patent number (582152)', () => {
     expect(profileRaw).toContain('8.24 CGPA');
     expect(patentsRaw).toContain('582152');
@@ -62,9 +68,9 @@ describe('Academic data integrity and PII-absence guardrails', () => {
     expect(combinedData).not.toMatch(/\b[2-9][0-9]{3}[\s-][0-9]{4}[\s-][0-9]{4}\b/);
   });
 
-  it('omits personal mobile numbers and residential street addresses', () => {
+  it('omits personal mobile numbers and house/PIN address strings', () => {
     expect(combinedData).not.toMatch(/\+91[\s-]?[6-9][0-9]{9}/);
-    expect(combinedData.toLowerCase()).not.toContain('pothaipally');
-    expect(combinedData.toLowerCase()).not.toContain('hakimpet');
+    expect(combinedData).not.toMatch(/\b500078\b/);
+    expect(combinedData).not.toMatch(/\b1-120\/35\b/);
   });
 });

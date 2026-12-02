@@ -2,6 +2,8 @@
 
 Static academic portfolio built with **Astro** and deployed on **Cloudflare Workers Static Assets**.
 
+- **Live URL:** https://dr-kurakula-anudeep-portfolio.tejaswinamara.workers.dev
+
 ## Quick Start
 
 ```bash
@@ -12,21 +14,22 @@ npm run dev
 ## Quality Gates
 
 ```bash
-npm run lint     # Biome lint & format check
-npm run check    # Astro + TypeScript strict typecheck
-npm test         # Vitest unit & data-integrity / PII-absence tests
-npm run build    # Static production build to ./dist
+npm run verify      # Biome lint/format + Astro typecheck + Vitest unit/PII tests + production build
+npm run test:a11y   # Playwright + axe-core WCAG 2.1 AA audit across all 7 routes
+npm run knip        # Dead file and unused export check
 ```
 
 ## Deployment (Cloudflare Workers Static Assets)
 
 ```bash
-npx wrangler deploy
+npm run deploy
 ```
 
-## Architecture Decisions
+## Architecture & Governance
 - [ADR 0001: Astro SSG & Typed Content Collections](docs/adr/0001-astro-ssg.md)
 - [ADR 0002: Cloudflare Workers Static Assets](docs/adr/0002-cloudflare-workers-static-assets.md)
 - [ADR 0003: Zero-PII Public Data Policy](docs/adr/0003-pii-redaction-and-public-cv.md)
 - [STRIDE Threat Model](docs/STRIDE.md)
-- [CI Workflow Template](docs/ci.workflow.yml) (copy to `.github/workflows/ci.yml` locally once Actions are enabled)
+- [SLO Specification](docs/slo.yml)
+- [PR Verification Evidence](docs/PR_EVIDENCE.md)
+- [SHA-Pinned CI Workflow Template](docs/ci.workflow.yml) (move to `.github/workflows/ci.yml` locally once Actions are enabled)
