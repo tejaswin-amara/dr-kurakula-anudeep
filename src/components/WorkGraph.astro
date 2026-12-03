@@ -8,7 +8,14 @@
 // Nothing moves under reduced motion.
 // Below 40rem a simpler map (threads and methods) replaces the full one; a text list has every connection.
 import { getCollection } from "astro:content";
-import { buildWorkGraph, connectionsOf, layoutWorkGraph, narrowGraph } from "../lib/workgraph";
+import {
+  buildWorkGraph,
+  connectionsOf,
+  FRAME_NARROW,
+  FRAME_WIDE,
+  layoutWorkGraph,
+  narrowGraph,
+} from "../lib/workgraph";
 
 const publications = (await getCollection("publications")).map((e) => e.data);
 const patents = (await getCollection("patents")).map((e) => e.data);
@@ -16,8 +23,15 @@ const full = buildWorkGraph({ publications, patents });
 const connections = connectionsOf(full);
 const kindOf = new Map(full.nodes.map((n) => [n.id, n.kind]));
 const variants = [
-  { key: "w", cls: "wm-wide", W: 720, H: 580, narrow: false, graph: full },
-  { key: "n", cls: "wm-narrow", W: 280, H: 430, narrow: true, graph: narrowGraph(full) },
+  { key: "w", cls: "wm-wide", W: FRAME_WIDE.w, H: FRAME_WIDE.h, narrow: false, graph: full },
+  {
+    key: "n",
+    cls: "wm-narrow",
+    W: FRAME_NARROW.w,
+    H: FRAME_NARROW.h,
+    narrow: true,
+    graph: narrowGraph(full),
+  },
 ].map((v) => ({ ...v, ...layoutWorkGraph(v.graph, v.W, v.H, { narrow: v.narrow }) }));
 const rel = (v: number, o: number) => Math.round((v - o) * 10) / 10;
 const descId = (id: string) => `wm-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
@@ -94,7 +108,7 @@ const descId = (id: string) => `wm-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
               >
                 {n.lines.length === 1
                   ? n.lines[0]
-                  : n.lines.map((l, k) => <tspan x={rel(n.lx, n.x)} dy={k === 0 ? 0 : "1.15em"}>{l}</tspan>)}
+                  : n.lines.map((l, k) => <tspan x={rel(n.lx, n.x)} dy={k === 0 ? 0 : "1.15em"}>{k < n.lines.length - 1 ? `${l} ` : l}</tspan>)}
               </text>
             </g>
           </a>

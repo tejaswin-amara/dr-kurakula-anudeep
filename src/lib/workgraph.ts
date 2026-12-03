@@ -286,7 +286,10 @@ export function buildWorkGraph(data?: {
       href: "/publications#patents-heading",
     };
   });
-  const nodes = [...CURATED, ...papers, ...patentNodes];
+  // Sorted by id so the layout does not depend on the order the content collections return entries in
+  // (the page and the tests must lay out the same graph).
+  const byId = (a: WorkNode, b: WorkNode) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const nodes = [...CURATED, ...papers.sort(byId), ...patentNodes.sort(byId)];
   const ids = new Set(nodes.map((n) => n.id));
   // An edge to a hidden paper simply drops out.
   const edges = CURATED_EDGES.filter(([a, b]) => ids.has(a) && ids.has(b)).map(
@@ -370,6 +373,10 @@ const ANCHOR_NARROW: Record<string, [number, number]> = {
   "thread:iot": [0.64, 0.82],
 };
 
+/** The map frames in SVG units. The wide frame is drawn at about 640 px (scale 0.96 or more), so labels stay at 13 px or more. */
+export const FRAME_WIDE = { w: 660, h: 528 } as const;
+export const FRAME_NARROW = { w: 280, h: 450 } as const;
+
 export interface Look {
   /** Font sizes in SVG units. */
   textSize: number;
@@ -377,7 +384,7 @@ export interface Look {
   /** Wrap labels wider than this (SVG units); 0 never wraps. */
   maxWidth: number;
 }
-export const LOOK_WIDE: Look = { textSize: 13.5, threadSize: 17, maxWidth: 0 };
+export const LOOK_WIDE: Look = { textSize: 14.5, threadSize: 17.5, maxWidth: 0 };
 export const LOOK_NARROW: Look = { textSize: 14, threadSize: 17, maxWidth: 118 };
 
 /** Character widths in em for Geist (weight 500) and Fraunces (weight 600). Anything else uses the default. */
@@ -477,10 +484,10 @@ function placeLabels(nodes: Bare[], width: number, height: number, look: Look): 
   const sorted = [...nodes].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   const nodeBoxes = nodes.map((n) => ({
     id: n.id,
-    x0: n.x - n.r - 3,
-    y0: n.y - n.r - 3,
-    x1: n.x + n.r + 3,
-    y1: n.y + n.r + 3,
+    x0: n.x - n.r - (n.kind === "thread" ? 9 : 3),
+    y0: n.y - n.r - (n.kind === "thread" ? 9 : 3),
+    x1: n.x + n.r + (n.kind === "thread" ? 9 : 3),
+    y1: n.y + n.r + (n.kind === "thread" ? 9 : 3),
   }));
   const taken: Box[] = [];
   const out = new Map<string, PlacedNode>();
@@ -555,14 +562,14 @@ function placeLabels(nodes: Bare[], width: number, height: number, look: Look): 
 }
 
 /** Turn of the starting circle for unanchored nodes, chosen so that no labels collide (tests check). */
-const START_TURN = 0.4;
-const START_TURN_NARROW = 0.3;
+const START_TURN = 0.35;
+const START_TURN_NARROW = 0.35;
 
 export function layoutWorkGraph(
   graph: { nodes: WorkNode[]; edges: WorkEdge[] },
   width: number,
   height: number,
-  opts: { narrow?: boolean } = {},
+  opts: { narrow?: boolean; turn?: number } = {},
 ): { nodes: PlacedNode[]; edges: PlacedEdge[] } {
   type SimNode = WorkNode & { r: number } & SimulationNodeDatum;
   const narrow = opts.narrow === true;
@@ -572,7 +579,9 @@ export function layoutWorkGraph(
   const nodes: SimNode[] = graph.nodes.map((n, i) => {
     const anchor = anchors[n.id];
     const angle =
-      (i / graph.nodes.length + (narrow ? START_TURN_NARROW : START_TURN)) * Math.PI * 2;
+      (i / graph.nodes.length + (opts.turn ?? (narrow ? START_TURN_NARROW : START_TURN))) *
+      Math.PI *
+      2;
     return {
       ...n,
       r: (narrow && RADIUS_NARROW[n.kind]) || RADIUS[n.kind],

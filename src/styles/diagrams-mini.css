@@ -1,0 +1,253 @@
+/* Home and research-index "at a glance" diagrams (ResearchMini.astro). Static rules in components,
+   the one-shot reveal in motion (layer order is set in global.css). Colours only from tokens. */
+@layer components {
+  .mini {
+    margin: 0;
+    width: 100%;
+    max-width: 26rem;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+  .circuit-item .mini .mini-title {
+    margin: 0;
+    max-width: none;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .circuit-item .mini .mini-caption {
+    margin: 0;
+    max-width: none;
+    color: var(--graphite);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+  .mini-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .mini-narrow {
+    display: none;
+    max-width: 21rem;
+  }
+
+  /* text: user units equal CSS px at 1:1, and the viewBoxes are drawn for a scale of 1 or more */
+  .mini-svg .md-t {
+    font-family: var(--font-text);
+    font-size: 12.5px;
+    fill: var(--ink);
+  }
+  .mini-svg .md-b {
+    font-weight: 650;
+  }
+  .mini-svg .md-g {
+    fill: var(--graphite);
+  }
+
+  /* blocks, arrows */
+  .md-box {
+    fill: var(--surface);
+    stroke: var(--rule-strong);
+    stroke-width: 1.5;
+  }
+  .md-box.md-key {
+    stroke: var(--signal);
+    stroke-width: 2;
+  }
+  .md-arrow {
+    fill: none;
+    stroke: var(--graphite);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+  .md-head {
+    fill: var(--graphite);
+  }
+
+  /* efficiency bars: the track is the 0 to 100% scale */
+  .md-track {
+    fill: var(--paper-2);
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .md-bar {
+    fill: var(--signal);
+  }
+  .md-bar.md-bar-base {
+    fill: var(--graphite);
+  }
+
+  /* twin dot strip */
+  .md-axis,
+  .md-tick,
+  .md-leader {
+    fill: none;
+    stroke: var(--graphite);
+    stroke-width: 1.25;
+  }
+  .md-leader {
+    stroke-dasharray: 2 2;
+  }
+  .md-dot {
+    fill: var(--graphite);
+    stroke: var(--surface);
+    stroke-width: 1;
+  }
+  .md-dot.md-best {
+    fill: var(--signal);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .md-dot.md-worst {
+    fill: var(--amber-trace);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+
+  /* iot */
+  .md-node {
+    fill: var(--paper);
+    stroke: var(--signal);
+    stroke-width: 2;
+  }
+  .md-patent {
+    fill: var(--surface);
+    stroke: var(--amber);
+    stroke-width: 1.5;
+  }
+  .md-check {
+    fill: none;
+    stroke: var(--amber);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 52rem) {
+    .circuit-item .mini {
+      justify-self: start;
+    }
+  }
+  @media (max-width: 40rem) {
+    .mini-wide {
+      display: none;
+    }
+    .mini-narrow {
+      display: block;
+    }
+  }
+}
+
+@layer motion {
+  @media (prefers-reduced-motion: no-preference) {
+    /* stagger index, numbered at build time (classes, so no inline style is needed) */
+    .i-0 {
+      --i: 0;
+    }
+    .i-1 {
+      --i: 1;
+    }
+    .i-2 {
+      --i: 2;
+    }
+    .i-3 {
+      --i: 3;
+    }
+    .i-4 {
+      --i: 4;
+    }
+    .i-5 {
+      --i: 5;
+    }
+    .i-6 {
+      --i: 6;
+    }
+    .i-7 {
+      --i: 7;
+    }
+    .i-8 {
+      --i: 8;
+    }
+    .i-9 {
+      --i: 9;
+    }
+    .i-10 {
+      --i: 10;
+    }
+    .i-11 {
+      --i: 11;
+    }
+    .i-12 {
+      --i: 12;
+    }
+
+    .mini .mini-bar {
+      transform-box: fill-box;
+      transform-origin: left center;
+    }
+    .mini :is(.mini-dot, .mini-node) {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .mini .mini-link {
+      --len: 40;
+    }
+    .mini .mini-rule {
+      --len: 320;
+    }
+
+    /* before the row enters view (inview.ts sets rv-wait only for rows below the fold) */
+    .circuit-item.rv-wait .mini :is(.md-block, .md-late) {
+      opacity: 0;
+    }
+    .circuit-item.rv-wait .mini .mini-bar {
+      transform: scaleX(0);
+    }
+    .circuit-item.rv-wait .mini :is(.mini-dot, .mini-node) {
+      transform: scale(0);
+    }
+    .circuit-item.rv-wait .mini .mini-link {
+      opacity: 0;
+    }
+    .circuit-item.rv-wait .mini .mini-rule {
+      stroke-dasharray: var(--len);
+      stroke-dashoffset: var(--len);
+    }
+
+    /* one entrance, left to right: blocks fade in, arrows draw, then the data marks land and the
+       labels follow. Fill mode backwards, so the finished state is the default. */
+    .circuit-item.rv-in .mini .md-block {
+      animation: mv-fade 0.3s var(--ease-out) backwards;
+      animation-delay: calc(0.1s + sqrt(var(--i, 0)) * 90ms);
+    }
+    .circuit-item.rv-in .mini .mini-link {
+      animation:
+        rv-draw 0.25s var(--ease-out) backwards,
+        mv-fade 0.15s var(--ease-out) backwards;
+      animation-delay: calc(0.2s + sqrt(var(--i, 0)) * 90ms);
+    }
+    .circuit-item.rv-in .mini .mini-rule {
+      animation: rv-draw 0.3s var(--ease-out) 0.3s backwards;
+    }
+    .circuit-item.rv-in .mini .mini-bar {
+      animation: grow-x 0.45s var(--ease-out) backwards;
+      animation-delay: calc(0.3s + sqrt(var(--i, 0)) * 70ms);
+    }
+    .circuit-item.rv-in .mini :is(.mini-dot, .mini-node) {
+      animation: pop 0.3s var(--ease-out) backwards;
+      animation-delay: calc(0.3s + sqrt(var(--i, 0)) * 70ms);
+    }
+    .circuit-item.rv-in .mini .md-late {
+      animation: mv-fade 0.3s var(--ease-out) 0.55s backwards;
+    }
+    /* the best model's mark lands last, with one ring */
+    .circuit-item.rv-in .mini .md-best {
+      animation-duration: 0.4s;
+      animation-delay: 0.75s;
+    }
+  }
+}

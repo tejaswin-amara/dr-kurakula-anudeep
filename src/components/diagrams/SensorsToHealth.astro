@@ -1,0 +1,275 @@
+---
+// Figure: from sensors to a health decision. Square corners are hardware, rounded corners are software.
+// Numbers and names come from src/data.
+import facts from "../../data/paper-facts.json";
+import patents from "../../data/patents.json";
+import results from "../../data/results.json";
+import Arrow from "./Arrow.astro";
+import Defs from "./Defs.astro";
+import DiagramFigure from "./DiagramFigure.astro";
+import { LH, numberWord, wrap } from "./layout";
+import SvgText from "./SvgText.astro";
+
+interface Props {
+  number: string;
+}
+const { number } = Astro.props;
+
+const patent = patents.find((p) => p.status === "granted");
+if (!patent) throw new Error("patents.json: a granted patent is required");
+const boards = facts.boards;
+const project = facts.project;
+const count = results.regression.length;
+const short: Record<string, string> = {
+  "Linear regression": "Linear",
+  "Polynomial regression": "Polynomial",
+  "Support vector machine": "SVM",
+  "Neural network (ANN)": "ANN",
+  "Random forest (selected)": "Random forest",
+};
+const models = results.regression.map((r) => short[r.model] ?? r.model);
+const modelsFull = results.regression.map((r) => r.model.replace(" (selected)", ""));
+const patentTitle = `Granted patent No. ${patent.grantNo}`;
+const patentHead = `Co-invented granted patent, No. ${patent.grantNo}`;
+const patentLines = wrap(patent.title, 58);
+const projectLine = "Multi-sensor health monitoring of defence stored articles";
+const descText = `Hardware boards (${boards.join(", ")}) acquire sensor data. The data is collected, ${numberWord(count)} regression models in Python learn from it, and a health state is produced for defence stored articles. The work is part of the ${project} project and led to granted patent ${patent.grantNo}.`;
+
+const steps = [
+  `Hardware: multi-sensor acquisition nodes on ${boards.slice(0, -1).join(", ")} and ${boards.at(-1)} boards, programmed in Embedded C.`,
+  "Software: the sensor readings are collected into data for training and testing.",
+  `Software: ${numberWord(count)} regression models are trained and compared in Python: ${modelsFull.join(", ").toLowerCase()}.`,
+  "Software: the result is a health state for the defence stored article, used for predictive maintenance.",
+  `The work belongs to the ${project} project, and it led to the co-invented granted patent No. ${patent.grantNo}: ${patent.title}.`,
+];
+
+// ---- wide variant
+const W = 736;
+const zoneY = 74;
+const hwX = 18;
+const hwW = 212;
+const swX = 266;
+const swW = 266;
+const outX = 570;
+const outW = 148;
+const colLines = wrap("Readings from the sensors", 26);
+const collection = {
+  title: wrap("Data collection", 26),
+  inn: wrap("In: Sensor readings", 26),
+  out: wrap("Out: Data to train and test on", 26),
+};
+const collH =
+  20 + 19 * (collection.title.length + collection.inn.length + collection.out.length) + 14;
+const modelsIn = wrap("In: Collected data", 28);
+const modelsOut = wrap("Out: A health prediction", 28);
+const modelsTitle = wrap(`${count} regression models, in Python`, 28);
+const chipRows = Math.ceil(models.length / 2);
+const modelsH =
+  18 +
+  19 * modelsTitle.length +
+  12 +
+  chipRows * 30 +
+  6 +
+  19 * (modelsIn.length + modelsOut.length) +
+  14;
+const collY = zoneY + 44;
+const modelsY = collY + collH + 38;
+const zoneH = modelsY + modelsH + 14 - zoneY;
+const outLines = {
+  title: wrap("Health state of the stored article", 17),
+  body: wrap("Used for predictive maintenance", 17),
+};
+const outH = 20 + 19 * (outLines.title.length + outLines.body.length) + 18 + 24;
+const outY = modelsY + (modelsH - outH) / 2;
+const patentY = zoneY + zoneH + 56;
+const patentH = 90;
+const wideH = patentY + patentH + 20;
+const boardH = 62;
+const boardGap = (zoneH - 106 - 4 * boardH - 14) / 3;
+
+// ---- narrow variant
+const NW = 360;
+const nHeadY = 16;
+const nHwY = 84;
+const nBoardH = 50;
+const nHwH = 76 + 2 * nBoardH + 10 + 14;
+const nCollY = nHwY + nHwH + 36 + 40;
+const nCollH = 20 + 19 * 4 + 14;
+const nModelsY = nCollY + nCollH + 34;
+const nModelsH = 18 + 19 * 2 + 12 + chipRows * 30 + 6 + 19 * 2 + 14;
+const nSwY = nHwY + nHwH + 36;
+const nSwH = nModelsY + nModelsH + 14 - nSwY;
+const nOutY = nSwY + nSwH + 34;
+const nOutH = 20 + 19 * 3 + 18;
+const nPatY = nOutY + nOutH + 44;
+const nPatLines = wrap(patent.title, 38);
+const nPatH = 26 + 19 + 19 * nPatLines.length + 16;
+const nKeyY = nPatY + nPatH + 20;
+const nH = nKeyY + 120;
+---
+
+<DiagramFigure
+  id="fig-sensors"
+  number={number}
+  title="From sensors to a health decision."
+  takeaway="Small sensor boards collect the readings, software learns from them, and the result is a health state that tells maintainers about the condition of a stored defence article."
+  source={`${project} project and granted patent No. ${patent.grantNo}. The eight models are the regression models compared in the project.`}
+  steps={steps}
+>
+  <svg class="pd pd-wide" viewBox={`0 0 ${W} ${wideH}`} role="img" aria-labelledby="sh-w-title sh-w-desc" focusable="false">
+    <title id="sh-w-title">From sensors to a health decision</title>
+    <desc id="sh-w-desc">{descText}</desc>
+    <Defs uid="sh-w" />
+
+    <g class="nd project">
+      <rect class="frame frame-project" x="6" y="6" width={W - 12} height={wideH - 12} rx="4" />
+      <SvgText x={18} y={32} lines={[`${project} project`]} cls="t-h" />
+      <SvgText x={18} y={54} lines={[projectLine]} cls="t-b" />
+    </g>
+
+    <g class="nd zone">
+      <rect class="hw zone-hw" x={hwX} y={zoneY} width={hwW} height={zoneH} rx="2" />
+      <SvgText x={hwX + 12} y={zoneY + 24} lines={["Hardware"]} cls="t-lab" />
+      <circle class="num" cx={hwX + hwW - 18} cy={zoneY + 20} r="11" />
+      <SvgText x={hwX + hwW - 18} y={zoneY + 25} lines={["1"]} cls="t-s t-bold t-on" anchor="middle" />
+      <SvgText x={hwX + 12} y={zoneY + 50} lines={["Multi-sensor", "acquisition nodes,", "Embedded C"]} cls="t-b t-bold" />
+      {boards.map((b, i) => (
+        <g>
+          <rect class="board" x={hwX + 12} y={zoneY + 106 + i * (boardH + boardGap)} width={hwW - 24} height={boardH} rx="2" />
+          <SvgText x={hwX + hwW / 2} y={zoneY + 106 + i * (boardH + boardGap) + boardH / 2 + 5} lines={[b]} cls="t-b" anchor="middle" />
+        </g>
+      ))}
+    </g>
+
+    <g class="nd zone">
+      <rect class="sw zone-sw" x={swX} y={zoneY} width={swW} height={zoneH} rx="14" />
+      <SvgText x={swX + 14} y={zoneY + 24} lines={["Software"]} cls="t-lab" />
+      <circle class="num" cx={swX + swW - 20} cy={zoneY + 20} r="11" />
+      <SvgText x={swX + swW - 20} y={zoneY + 25} lines={["2"]} cls="t-s t-bold t-on" anchor="middle" />
+      <rect class="sw inner" x={swX + 12} y={collY} width={swW - 24} height={collH} rx="10" />
+      <SvgText x={swX + 24} y={collY + 26} lines={collection.title} cls="t-b t-bold" />
+      <SvgText x={swX + 24} y={collY + 26 + 19 * collection.title.length} lines={[...collection.inn, ...collection.out]} cls="t-b" />
+    </g>
+    <Arrow uid="sh-w" kind="energy" d={`M${hwX + hwW + 3} ${collY + collH / 2}H${swX + 12 - 3}`} />
+    <Arrow uid="sh-w" kind="energy" d={`M${swX + swW / 2} ${collY + collH + 3}V${modelsY - 3}`} />
+    <g class="nd models">
+      <rect class="sw inner" x={swX + 12} y={modelsY} width={swW - 24} height={modelsH} rx="10" />
+      <SvgText x={swX + 24} y={modelsY + 26} lines={modelsTitle} cls="t-b t-bold" />
+      {models.map((m, i) => (
+        <g class="chip">
+          <rect x={swX + 24 + (i % 2) * 116} y={modelsY + 18 + 19 * modelsTitle.length + 12 + Math.floor(i / 2) * 30 - 18 + 14} width="108" height="24" rx="5" />
+          <SvgText x={swX + 24 + (i % 2) * 116 + 53} y={modelsY + 18 + 19 * modelsTitle.length + 12 + Math.floor(i / 2) * 30 + 12} lines={[m]} cls="t-s" anchor="middle" />
+        </g>
+      ))}
+      <SvgText x={swX + 24} y={modelsY + 18 + 19 * modelsTitle.length + 12 + chipRows * 30 + 18} lines={[...modelsIn, ...modelsOut]} cls="t-b" />
+    </g>
+
+    <Arrow uid="sh-w" kind="energy" d={`M${swX + swW + 3} ${outY + outH / 2}H${outX - 3}`} />
+    <g class="nd out">
+      <rect class="sw" x={outX} y={outY} width={outW} height={outH} rx="14" />
+      <circle class="num" cx={outX + outW - 18} cy={outY + 20} r="11" />
+      <SvgText x={outX + outW - 18} y={outY + 25} lines={["3"]} cls="t-s t-bold t-on" anchor="middle" />
+      <SvgText x={outX + 12} y={outY + 25} lines={["Software"]} cls="t-lab" />
+      <SvgText x={outX + 12} y={outY + 52} lines={outLines.title} cls="t-b t-bold" />
+      <SvgText x={outX + 12} y={outY + 52 + 19 * outLines.title.length + 8} lines={outLines.body} cls="t-b" />
+    </g>
+
+    <Arrow uid="sh-w" kind="data" d={`M${outX + outW / 2} ${outY + outH + 3}V${patentY - 3}`} />
+    <SvgText x={outX + outW / 2 - 12} y={patentY - 18} lines={["The project led to the patent"]} cls="t-s" anchor="end" />
+    <g class="nd patent">
+      <rect class="sw" x={swX} y={patentY} width={W - 18 - swX} height={patentH} rx="10" />
+      <SvgText x={swX + 14} y={patentY + 28} lines={[patentHead]} cls="t-b t-bold" />
+      <SvgText x={swX + 14} y={patentY + 50} lines={patentLines} cls="t-s" />
+    </g>
+
+    <g class="key">
+      <rect class="keybox" x={hwX} y={patentY} width={hwW} height={patentH} rx="2" />
+      <Arrow uid="sh-w" kind="energy" still d={`M${hwX + 12} ${patentY + 16}H${hwX + 48}`} />
+      <SvgText x={hwX + 60} y={patentY + 21} lines={["Data passed on"]} cls="t-s" />
+      <Arrow uid="sh-w" kind="data" still d={`M${hwX + 12} ${patentY + 36}H${hwX + 48}`} />
+      <SvgText x={hwX + 60} y={patentY + 41} lines={["Led to"]} cls="t-s" />
+      <rect class="hw" x={hwX + 14} y={patentY + 50} width="26" height="12" rx="2" />
+      <SvgText x={hwX + 60} y={patentY + 61} lines={["Hardware"]} cls="t-s" />
+      <rect class="sw" x={hwX + 14} y={patentY + 68} width="26" height="12" rx="6" />
+      <SvgText x={hwX + 60} y={patentY + 79} lines={["Software"]} cls="t-s" />
+    </g>
+  </svg>
+
+  <svg class="pd pd-narrow" viewBox={`0 0 ${NW} ${nH}`} role="img" aria-labelledby="sh-n-title sh-n-desc" focusable="false">
+    <title id="sh-n-title">From sensors to a health decision</title>
+    <desc id="sh-n-desc">{descText}</desc>
+    <Defs uid="sh-n" />
+
+    <g class="nd project">
+      <rect class="frame frame-project" x="4" y="4" width={NW - 8} height={nH - 8} rx="4" />
+      <SvgText x={16} y={nHeadY + 18} lines={[`${project} project`]} cls="t-h" />
+      <SvgText x={16} y={nHeadY + 40} lines={wrap(projectLine, 40)} cls="t-b" />
+    </g>
+
+    <g class="nd zone">
+      <rect class="hw zone-hw" x="16" y={nHwY} width="328" height={nHwH} rx="2" />
+      <SvgText x={28} y={nHwY + 24} lines={["Hardware"]} cls="t-lab" />
+      <circle class="num" cx="324" cy={nHwY + 20} r="11" />
+      <SvgText x={324} y={nHwY + 25} lines={["1"]} cls="t-s t-bold t-on" anchor="middle" />
+      <SvgText x={28} y={nHwY + 50} lines={["Multi-sensor acquisition nodes,", "Embedded C"]} cls="t-b t-bold" />
+      {boards.map((b, i) => (
+        <g>
+          <rect class="board" x={28 + (i % 2) * 154} y={nHwY + 90 + Math.floor(i / 2) * (nBoardH + 10)} width="146" height={nBoardH} rx="2" />
+          <SvgText x={28 + (i % 2) * 154 + 73} y={nHwY + 90 + Math.floor(i / 2) * (nBoardH + 10) + nBoardH / 2 + (b.length > 16 ? -2 : 5)} lines={b.length > 16 ? [b.slice(0, b.indexOf(" ")), b.slice(b.indexOf(" ") + 1)] : [b]} cls="t-b" anchor="middle" />
+        </g>
+      ))}
+    </g>
+    <Arrow uid="sh-n" kind="energy" d={`M180 ${nHwY + nHwH + 3}V${nSwY - 3}`} />
+
+    <g class="nd zone">
+      <rect class="sw zone-sw" x="16" y={nSwY} width="328" height={nSwH} rx="14" />
+      <SvgText x={30} y={nSwY + 24} lines={["Software"]} cls="t-lab" />
+      <circle class="num" cx="322" cy={nSwY + 20} r="11" />
+      <SvgText x={322} y={nSwY + 25} lines={["2"]} cls="t-s t-bold t-on" anchor="middle" />
+      <rect class="sw inner" x="28" y={nCollY} width="304" height={nCollH} rx="10" />
+      <SvgText x={40} y={nCollY + 26} lines={collection.title} cls="t-b t-bold" />
+      <SvgText x={40} y={nCollY + 26 + 19 * collection.title.length} lines={[...collection.inn, ...collection.out]} cls="t-b" />
+    </g>
+    <Arrow uid="sh-n" kind="energy" d={`M180 ${nCollY + nCollH + 3}V${nModelsY - 3}`} />
+    <g class="nd models">
+      <rect class="sw inner" x="28" y={nModelsY} width="304" height={nModelsH} rx="10" />
+      <SvgText x={40} y={nModelsY + 26} lines={modelsTitle} cls="t-b t-bold" />
+      {models.map((m, i) => (
+        <g class="chip">
+          <rect x={40 + (i % 2) * 144} y={nModelsY + 18 + 19 * modelsTitle.length + 12 + Math.floor(i / 2) * 30 - 4} width="132" height="24" rx="5" />
+          <SvgText x={40 + (i % 2) * 144 + 66} y={nModelsY + 18 + 19 * modelsTitle.length + 12 + Math.floor(i / 2) * 30 + 12} lines={[m]} cls="t-s" anchor="middle" />
+        </g>
+      ))}
+      <SvgText x={40} y={nModelsY + 18 + 19 * modelsTitle.length + 12 + chipRows * 30 + 18} lines={[...modelsIn, ...modelsOut]} cls="t-b" />
+    </g>
+
+    <Arrow uid="sh-n" kind="energy" d={`M180 ${nSwY + nSwH + 3}V${nOutY - 3}`} />
+    <g class="nd out">
+      <rect class="sw" x="16" y={nOutY} width="328" height={nOutH} rx="14" />
+      <circle class="num" cx="322" cy={nOutY + 20} r="11" />
+      <SvgText x={322} y={nOutY + 25} lines={["3"]} cls="t-s t-bold t-on" anchor="middle" />
+      <SvgText x={30} y={nOutY + 25} lines={["Software"]} cls="t-lab" />
+      <SvgText x={30} y={nOutY + 50} lines={["Health state of the stored article"]} cls="t-b t-bold" />
+      <SvgText x={30} y={nOutY + 69} lines={["Used for predictive maintenance"]} cls="t-b" />
+    </g>
+    <Arrow uid="sh-n" kind="data" d={`M180 ${nOutY + nOutH + 3}V${nPatY - 3}`} />
+    <SvgText x={192} y={nOutY + nOutH + 22} lines={["The project led", "to the patent"]} cls="t-s" />
+    <g class="nd patent">
+      <rect class="sw" x="16" y={nPatY} width="328" height={nPatH} rx="10" />
+      <SvgText x={30} y={nPatY + 28} lines={[patentHead]} cls="t-b t-bold" />
+      <SvgText x={30} y={nPatY + 50} lines={nPatLines} cls="t-s" />
+    </g>
+
+    <g class="key">
+      <rect class="keybox" x="16" y={nKeyY} width="328" height="104" rx="2" />
+      <Arrow uid="sh-n" kind="energy" still d={`M28 ${nKeyY + 20}H68`} />
+      <SvgText x={82} y={nKeyY + 25} lines={["Data passed on"]} cls="t-s" />
+      <Arrow uid="sh-n" kind="data" still d={`M28 ${nKeyY + 42}H68`} />
+      <SvgText x={82} y={nKeyY + 47} lines={["Led to"]} cls="t-s" />
+      <rect class="hw" x="30" y={nKeyY + 58} width="26" height="12" rx="2" />
+      <SvgText x={82} y={nKeyY + 69} lines={["Hardware"]} cls="t-s" />
+      <rect class="sw" x="30" y={nKeyY + 76} width="26" height="12" rx="6" />
+      <SvgText x={82} y={nKeyY + 87} lines={["Software"]} cls="t-s" />
+    </g>
+  </svg>
+</DiagramFigure>

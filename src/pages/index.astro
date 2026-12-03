@@ -4,11 +4,36 @@ import RefList from "../components/RefList.astro";
 import ResearchCircuit from "../components/ResearchCircuit.astro";
 import StatTile from "../components/StatTile.astro";
 import WorkGraph from "../components/WorkGraph.astro";
+import experienceData from "../data/experience.json";
 import profile from "../data/profile.json";
+import results from "../data/results.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { sortPublicationsDesc } from "../lib/bibtex";
 import { personLd as buildPersonLd } from "../lib/jsonld";
 import { listedPublications } from "../lib/publications";
+import { byStartDesc } from "../lib/site";
+
+interface Role {
+  id: string;
+  role: string;
+  department: string;
+  institution: string;
+  location: string;
+  period: string;
+  highlights: string[];
+  featured?: boolean;
+  href?: string;
+  highlight?: string;
+  project?: string;
+  sponsor?: string;
+  people?: { name: string; role: string }[];
+}
+
+// Featured appointments come from experience.json (`featured: true`); the HIL figure from results.json.
+const featuredRoles = byStartDesc((experienceData as Role[]).filter((r) => r.featured));
+const hilEfficiency = results.efficiencyProgression.find((d) =>
+  d.platform.startsWith("HIL"),
+)?.value;
 
 const allPubs = await listedPublications();
 const published = sortPublicationsDesc(allPubs.filter((p) => p.status === "published"));
@@ -52,6 +77,18 @@ const stats = [
   },
 ];
 
+// The Ph.D. card gets a "Research" block that mirrors the DRDO-CARS Project / Sponsor / Investigators
+// block, built only from profile.json (thesis, TA courses) and the role's own highlights (platform, semesters).
+const phdThesis = profile.education.find((e) => "thesis" in e)?.thesis;
+const phdHighlights = featuredRoles.find((r) => r.id === "bits-phd-ta")?.highlights ?? [];
+const phdPlatform = phdHighlights
+  .find((h) => h.startsWith("Validated"))
+  ?.match(/real time on (.+?) testbeds?\./)?.[1];
+const taSemesters = phdHighlights
+  .find((h) => h.startsWith("Teaching Assistant"))
+  ?.match(/for (\w+) semesters/)?.[1];
+const taCourses = profile.teachingAssistantCourses.map((c) => c.course.replace(" & ", " and "));
+
 // Compound terms use non-breaking hyphens so a heading or lead never splits "Hardware-in-the- / Loop".
 const noBreak = (text: string) =>
   text.replaceAll("Hardware-in-the-Loop", "Hardware\u2011in\u2011the\u2011Loop");
@@ -88,6 +125,45 @@ const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
           <p>Three threads that protect an electric-vehicle storage pack, from its control loop to its casing.</p>
         </div>
         <ResearchCircuit />
+      </section>
+
+      <section class="node" aria-labelledby="roles-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="roles-heading">Research roles at BITS Pilani</h2>
+          <p>The two appointments behind the research above: a sponsored defence project and the doctoral programme.</p>
+        </div>
+        <div class="feat-grid">
+          {featuredRoles.map((r) => (
+            <article class="feat" aria-labelledby={`feat-${r.id}`} data-featured={r.id}>
+              <p class="feat-flag">Featured</p>
+              <h3 id={`feat-${r.id}`}>{r.role}</h3>
+              <p class="feat-org">{r.institution.replace("DRDO-CARS", "DRDO\u2011CARS")}</p>
+              <p class="feat-when">{r.period}</p>
+              <p class="feat-text">
+                {r.highlight}
+                {r.id === "bits-phd-ta" && hilEfficiency && ` Average Hardware\u2011in\u2011the\u2011Loop efficiency: ${hilEfficiency}%.`}
+              </p>
+              {r.project && (
+                <dl class="feat-meta">
+                  <dt>Project</dt>
+                  <dd>{r.project}</dd>
+                  {r.sponsor && <><dt>Sponsor</dt><dd>{r.sponsor}</dd></>}
+                  {r.people && <><dt>Investigators</dt><dd>{r.people.map((x) => `${x.name} (${x.role.toLowerCase().replace("co-", "co\u2011")})`).join("; ")}</dd></>}
+                </dl>
+              )}
+              {r.id === "bits-phd-ta" && phdThesis && (
+                <dl class="feat-meta">
+                  <dt>Thesis</dt>
+                  <dd>{phdThesis}</dd>
+                  {phdPlatform && <><dt>Platform</dt><dd>{phdPlatform} testbeds</dd></>}
+                  {taSemesters && <><dt>Teaching</dt><dd>{`Teaching assistant for ${taSemesters} semesters across ${taCourses.length === 4 ? "four" : String(taCourses.length)} courses: ${taCourses.join("; ")}`}</dd></>}
+                </dl>
+              )}
+              {r.href && <a class="feat-link" href={r.href}>{r.id === "bits-phd-ta" ? "Read the protection research" : "Read the embedded and IoT research"}</a>}
+            </article>
+          ))}
+        </div>
       </section>
 
       <section class="node" aria-labelledby="numbers-heading">

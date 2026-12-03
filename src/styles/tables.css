@@ -1,0 +1,401 @@
+/* Research and teaching data tables. Wrap every rule in @layer components (order is set in global.css). */
+@layer components {
+  /* ------------------------------------------------------------ shared table frame */
+  .rt,
+  .dt-wrap {
+    container-type: inline-size;
+    margin-block: var(--s3);
+  }
+  .rt table,
+  .dt {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .rt caption,
+  .dt caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0 0 var(--s2);
+  }
+  .rt caption strong,
+  .dt caption strong {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 560;
+    font-size: var(--step-1);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .rt caption span,
+  .dt caption span {
+    display: block;
+    margin-top: 0.35rem;
+    max-width: 60ch;
+    color: var(--graphite);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .rt thead th,
+  .dt thead th {
+    color: var(--graphite);
+    font-size: 0.85rem;
+    font-weight: 600;
+    vertical-align: bottom;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--rule-strong);
+  }
+  .rt tbody th,
+  .rt tbody td,
+  .dt tbody th,
+  .dt tbody td {
+    padding: 0.9rem 0.9rem 0.9rem 0;
+    vertical-align: top;
+    border-bottom: 1px solid var(--rule);
+  }
+  .dt-matrix tbody th,
+  .dt-matrix tbody td {
+    vertical-align: middle;
+  }
+
+  /* ------------------------------------------------------------ validation variant */
+  .rt-validation table {
+    font-size: 0.9rem;
+  }
+  .rt .rt-name {
+    display: block;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .rt-chapter {
+    display: inline-block;
+    margin-top: 0.3rem;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    color: var(--graphite);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  .rt-platform {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--graphite);
+    font-size: 0.85rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+  .rt-k {
+    font-weight: 600;
+  }
+  .rt-m + .rt-m {
+    margin-top: 0.9rem;
+  }
+  .rt-val {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 560;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  .rt-val small {
+    font-family: var(--font-text);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--graphite);
+  }
+  .rt-sub {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--graphite);
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+  .rt-after .rt-val {
+    color: var(--signal);
+  }
+  .rt-note {
+    margin: 0.6rem 0 0;
+    color: var(--graphite);
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  .rt-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.6rem 0.1rem 0.45rem;
+    border: 1px solid var(--signal);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--signal) 10%, transparent);
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .rt-pill-plain {
+    padding-inline: 0.6rem;
+  }
+  .rt-arrow {
+    color: var(--signal);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .rt-better {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--graphite);
+    font-size: 0.8rem;
+  }
+  .rt-bars {
+    display: grid;
+    gap: 3px;
+    margin-top: 0.4rem;
+    max-width: 8rem;
+  }
+  .rt-means {
+    max-width: 30ch;
+    line-height: 1.5;
+  }
+
+  /* inline bars: native progress elements, no inline styles */
+  .rt progress {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 6px;
+    border: 0;
+    border-radius: 1px;
+    background: var(--rule);
+    overflow: hidden;
+  }
+  .rt progress::-webkit-progress-bar {
+    background: var(--rule);
+  }
+  .rt .rt-bar-before::-webkit-progress-value {
+    background: var(--chart-3);
+    min-width: 3px;
+  }
+  .rt .rt-bar-before::-moz-progress-bar {
+    background: var(--chart-3);
+    min-width: 3px;
+  }
+  .rt .rt-bar-after::-webkit-progress-value {
+    background: var(--chart-1);
+    min-width: 3px;
+  }
+  .rt .rt-bar-after::-moz-progress-bar {
+    background: var(--chart-1);
+    min-width: 3px;
+  }
+
+  /* ------------------------------------------------------------ benchmark variant */
+  .rt-benchmark table {
+    min-width: 38rem;
+    font-size: 0.92rem;
+  }
+  .rt-benchmark tbody tr + tr th,
+  .rt-benchmark tbody tr + tr td {
+    border-top: 0;
+  }
+  .rt-benchmark tbody th.rt-module {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding-right: 0.9rem;
+    background: var(--paper);
+    white-space: nowrap;
+  }
+  .rt-benchmark .rt-name {
+    display: inline;
+  }
+  .rt-num {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .rt-mae {
+    min-width: 9rem;
+  }
+  .rt-mae-val {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+  }
+  .rt-badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--signal);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--signal) 12%, transparent);
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    vertical-align: 0.05em;
+  }
+  .rt-best th,
+  .rt-best td {
+    background: color-mix(in srgb, var(--signal) 8%, var(--paper));
+  }
+  .rt-benchmark .rt-best th.rt-module {
+    background: color-mix(in srgb, var(--signal) 8%, var(--paper));
+    box-shadow: inset 3px 0 0 var(--signal);
+    padding-left: 0.75rem;
+  }
+  .rt-lead {
+    max-width: 60ch;
+    margin-block: var(--s2) 0;
+  }
+
+  /* ------------------------------------------------------------ teaching tables */
+  .dt {
+    font-size: 0.95rem;
+  }
+  .dt-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dt-chip {
+    display: inline-block;
+    padding: 0.05rem 0.6rem;
+    border: 1px solid var(--signal);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--signal) 10%, transparent);
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .dt-none {
+    color: var(--graphite);
+  }
+  .dt-matrix th.dt-year,
+  .dt-matrix td.dt-cell {
+    text-align: center;
+    padding-inline: 0.4rem;
+  }
+  .dt-matrix th.dt-course {
+    font-weight: 600;
+  }
+  .dt-code {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--graphite);
+    font-weight: 400;
+  }
+
+  /* ------------------------------------------------------------ narrow: rows become cards */
+  @container (max-width: 40rem) {
+    .rt table,
+    .rt tbody,
+    .rt tr,
+    .rt th,
+    .rt td,
+    .rt-benchmark table,
+    .dt,
+    .dt tbody,
+    .dt tr,
+    .dt th,
+    .dt td {
+      display: block;
+      min-width: 0;
+    }
+    .rt caption,
+    .dt caption {
+      display: block;
+    }
+    .rt thead,
+    .dt thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .rt tbody tr,
+    .dt tbody tr {
+      margin-bottom: var(--s2);
+      padding: var(--s2);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      background: var(--surface);
+    }
+    .rt tbody th,
+    .rt tbody td,
+    .dt tbody th,
+    .dt tbody td {
+      padding: 0.5rem 0;
+      border: 0;
+    }
+    .rt tbody th.rt-module,
+    .dt tbody th {
+      padding-top: 0;
+      border-bottom: 1px solid var(--rule);
+      white-space: normal;
+    }
+    .rt td[data-label]::before,
+    .dt td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--graphite);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .rt-means {
+      max-width: none;
+    }
+    .rt-bars {
+      max-width: none;
+    }
+    .rt-benchmark tbody th.rt-module {
+      position: static;
+      background: none;
+    }
+    .rt-best {
+      box-shadow: inset 3px 0 0 var(--signal);
+    }
+    .rt-best th,
+    .rt-best td {
+      background: none;
+    }
+    .rt-best,
+    .rt-best th.rt-module {
+      background: color-mix(in srgb, var(--signal) 8%, var(--paper));
+    }
+    .rt-best th.rt-module {
+      box-shadow: none;
+      padding-left: 0;
+    }
+    /* benchmark cards: two columns of label and value */
+    .rt-benchmark tbody tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--s2);
+    }
+    .rt-benchmark tbody th.rt-module {
+      grid-column: 1 / -1;
+    }
+    .rt-benchmark .rt-mae {
+      grid-column: 1 / -1;
+    }
+    /* empty years in the teaching matrix are dropped from the card */
+    .dt-matrix td.dt-cell.dt-cell-empty {
+      display: none;
+    }
+    .dt-matrix th.dt-year,
+    .dt-matrix td.dt-cell {
+      text-align: left;
+    }
+    .dt-matrix td.dt-cell {
+      display: inline-block;
+      padding-right: 0.5rem;
+    }
+  }
+}

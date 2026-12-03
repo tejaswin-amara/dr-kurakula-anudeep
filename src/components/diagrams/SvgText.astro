@@ -1,0 +1,22 @@
+---
+interface Props {
+  x: number;
+  y: number;
+  lines: readonly string[];
+  /** Text class: t-h (heading), t-b (body), t-s (small), t-m (muted). */
+  cls?: string;
+  anchor?: "start" | "middle" | "end";
+  lh?: number;
+}
+const { x, y, lines, cls = "t-b", anchor = "start", lh = 19 } = Astro.props;
+---
+<text class={cls} x={x} y={y} text-anchor={anchor}>
+  {lines.map((l, i) => {
+    const m = /^(Tested on:|Result:|In:|Out:)(.*)$/.exec(l);
+    return (
+      <tspan x={x} dy={i === 0 ? 0 : lh}>
+        {m ? <><tspan class="t-bold">{m[1]}</tspan>{m[2]}</> : l}
+      </tspan>
+    );
+  })}
+</text>

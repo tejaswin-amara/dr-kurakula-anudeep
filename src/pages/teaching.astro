@@ -2,6 +2,25 @@
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
+// "Sem II (2021–22, 2022–23)" becomes { sem: "Sem II", years: ["2021–22", "2022–23"] } per course,
+// so the table can show one chip per academic year in a year-by-year grid.
+const parseTerms = (terms: string) =>
+  [...terms.matchAll(/(Sem [IV]+) \(([^)]+)\)/g)].map((m) => ({
+    sem: m[1],
+    years: m[2].split(",").map((y) => y.trim()),
+  }));
+const assisted = profile.teachingAssistantCourses.map((c) => ({
+  ...c,
+  terms: parseTerms(c.terms),
+}));
+const years = [...new Set(assisted.flatMap((c) => c.terms.flatMap((t) => t.years)))].sort();
+const semFor = (c: (typeof assisted)[number], year: string) =>
+  c.terms.find((t) => t.years.includes(year))?.sem;
+const semesterCount = assisted.reduce(
+  (n, c) => n + c.terms.reduce((m, t) => m + t.years.length, 0),
+  0,
+);
+
 const kadapaRecognition = profile.recognition.filter(
   (r) => r.kind === "grant" || r.kind === "student",
 );
@@ -29,14 +48,40 @@ const kadapaRecognition = profile.recognition.filter(
           <h2 id="courses-heading">Courses assisted at BITS Pilani, Hyderabad Campus</h2>
           <p>Teaching assistant during the Ph.D., September 2021 to July 2026.</p>
         </div>
-        <div class="table-wrap" role="region" aria-label="Courses assisted at BITS Pilani" tabindex="0">
-          <table>
+        <div class="table-wrap dt-wrap" data-scroll-label="Courses assisted at BITS Pilani">
+          <table class="dt dt-matrix">
+            <caption>
+              <strong>Semesters assisted, by course and academic year</strong>
+              <span>
+                Each chip marks a semester in which Dr. Anudeep assisted the course (Sem I is the
+                first semester of the academic year, Sem II the second). {semesterCount} course
+                semesters in all.
+              </span>
+            </caption>
             <thead>
-              <tr><th scope="col">Course</th><th scope="col">Code</th><th scope="col">Semesters</th></tr>
+              <tr>
+                <th scope="col">Course</th>
+                <th scope="col">Code</th>
+                {years.map((y) => <th scope="col" class="dt-year">{y}</th>)}
+              </tr>
             </thead>
             <tbody>
-              {profile.teachingAssistantCourses.map((c) => (
-                <tr><td>{c.course}</td><td><code>{c.code}</code></td><td>{c.terms}</td></tr>
+              {assisted.map((c) => (
+                <tr>
+                  <th scope="row" class="dt-course">{c.course}</th>
+                  <td data-label="Code"><code>{c.code}</code></td>
+                  {years.map((y) => {
+                    const sem = semFor(c, y);
+                    return sem ? (
+                      <td class="dt-cell" data-label={y}><span class="dt-chip">{sem}</span></td>
+                    ) : (
+                      <td class="dt-cell dt-cell-empty" data-label={y}>
+                        <span class="dt-none" aria-hidden="true">&ndash;</span>
+                        <span class="sr-only">Not assisted</span>
+                      </td>
+                    );
+                  })}
+                </tr>
               ))}
             </tbody>
           </table>
@@ -61,14 +106,22 @@ const kadapaRecognition = profile.recognition.filter(
           <h2 id="faculty-heading">Earlier faculty teaching, Kadapa</h2>
           <p>Assistant Professor in Electronics and Communication Engineering, 2020 to 2021.</p>
         </div>
-        <div class="table-wrap" role="region" aria-label="Courses taught as faculty" tabindex="0">
-          <table>
+        <div class="table-wrap dt-wrap" data-scroll-label="Courses taught as faculty">
+          <table class="dt">
+            <caption>
+              <strong>Courses taught as faculty in Kadapa</strong>
+              <span>One row per course, with the college and the year it was taught.</span>
+            </caption>
             <thead>
               <tr><th scope="col">Course</th><th scope="col">Institution</th><th scope="col">Year</th></tr>
             </thead>
             <tbody>
               {profile.facultyCourses.map((c) => (
-                <tr><td>{c.course}</td><td>{c.institution}</td><td>{c.period}</td></tr>
+                <tr>
+                  <th scope="row">{c.course}</th>
+                  <td data-label="Institution">{c.institution}</td>
+                  <td data-label="Year">{c.period}</td>
+                </tr>
               ))}
             </tbody>
           </table>
@@ -102,6 +155,11 @@ const kadapaRecognition = profile.recognition.filter(
 
   <script>
     import { reveal } from "../lib/inview";
+    import { focusableWhenOverflowing } from "../lib/scrollable";
+
+    for (const el of document.querySelectorAll<HTMLElement>(".dt-wrap[data-scroll-label]")) {
+      focusableWhenOverflowing(el, el.dataset.scrollLabel);
+    }
 
     // Course rows reveal with a very short stagger; the two recognition items get an accent sweep.
     reveal(".node > .table-wrap", { stagger: "tbody tr", threshold: 0.15 });

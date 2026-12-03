@@ -1,12 +1,29 @@
 ---
 import { getCollection } from "astro:content";
+import experienceData from "../data/experience.json";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { sortPublicationsDesc } from "../lib/bibtex";
 import { citationDetail, listedPublications } from "../lib/publications";
 import { byStartDesc } from "../lib/site";
 
-const experience = byStartDesc((await getCollection("experience")).map((entry) => entry.data));
+interface Role {
+  id: string;
+  role: string;
+  department: string;
+  institution: string;
+  location: string;
+  period: string;
+  highlights: string[];
+  featured?: boolean;
+  href?: string;
+  highlight?: string;
+  project?: string;
+  sponsor?: string;
+  people?: { name: string; role: string }[];
+}
+
+const experience = byStartDesc(experienceData as Role[]);
 const patents = (await getCollection("patents")).map((entry) => entry.data);
 const publications = sortPublicationsDesc(await listedPublications());
 ---
@@ -61,8 +78,17 @@ const publications = sortPublicationsDesc(await listedPublications());
         <span class="node-mark" aria-hidden="true"></span>
         <div class="section-head"><h2 id="cv-experience">Academic and research experience</h2></div>
         {experience.map((item) => (
-          <div class="cv-entry">
-            <p><strong>{item.role}</strong>, {item.institution} ({item.period})</p>
+          <div class:list={["cv-entry", item.featured && "is-featured"]}>
+            <p>
+              {item.featured && <span class="feat-flag">Featured:</span>}
+              <strong>{item.role}</strong>, {item.institution} ({item.period})
+            </p>
+            {item.project && (
+              <p class="feat-project">
+                <strong>{item.project}</strong>, sponsored by {item.sponsor}.
+                {item.people && ` ${item.people.map((x) => `${x.role}: ${x.name}`).join("; ")}.`}
+              </p>
+            )}
             <ul>
               {item.highlights.map((bullet) => (
                 <li>{bullet}</li>

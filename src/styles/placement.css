@@ -1,0 +1,46 @@
+/* Placement and layout refinements. Wrap every rule in @layer pages. */
+@layer pages {
+  /* Home hero: the map is drawn at 0.9 or more so its labels stay at 13 px or more; below 70rem the
+     map sits under the text and is capped so it never grows past about 1.1 times its drawing size. */
+  @media (max-width: 70rem) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s4);
+    }
+    .hero .workmap {
+      max-width: 44rem;
+    }
+  }
+  .hero h1 {
+    max-width: 12ch;
+  }
+
+  /* About: the heading comes first in the grid so the trace marker sits on it; the portrait sits
+     left of the text on wide screens and beside the heading on phones. */
+  .about-head {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-areas:
+      "mono head"
+      "mono body";
+    row-gap: 0;
+  }
+  .about-head > .monogram {
+    grid-area: mono;
+  }
+  .about-head > h2 {
+    grid-area: head;
+  }
+  .about-head > .about-body {
+    grid-area: body;
+  }
+  @media (max-width: 64rem) {
+    .about-head {
+      grid-template-columns: minmax(0, 1fr) 5.5rem;
+      grid-template-areas:
+        "head mono"
+        "body body";
+      column-gap: var(--s3);
+      align-items: start;
+    }
+  }
+}

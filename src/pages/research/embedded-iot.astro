@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import SensorsToHealth from "../../components/diagrams/SensorsToHealth.astro";
 import CaseStudy from "../../layouts/CaseStudy.astro";
 import { researchThreads } from "../../lib/site";
 
@@ -37,17 +38,19 @@ const chapters = [
   vt="vt-iot"
   next={{ href: "/research/hess-protection", title: researchThreads[0].title }}
 >
+  <SensorsToHealth number="1" />
+
   <section class="chapter" id="drdo">
     <h2>Defence asset health monitoring (DRDO-CARS, 2022–2023)</h2>
         <p>
         From January 2022 to July 2023 Dr. Anudeep was a Junior Research Fellow on the DRDO-CARS
         project "Design and Development of a Multi Sensor System for Health Monitoring of Defence Stored
-        Article", sponsored by DRDO's Centre for Advanced Systems (CAS), Hyderabad. The principal
+        Article", sponsored by the Centre for Advanced Systems (CAS), Hyderabad, of the Defence Research and Development Organisation (DRDO). The principal
         investigator was Prof. Sandip S. Deshmukh, with Prof. Alivelu Manga Parimi and Prof. Parikshit
         Sahatiya as co-principal investigators.
       </p>
       <p>
-        He built multi-sensor acquisition nodes on Raspberry Pi, STM32 NucleoL432KC, Arduino and ESP32
+        He built multi-sensor acquisition nodes on Raspberry Pi, STM32 Nucleo-L432KC, Arduino and ESP32
         boards in Embedded C. Eight regression models were trained and compared in Python: linear and
         polynomial regression, support vector machine (SVM), long short-term memory network (LSTM),
         artificial neural network (ANN), XGBoost, Decision Tree and Random Forest.

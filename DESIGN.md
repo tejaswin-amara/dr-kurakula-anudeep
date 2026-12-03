@@ -39,9 +39,10 @@ One choreographed moment per page plus the trace:
 
 - Home: the work map assembles as signal propagation: nodes switch on ring by ring (graph distance from the three thread nodes, computed at build time in `workgraph.ts`, emitted as `data-ring`), each with a short ring flash; each wire draws outward from its nearer end; then two finite pulse runs. About 1.8 s in all. The name settles (Fraunces SOFT 100 to 50, weight 380 to 600).
 - Work map hover and focus: lit and dimmed items ease over 180 ms; a bright dash travels each connected wire toward the node, the node's ring breathes once, and the three thread halos glow slowly for three cycles after assembly, then stop. The pause button shows the finished map and stills every pulse; reduced motion shows the same finished map with no pause button.
-- Research circuit (home and /research): scroll-driven per row. The trace's branch sweeps along the row's rule, the schematic symbol is drawn (stroke) then lit (fill), and the figure plots (bars grow, the axis draws, dots pop, links draw then nodes pop).
+- Research circuit (home and /research): triggered one-shot reveal per row (`rv-wait` then `rv-in`, final state by default). The symbol draws then lights, and the labelled at-a-glance diagram (`ResearchMini.astro`: system strip plus efficiency bars, MAE dot strip, or board pipeline) fades in with its arrows drawing once.
 - Contact band: the open terminal pings once when the band first comes into view (one IntersectionObserver). The rest of the home page stays still.
-- Every traced page: the trace fills with scroll; nodes light as they reach the reading line.
+- Every traced page: the trace head follows scroll (`entry 10% exit 0%`); nodes light once as they reach the reading line.
+- Paper diagrams (`src/components/diagrams/`, one per case study): one entrance, then a pulse travels each arrow once. Wide and vertical (phone) variants, text equivalent in a details element, no motion under reduced motion or without JS.
 - Figures: on first entering view (one IntersectionObserver, `src/lib/inview.ts`), bars grow from the baseline and dots pop in sequence (`i-N` classes numbered at build time in `charts.ts`), stems and links draw, then value labels and the legend fade in.
 - Case-study hero symbol assembles once on load (plates, pins and body slide into place) and charges from dim to bright stroke; the h1 stays static.
 - Chapter rail: a progress wire fills with scroll (CSS scroll timeline, wide screens); the dot of the chapter that becomes current rings once.

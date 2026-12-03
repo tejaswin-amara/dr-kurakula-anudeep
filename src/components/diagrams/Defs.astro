@@ -1,0 +1,18 @@
+---
+// Arrowheads shared by one SVG. Ids are prefixed so the wide and narrow variants never clash.
+interface Props {
+  uid: string;
+}
+const { uid } = Astro.props;
+---
+<defs>
+  <marker id={`${uid}-e`} class="mk mk-energy" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" />
+  </marker>
+  <marker id={`${uid}-c`} class="mk mk-control" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse">
+    <path d="M1 1L9 5L1 9" />
+  </marker>
+  <marker id={`${uid}-d`} class="mk mk-data" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" />
+  </marker>
+</defs>

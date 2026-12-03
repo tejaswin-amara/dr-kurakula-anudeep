@@ -24,7 +24,7 @@ const html = katex
   import { focusableWhenOverflowing } from "../lib/scrollable";
 
   // A soft highlight sweeps across each equation once, as it enters view.
-  reveal(".equation", { threshold: 0.6 });
+  reveal(".equation", { threshold: 0.6, line: 0.88 });
 
   for (const el of document.querySelectorAll<HTMLElement>(".eq-body")) {
     focusableWhenOverflowing(el, el.dataset.scrollLabel);

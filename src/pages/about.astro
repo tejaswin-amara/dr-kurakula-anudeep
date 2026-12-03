@@ -1,11 +1,28 @@
 ---
-import { getCollection } from "astro:content";
 import Monogram from "../components/Monogram.astro";
+import experienceData from "../data/experience.json";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { byStartDesc } from "../lib/site";
 
-const experience = byStartDesc((await getCollection("experience")).map((entry) => entry.data));
+interface Role {
+  id: string;
+  role: string;
+  department: string;
+  institution: string;
+  location: string;
+  period: string;
+  highlights: string[];
+  featured?: boolean;
+  href?: string;
+  highlight?: string;
+  project?: string;
+  sponsor?: string;
+  people?: { name: string; role: string }[];
+}
+
+// Read the raw file: the content collection schema drops the `featured` fields.
+const experience = byStartDesc(experienceData as Role[]);
 ---
 
 <BaseLayout
@@ -26,8 +43,8 @@ const experience = byStartDesc((await getCollection("experience")).map((entry) =
         <span class="node-mark" aria-hidden="true"></span>
         <div class="about-head">
           <Monogram />
-          <div>
-            <h2 id="bio-heading">Biography</h2>
+          <h2 id="bio-heading">Biography</h2>
+          <div class="about-body">
             {profile.biography.split("\n\n").map((para) => <p class="measure">{para}</p>)}
             <h3>Research interests</h3>
             <ul class="tag-list">
@@ -46,11 +63,18 @@ const experience = byStartDesc((await getCollection("experience")).map((entry) =
         <div class="section-head"><h2 id="appointments-heading">Appointments</h2></div>
         <ol class="timeline">
           {experience.map((item) => (
-            <li>
+            <li class:list={[item.featured && "is-featured"]}>
               <p class="when">{item.period}</p>
               <div>
+                {item.featured && <p class="feat-flag">Featured</p>}
                 <h3>{item.role}</h3>
                 <p class="meta">{item.institution}, {item.department}, {item.location}</p>
+                {item.project && (
+                  <p class="feat-project">
+                    <strong>{item.project}</strong>, sponsored by {item.sponsor}.
+                    {item.people && ` ${item.people.map((x) => `${x.role}: ${x.name}`).join("; ")}.`}
+                  </p>
+                )}
                 <ul>
                   {item.highlights.map((h) => <li>{h}</li>)}
                 </ul>

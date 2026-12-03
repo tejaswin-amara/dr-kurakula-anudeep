@@ -1,0 +1,18 @@
+---
+// One flow line with its arrowhead(s) and a travelling pulse that plays once when the figure is revealed.
+// kind: energy = solid, control = dashed, data = dotted. Meaning never relies on colour alone.
+interface Props {
+  d: string;
+  kind: "energy" | "control" | "data";
+  uid: string;
+  both?: boolean;
+  /** Skip the travelling pulse (for the key). */
+  still?: boolean;
+}
+const { d, kind, uid, both = false, still = false } = Astro.props;
+const mk = { energy: "e", control: "c", data: "d" }[kind];
+---
+<g class={`arr arr-${kind}`}>
+  <path class={`ln ln-${kind}`} d={d} marker-end={`url(#${uid}-${mk})`} marker-start={both ? `url(#${uid}-${mk})` : undefined} />
+  {!still && <path class={`pulse pulse-${kind}`} d={d} pathLength="1" />}
+</g>

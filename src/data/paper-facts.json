@@ -1,0 +1,17 @@
+{
+  "_source": "Figures on the research case-study pages. Numbers here come from the thesis text and the case-study pages; results.json and patents.json hold the measured results.",
+  "pack": {
+    "battery": { "chemistry": "LFP", "volts": 12.8, "ampHours": 6.05 },
+    "supercapacitor": { "volts": 8, "farads": 10 }
+  },
+  "supervisoryLimitAmps": 6,
+  "platforms": {
+    "simulation": "MATLAB/Simulink",
+    "hil": "dSPACE RTI 1202 MicroLabBox",
+    "embedded": "ESP32 with ThingSpeak"
+  },
+  "dma": { "minC": -140, "maxC": 100 },
+  "twinSyncError": { "min": 0.0013, "max": 0.0088 },
+  "boards": ["Raspberry Pi", "STM32 Nucleo-L432KC", "Arduino", "ESP32"],
+  "project": "DRDO-CARS"
+}

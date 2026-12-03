@@ -1,0 +1,38 @@
+---
+// Caption, text equivalent and source line around a paper diagram. Same conventions as Figure.astro:
+// "Figure N." caption on top, a source line below. The two SVG variants come in through the slot.
+interface Props {
+  id: string;
+  number: string;
+  title: string;
+  /** One plain-language sentence that says what the diagram shows. */
+  takeaway: string;
+  source: string;
+  /** Ordered steps for the text equivalent. */
+  steps: readonly string[];
+}
+const { id, number, title, takeaway, source, steps } = Astro.props;
+---
+
+<figure class="pfig" id={id}>
+  <figcaption><strong>Figure {number}.</strong> {title}</figcaption>
+  <p class="pd-take">{takeaway}</p>
+  <div class="pd-group">
+    <slot />
+  </div>
+  <slot name="note" />
+  <details class="pd-text">
+    <summary>Read this diagram as text</summary>
+    <ol>
+      {steps.map((s) => <li>{s}</li>)}
+    </ol>
+  </details>
+  <p class="meta source">Source: {source}</p>
+</figure>
+
+<script>
+  import { reveal } from "../../lib/inview";
+
+  // One entrance per diagram: parts fade in along the flow, then a signal travels each arrow once.
+  reveal(".pfig", { stagger: ".nd, .arr", threshold: 0.2, line: 0.85 });
+</script>

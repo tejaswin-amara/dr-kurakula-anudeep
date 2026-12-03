@@ -4,6 +4,8 @@ import publications from "../src/data/publications.json";
 import {
   buildWorkGraph,
   connectionsOf,
+  FRAME_NARROW,
+  FRAME_WIDE,
   LOOK_NARROW,
   LOOK_WIDE,
   layoutWorkGraph,
@@ -49,20 +51,29 @@ describe("work map: content is truthful", () => {
   });
 });
 
+describe("work map: legibility", () => {
+  it("draws labels at 13 px or more when the wide map is about 630 px wide (desktop hero)", () => {
+    expect(LOOK_WIDE.textSize * (630 / FRAME_WIDE.w)).toBeGreaterThanOrEqual(13);
+  });
+  it("draws phone labels at 12 px or more when the narrow map is 280 px wide", () => {
+    expect(LOOK_NARROW.textSize * (280 / FRAME_NARROW.w)).toBeGreaterThanOrEqual(12);
+  });
+});
+
 describe("work map: layout", () => {
   it("is deterministic and stays inside its frame", () => {
-    const a = layoutWorkGraph(graph, 720, 580);
-    const b = layoutWorkGraph(graph, 720, 580);
+    const a = layoutWorkGraph(graph, FRAME_WIDE.w, FRAME_WIDE.h);
+    const b = layoutWorkGraph(graph, FRAME_WIDE.w, FRAME_WIDE.h);
     expect(a.nodes.map((n) => [n.x, n.y])).toEqual(b.nodes.map((n) => [n.x, n.y]));
     for (const n of a.nodes) {
       expect(n.x, n.id).toBeGreaterThanOrEqual(n.r);
-      expect(n.x, n.id).toBeLessThanOrEqual(720 - n.r);
+      expect(n.x, n.id).toBeLessThanOrEqual(FRAME_WIDE.w - n.r);
       expect(n.y, n.id).toBeGreaterThanOrEqual(n.r);
-      expect(n.y, n.id).toBeLessThanOrEqual(580 - n.r);
+      expect(n.y, n.id).toBeLessThanOrEqual(FRAME_WIDE.h - n.r);
     }
   });
   it("keeps nodes apart", () => {
-    const { nodes } = layoutWorkGraph(graph, 720, 580);
+    const { nodes } = layoutWorkGraph(graph, FRAME_WIDE.w, FRAME_WIDE.h);
     for (let i = 0; i < nodes.length; i++)
       for (let j = i + 1; j < nodes.length; j++) {
         const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
@@ -73,13 +84,13 @@ describe("work map: layout", () => {
 
 describe("work map: labels", () => {
   it("places every label (hover labels too) inside the frame without overlapping each other or nodes", () => {
-    const { nodes } = layoutWorkGraph(graph, 720, 580);
+    const { nodes } = layoutWorkGraph(graph, FRAME_WIDE.w, FRAME_WIDE.h);
     const boxes = nodes.map((n) => ({ id: n.id, ...n.labelBox }));
     for (const b of boxes) {
       expect(b.x0, b.id).toBeGreaterThanOrEqual(0);
-      expect(b.x1, b.id).toBeLessThanOrEqual(720);
+      expect(b.x1, b.id).toBeLessThanOrEqual(FRAME_WIDE.w);
       expect(b.y0, b.id).toBeGreaterThanOrEqual(0);
-      expect(b.y1, b.id).toBeLessThanOrEqual(580);
+      expect(b.y1, b.id).toBeLessThanOrEqual(FRAME_WIDE.h);
     }
     for (let i = 0; i < boxes.length; i++) {
       for (let j = i + 1; j < boxes.length; j++) {
@@ -105,7 +116,12 @@ describe("work map: label measurement", () => {
       [LOOK_NARROW, true],
     ] as const) {
       const g = narrow ? narrowGraph(graph) : graph;
-      const { nodes } = layoutWorkGraph(g, narrow ? 280 : 720, narrow ? 430 : 580, { narrow });
+      const { nodes } = layoutWorkGraph(
+        g,
+        narrow ? FRAME_NARROW.w : FRAME_WIDE.w,
+        narrow ? FRAME_NARROW.h : FRAME_WIDE.h,
+        { narrow },
+      );
       for (const n of nodes) {
         const display = n.kind === "thread";
         const size = display ? look.threadSize : look.textSize;
@@ -121,7 +137,7 @@ describe("work map: label measurement", () => {
     expect(textWidth("HESS protection", 16, true)).toBeGreaterThan(15 * 8.6);
   });
   it("draws a leader line for any label that sits away from its dot", () => {
-    const { nodes } = layoutWorkGraph(graph, 720, 580);
+    const { nodes } = layoutWorkGraph(graph, FRAME_WIDE.w, FRAME_WIDE.h);
     for (const n of nodes) {
       const gap = Math.min(
         Math.abs(n.labelBox.x0 - n.x),
@@ -141,13 +157,13 @@ describe("work map: phone layout and text version", () => {
     expect(small.nodes.length).toBe(7);
   });
   it("places the phone labels inside the frame without overlaps", () => {
-    const { nodes } = layoutWorkGraph(small, 280, 430, { narrow: true });
+    const { nodes } = layoutWorkGraph(small, FRAME_NARROW.w, FRAME_NARROW.h, { narrow: true });
     for (const a of nodes) {
       const b = a.labelBox;
       expect(b.x0, a.id).toBeGreaterThanOrEqual(0);
-      expect(b.x1, a.id).toBeLessThanOrEqual(280);
+      expect(b.x1, a.id).toBeLessThanOrEqual(FRAME_NARROW.w);
       expect(b.y0, a.id).toBeGreaterThanOrEqual(0);
-      expect(b.y1, a.id).toBeLessThanOrEqual(430);
+      expect(b.y1, a.id).toBeLessThanOrEqual(FRAME_NARROW.h);
       for (const o of nodes) {
         if (o.id === a.id) continue;
         const c = o.labelBox;
@@ -203,8 +219,8 @@ describe("work map: signal rings", () => {
   it("orients every wire outward and keeps the layout identical", () => {
     for (const narrow of [false, true]) {
       const g = narrow ? narrowGraph(graph) : graph;
-      const w = narrow ? 280 : 720;
-      const h = narrow ? 430 : 580;
+      const w = narrow ? FRAME_NARROW.w : FRAME_WIDE.w;
+      const h = narrow ? FRAME_NARROW.h : FRAME_WIDE.h;
       const a = layoutWorkGraph(g, w, h, { narrow });
       const b = layoutWorkGraph(g, w, h, { narrow });
       expect(a.edges).toEqual(b.edges);

@@ -22,9 +22,27 @@
     "period": "Jan 2022 – Jul 2023",
     "category": "fellowship",
     "highlights": [
-      "Worked on the DRDO-CARS project “Design and Development of a Multi Sensor System for Health Monitoring of Defence Stored Article”, sponsored by DRDO’s Centre for Advanced Systems (CAS), Hyderabad. Principal investigator: Prof. Sandip S. Deshmukh; co-principal investigators: Prof. Alivelu Manga Parimi and Prof. Parikshit Sahatiya.",
-      "Built embedded multi-sensor acquisition nodes using Raspberry Pi, STM32 NucleoL432KC, Arduino, ESP32, and Embedded C.",
+      "Built embedded multi-sensor acquisition nodes using Raspberry Pi, STM32 Nucleo-L432KC, Arduino, ESP32, and Embedded C.",
       "Trained and benchmarked eight regression models for predictive maintenance (linear and polynomial regression, SVM, LSTM, ANN, XGBoost, Decision Tree and Random Forest) and co-invented a Digital Twin patent, granted in 2026."
+    ],
+    "featured": true,
+    "href": "/research/embedded-iot",
+    "highlight": "Embedded multi-sensor acquisition nodes and predictive-maintenance models for health monitoring of stored defence articles.",
+    "project": "Design and Development of a Multi Sensor System for Health Monitoring of Defence Stored Article",
+    "sponsor": "DRDO’s Centre for Advanced Systems (CAS), Hyderabad",
+    "people": [
+      {
+        "name": "Prof. Sandip S. Deshmukh",
+        "role": "Principal investigator"
+      },
+      {
+        "name": "Prof. Alivelu Manga Parimi",
+        "role": "Co-principal investigator"
+      },
+      {
+        "name": "Prof. Parikshit Sahatiya",
+        "role": "Co-principal investigator"
+      }
     ]
   },
   {
@@ -39,7 +57,10 @@
       "Conducted doctoral research on internal electrical protection, intelligent power coordination (Fuzzy-RL, DDPG), and physical ROCASIN Digital Twin health monitoring for EV battery–supercapacitor HESS.",
       "Validated control strategies in real time on dSPACE RTI 1202 MicroLabBox and ESP32 + ThingSpeak Hardware-in-the-Loop testbeds.",
       "Teaching Assistant for ten semesters, Sep 2021 to Jul 2026: Embedded System Design, Microprocessors and Interfacing, Digital Design and Electrical Machines."
-    ]
+    ],
+    "featured": true,
+    "href": "/research/hess-protection",
+    "highlight": "Doctoral research on protecting an electric-vehicle battery–supercapacitor storage pack, validated in real time on Hardware-in-the-Loop testbeds."
   },
   {
     "id": "ksrmce-asst-prof",

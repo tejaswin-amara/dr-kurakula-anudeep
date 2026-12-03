@@ -55,6 +55,12 @@ const experience = defineCollection({
     period: z.string(),
     category: z.enum(["faculty", "research", "fellowship"]),
     highlights: z.array(z.string()),
+    featured: z.boolean().optional(),
+    href: z.string().optional(),
+    highlight: z.string().optional(),
+    project: z.string().optional(),
+    sponsor: z.string().optional(),
+    people: z.array(z.object({ name: z.string(), role: z.string() })).optional(),
   }),
 });
 

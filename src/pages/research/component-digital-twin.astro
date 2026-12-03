@@ -1,7 +1,9 @@
 ---
 import { getCollection } from "astro:content";
+import TwinPipeline from "../../components/diagrams/TwinPipeline.astro";
 import Equation from "../../components/Equation.astro";
 import Figure from "../../components/Figure.astro";
+import ResultsTable from "../../components/ResultsTable.astro";
 import results from "../../data/results.json";
 import CaseStudy from "../../layouts/CaseStudy.astro";
 import { formatDoiUrl } from "../../lib/bibtex";
@@ -51,6 +53,8 @@ const chapters = [
   vt="vt-twin"
   next={{ href: "/research/embedded-iot", title: researchThreads[2].title }}
 >
+  <TwinPipeline number="1" />
+
   <section class="chapter" id="material">
     <h2>Material and measurements</h2>
         <p>
@@ -75,7 +79,7 @@ const chapters = [
         selects and trains the model that the twin uses.
       </p>
     <Figure
-      number="1"
+      number="2"
       title="Mean absolute error of eight regression models on the ROCASIN data."
       svg={regressionChart()}
       svgNarrow={regressionChart(true)}
@@ -89,7 +93,16 @@ const chapters = [
         head: ["Model", "Split", "MSE", "MAE", "R²"],
         rows: results.regression.map((r) => [r.model, r.split, fmt(r.mse), r.mae, r.r2]),
       }}
-    />
+    >
+      <ResultsTable
+        slot="table"
+        variant="benchmark"
+        label="Regression benchmark table"
+        models={results.regression}
+        caption="How the eight models compare, ranked from most to least accurate"
+        howto="Mean absolute error (MAE) is the average size of a prediction's miss, so lower is better. R² (R-squared) is how much of the variation in the data the model explains, where 1 is a perfect fit, so higher is better. Bars show MAE on a log scale, where each step to the right is about ten times larger. MSE is the mean squared error, which punishes large misses more. A split of 80/20 means 80% of the data trained the model and 20% tested it."
+      />
+    </Figure>
   </section>
 
   <section class="chapter" id="health">
@@ -133,7 +146,7 @@ const chapters = [
         <li>
           Earlier co-invented patent: {patent.title}, Application No. {patent.applicationNo} (filed
           {" "}{patent.year}), Grant No. {patent.grantNo}{patent.grantYear && ` (granted ${patent.grantYear})`}. This is a separate Digital Twin for an engineering article, developed
-          on the DRDO-CARS project at BITS Pilani.
+          on the DRDO-CARS project of the Defence Research and Development Organisation (DRDO) at BITS Pilani.
         </li>
       )}
     </ul>

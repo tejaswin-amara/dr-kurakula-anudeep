@@ -1,0 +1,260 @@
+---
+// Figure: from a rubber sample to a health state. Wide variant: two rows of cards that read left to right;
+// narrow variant: one column. Numbers come from src/data.
+import facts from "../../data/paper-facts.json";
+import results from "../../data/results.json";
+import Arrow from "./Arrow.astro";
+import Defs from "./Defs.astro";
+import DiagramFigure from "./DiagramFigure.astro";
+import { LH, MINUS, NB, numberWord, wrap } from "./layout";
+import SvgText from "./SvgText.astro";
+
+interface Props {
+  number: string;
+}
+const { number } = Astro.props;
+
+const models = results.regression;
+const rf = models.find((r) => r.model.startsWith("Random forest"));
+if (!rf || Math.min(...models.map((m) => m.mae)) !== rf.mae)
+  throw new Error("TwinPipeline: the Random forest row must hold the lowest MAE in results.json");
+const { minC, maxC } = facts.dma;
+const sync = facts.twinSyncError;
+const syncText = `${sync.min} to ${sync.max}`;
+
+type Stage = {
+  tag: string;
+  physical: boolean;
+  title: string;
+  sub: string;
+  inn: string;
+  out: string;
+};
+const stages: Stage[] = [
+  {
+    tag: "Physical",
+    physical: true,
+    title: "ROCASIN rubber sample",
+    sub: "Casing material",
+    inn: "Casing rubber",
+    out: "Test strips",
+  },
+  {
+    tag: "Physical",
+    physical: true,
+    title: "Dynamic mechanical analysis (DMA)",
+    sub: `${minC < 0 ? MINUS : ""}${Math.abs(minC)}${NB}°C to ${maxC}${NB}°C`,
+    inn: "Test strips",
+    out: "Stiffness readings",
+  },
+  {
+    tag: "Data",
+    physical: false,
+    title: "Measurements",
+    sub: "Stiffness against temperature",
+    inn: "Stiffness readings",
+    out: "Data to train models on",
+  },
+  {
+    tag: "Software",
+    physical: false,
+    title: `${models.length} regression models compared`,
+    sub: "Scores are in the benchmark table below",
+    inn: "Measurements",
+    out: "An error score (MAE) for each model",
+  },
+  {
+    tag: "Software",
+    physical: false,
+    title: "Random Forest chosen",
+    sub: `Lowest error, MAE ${rf.mae}`,
+    inn: "The error scores",
+    out: "A trained model of the rubber's stiffness",
+  },
+  {
+    tag: "Software",
+    physical: false,
+    title: "Component Digital Twin",
+    sub: "Kept in step with the physical part",
+    inn: "Trained model, new measurements",
+    out: `Predicted stiffness. Synchronisation error ${syncText}`,
+  },
+  {
+    tag: "Software",
+    physical: false,
+    title: "Health index",
+    sub: "Safe, Caution or Danger",
+    inn: "Predicted stiffness",
+    out: "Health state of the casing",
+  },
+];
+
+const lay = (s: Stage, chars: number) => {
+  const title = wrap(s.title, chars - 1);
+  const sub = wrap(s.sub, chars);
+  const inn = wrap(`In: ${s.inn}`, chars);
+  const out = wrap(`Out: ${s.out}`, chars);
+  return { s, title, sub, inn, out, lines: title.length + sub.length + inn.length + out.length };
+};
+const cardH = (l: ReturnType<typeof lay>) => 44 + l.lines * LH + 22;
+
+// ---- wide variant
+const W = 736;
+const cw1 = 158;
+const g1 = 28;
+const cw2 = 220;
+const row1 = stages.slice(0, 4).map((s) => lay(s, 17));
+const row2 = stages.slice(4).map((s) => lay(s, 26));
+const h1 = Math.max(...row1.map(cardH));
+const h2 = Math.max(...row2.map(cardH));
+const y1 = 8;
+const y2 = y1 + h1 + 52;
+const y3 = y2 + h2 + 56;
+const physH = 64;
+const wideH = y3 + physH + 24;
+const x1 = (i: number) => 8 + i * (cw1 + g1);
+const x2 = (i: number) => 8 + i * (cw2 + g1);
+
+// ---- narrow variant
+const NW = 360;
+const nl = stages.map((s) => lay(s, 38));
+const nGap = 34;
+let cur = 8;
+const npos = nl.map((l) => {
+  const h = cardH(l) - 6;
+  const y = cur;
+  cur += h + nGap;
+  return { l, y, h };
+});
+const twinIdx = 5;
+// make room between Twin and Health index for the physical part
+const extra = 100;
+for (let i = twinIdx + 1; i < npos.length; i++) npos[i].y += extra;
+const nH = npos[npos.length - 1].y + npos[npos.length - 1].h + 8 + 0;
+const nKeyY = nH + 16;
+const nTotal = nKeyY + 120;
+
+const descText = `A seven-step pipeline. A ROCASIN rubber sample is measured by dynamic mechanical analysis, the measurements train and compare ${numberWord(models.length)} regression models, Random Forest is chosen, a component Digital Twin is kept in sync with the physical part, and a health index reports Safe, Caution or Danger.`;
+const steps = [
+  `ROCASIN rubber sample (physical): the casing material, cut into test strips.`,
+  `Dynamic mechanical analysis, DMA (physical): each strip is measured from ${MINUS}${Math.abs(minC)} °C to ${maxC} °C and its stiffness is recorded.`,
+  "Measurements (data): stiffness against temperature, used to train models.",
+  `${models.length} regression models are compared (software). Each gets an error score, the mean absolute error (MAE). The scores are in the benchmark table below.`,
+  `Random Forest is chosen: it has the lowest error, MAE ${rf.mae}.`,
+  `The component Digital Twin uses the trained model and is kept in step with the physical part. The synchronisation error ranges from ${syncText}.`,
+  "The health index turns the predicted stiffness into one of three states: Safe, Caution or Danger.",
+];
+---
+
+<DiagramFigure
+  id="fig-pipeline"
+  number={number}
+  title="From a rubber sample to a health state."
+  takeaway="A rubber sample is measured in the lab, a model is trained on the measurements, and a Digital Twin built on that model reports whether the casing is Safe, Caution or Danger."
+  source="Thesis Chapter 7 and results.json. The twin's synchronisation error range and the model errors are as reported there."
+  steps={steps}
+>
+  <svg class="pd pd-wide" viewBox={`0 0 ${W} ${wideH}`} role="img" aria-labelledby="tp-w-title tp-w-desc" focusable="false">
+    <title id="tp-w-title">From a rubber sample to a health state</title>
+    <desc id="tp-w-desc">{descText}</desc>
+    <Defs uid="tp-w" />
+    {row1.map((l, i) => {
+      const x = x1(i);
+      return (
+        <>
+          {i > 0 && <Arrow uid="tp-w" kind="energy" d={`M${x - g1 + 3} ${y1 + h1 / 2}H${x - 3}`} />}
+          <g class="nd card">
+            <rect class={l.s.physical ? "hw" : "sw"} x={x} y={y1} width={cw1} height={h1} rx={l.s.physical ? 2 : 12} />
+            <circle class="num" cx={x + cw1 - 18} cy={y1 + 20} r="11" />
+            <SvgText x={x + cw1 - 18} y={y1 + 25} lines={[String(i + 1)]} cls="t-s t-bold t-on" anchor="middle" />
+            <SvgText x={x + 12} y={y1 + 25} lines={[l.s.tag]} cls="t-lab" />
+            <SvgText x={x + 12} y={y1 + 52} lines={l.title} cls="t-b t-bold" />
+            <SvgText x={x + 12} y={y1 + 52 + LH * l.title.length} lines={l.sub} cls="t-b" />
+            <SvgText x={x + 12} y={y1 + 60 + LH * (l.title.length + l.sub.length)} lines={[...l.inn, ...l.out]} cls="t-b" />
+          </g>
+        </>
+      );
+    })}
+    <Arrow uid="tp-w" kind="energy" d={`M${x1(3) + cw1 / 2} ${y1 + h1 + 2}V${y1 + h1 + 26}H${x2(0) + cw2 / 2}V${y2 - 3}`} />
+    <SvgText x={x1(0) + 8} y={y1 + h1 + 20} lines={["The pipeline continues on the next row"]} cls="t-s" />
+    {row2.map((l, i) => {
+      const x = x2(i);
+      return (
+        <>
+          {i > 0 && <Arrow uid="tp-w" kind="energy" d={`M${x - g1 + 3} ${y2 + h2 / 2}H${x - 3}`} />}
+          <g class="nd card">
+            <rect class="sw" x={x} y={y2} width={cw2} height={h2} rx="12" />
+            <circle class="num" cx={x + cw2 - 18} cy={y2 + 20} r="11" />
+            <SvgText x={x + cw2 - 18} y={y2 + 25} lines={[String(i + 5)]} cls="t-s t-bold t-on" anchor="middle" />
+            <SvgText x={x + 12} y={y2 + 25} lines={[l.s.tag]} cls="t-lab" />
+            <SvgText x={x + 12} y={y2 + 52} lines={l.title} cls="t-b t-bold" />
+            <SvgText x={x + 12} y={y2 + 52 + LH * l.title.length} lines={l.sub} cls="t-b" />
+            <SvgText x={x + 12} y={y2 + 60 + LH * (l.title.length + l.sub.length)} lines={[...l.inn, ...l.out]} cls="t-b" />
+          </g>
+        </>
+      );
+    })}
+    <Arrow uid="tp-w" kind="data" both d={`M${x2(1) + cw2 / 2} ${y2 + h2 + 2}V${y3 - 3}`} />
+    <SvgText x={x2(1) + cw2 / 2 + 12} y={y2 + h2 + 33} lines={[`Synchronised, error ${syncText}`]} cls="t-s" />
+    <g class="nd">
+      <rect class="hw" x={x2(1)} y={y3} width={cw2} height={physH} rx="2" />
+      <SvgText x={x2(1) + 12} y={y3 + 25} lines={["Physical"]} cls="t-lab" />
+      <SvgText x={x2(1) + 12} y={y3 + 48} lines={["Physical ROCASIN part"]} cls="t-b t-bold" />
+    </g>
+    <g class="key">
+      <rect class="keybox" x={x2(2)} y={y3 - 14} width={cw2} height={physH + 38} rx="2" />
+      <Arrow uid="tp-w" kind="energy" still d={`M${x2(2) + 12} ${y3 + 4}H${x2(2) + 52}`} />
+      <SvgText x={x2(2) + 64} y={y3 + 9} lines={["Passed to the next step"]} cls="t-s" />
+      <Arrow uid="tp-w" kind="data" both still d={`M${x2(2) + 12} ${y3 + 26}H${x2(2) + 52}`} />
+      <SvgText x={x2(2) + 64} y={y3 + 31} lines={["Kept in step"]} cls="t-s" />
+      <rect class="hw" x={x2(2) + 14} y={y3 + 40} width="26" height="12" rx="2" />
+      <SvgText x={x2(2) + 64} y={y3 + 51} lines={["Physical, in the lab"]} cls="t-s" />
+      <rect class="sw" x={x2(2) + 14} y={y3 + 58} width="26" height="12" rx="6" />
+      <SvgText x={x2(2) + 64} y={y3 + 69} lines={["Software or data"]} cls="t-s" />
+    </g>
+  </svg>
+
+  <svg class="pd pd-narrow" viewBox={`0 0 ${NW} ${nTotal}`} role="img" aria-labelledby="tp-n-title tp-n-desc" focusable="false">
+    <title id="tp-n-title">From a rubber sample to a health state</title>
+    <desc id="tp-n-desc">{descText}</desc>
+    <Defs uid="tp-n" />
+    {npos.map(({ l, y, h }, i) => (
+      <>
+        {i > 0 && i !== twinIdx + 1 && <Arrow uid="tp-n" kind="energy" d={`M180 ${y - nGap + 3}V${y - 3}`} />}
+        <g class="nd card">
+          <rect class={l.s.physical ? "hw" : "sw"} x="16" y={y} width="328" height={h} rx={l.s.physical ? 2 : 12} />
+          <circle class="num" cx="324" cy={y + 20} r="11" />
+          <SvgText x={324} y={y + 25} lines={[String(i + 1)]} cls="t-s t-bold t-on" anchor="middle" />
+          <SvgText x={28} y={y + 25} lines={[l.s.tag]} cls="t-lab" />
+          <SvgText x={28} y={y + 52} lines={l.title} cls="t-b t-bold" />
+          <SvgText x={28} y={y + 52 + LH * l.title.length} lines={l.sub} cls="t-b" />
+          <SvgText x={28} y={y + 60 + LH * (l.title.length + l.sub.length)} lines={[...l.inn, ...l.out]} cls="t-b" />
+        </g>
+        {i === twinIdx && (
+          <>
+            <Arrow uid="tp-n" kind="data" both d={`M110 ${y + h + 2}V${y + h + nGap + 4}`} />
+            <g class="nd">
+              <rect class="hw" x="16" y={y + h + nGap + 6} width="200" height="58" rx="2" />
+              <SvgText x={28} y={y + h + nGap + 30} lines={["Physical"]} cls="t-lab" />
+              <SvgText x={28} y={y + h + nGap + 52} lines={["Physical ROCASIN part"]} cls="t-b t-bold" />
+            </g>
+            <SvgText x={122} y={y + h + 24} lines={["Synchronised"]} cls="t-s" />
+            <Arrow uid="tp-n" kind="energy" d={`M312 ${y + h + 2}V${npos[i + 1].y - 3}`} />
+          </>
+        )}
+      </>
+    ))}
+    <g class="key">
+      <rect class="keybox" x="16" y={nKeyY} width="328" height="104" rx="2" />
+      <Arrow uid="tp-n" kind="energy" still d={`M28 ${nKeyY + 20}H68`} />
+      <SvgText x={82} y={nKeyY + 25} lines={["Passed to the next step"]} cls="t-s" />
+      <Arrow uid="tp-n" kind="data" both still d={`M28 ${nKeyY + 42}H68`} />
+      <SvgText x={82} y={nKeyY + 47} lines={[`Kept in step, error ${syncText}`]} cls="t-s" />
+      <rect class="hw" x="30" y={nKeyY + 58} width="26" height="12" rx="2" />
+      <SvgText x={82} y={nKeyY + 69} lines={["Physical, in the lab"]} cls="t-s" />
+      <rect class="sw" x="30" y={nKeyY + 76} width="26" height="12" rx="6" />
+      <SvgText x={82} y={nKeyY + 87} lines={["Software or data"]} cls="t-s" />
+    </g>
+  </svg>
+  <p slot="note" class="pd-note">Each model's error is in <a href="#benchmark">the benchmark table</a> below.</p>
+</DiagramFigure>

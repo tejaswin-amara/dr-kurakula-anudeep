@@ -1,0 +1,318 @@
+---
+// Figure: how the protection layers of the HESS thesis fit together. Wide (desktop) and narrow (phone)
+// variants are both drawn at build time; CSS shows one. Every number comes from src/data.
+import facts from "../../data/paper-facts.json";
+import results from "../../data/results.json";
+import Arrow from "./Arrow.astro";
+import Defs from "./Defs.astro";
+import DiagramFigure from "./DiagramFigure.astro";
+import { LH, NB, wrap } from "./layout";
+import SvgText from "./SvgText.astro";
+
+interface Props {
+  number: string;
+}
+const { number } = Astro.props;
+
+function find<T>(v: T | undefined, what: string): T {
+  if (v === undefined) throw new Error(`HessLayers: missing ${what} in results.json`);
+  return v;
+}
+const hil = find(
+  results.efficiencyProgression.find((d) => d.platform.startsWith("HIL")),
+  "HIL efficiency",
+);
+const passive = find(
+  results.efficiencyProgression.find((d) => d.label.startsWith("Passive")),
+  "passive efficiency",
+);
+const battery = find(
+  results.charging.find((c) => c.component === "Battery"),
+  "battery charging",
+);
+const supercap = find(
+  results.charging.find((c) => c.component === "Supercapacitor"),
+  "supercapacitor charging",
+);
+const rf = find(
+  results.regression.find((r) => r.model.startsWith("Random forest")),
+  "Random forest",
+);
+const effLow = Math.min(...results.modeEfficiency.map((m) => m.proposed));
+const effHigh = Math.max(...results.modeEfficiency.map((m) => m.proposed));
+const limit = facts.supervisoryLimitAmps;
+const { simulation, hil: dspace, embedded } = facts.platforms;
+const { battery: bat, supercapacitor: cap } = facts.pack;
+
+const modeNames: Record<string, string> = {
+  G2V: "Grid to vehicle",
+  V2G: "Vehicle to grid",
+  "EV traction": "EV traction",
+  "PV-integrated": "PV-integrated",
+};
+const modes = results.modeEfficiency.map((m) => ({
+  name: modeNames[m.mode] ?? m.mode,
+  eff: m.proposed,
+}));
+
+const bands = [
+  {
+    ch: 3,
+    name: "Supervisory current limit",
+    what: `Caps current at ${limit}${NB}A`,
+    on: [simulation, dspace],
+    result: `${limit}${NB}A limit added`,
+  },
+  {
+    ch: 4,
+    name: "Fuzzy-RL coordination",
+    what: "Fuzzy rules plus Q-learning",
+    on: [dspace, "hardware-in-the-loop"],
+    result: `${hil.value}% average efficiency (passive ${passive.value}%)`,
+  },
+  {
+    ch: 5,
+    name: "Sequential CC-CV charging",
+    what: "Battery, then supercapacitor",
+    on: [simulation, dspace],
+    result: `Battery ${battery.before}${NB}s to ${battery.after}${NB}s, supercapacitor ${supercap.before}${NB}s to ${supercap.after}${NB}s`,
+    resultWide: [
+      `Battery ${battery.before}${NB}s to ${battery.after}${NB}s,`,
+      "supercapacitor",
+      `${supercap.before}${NB}s to ${supercap.after}${NB}s`,
+    ],
+  },
+  {
+    ch: 6,
+    name: "Unified mode controller",
+    what: "One controller, four modes",
+    on: [embedded],
+    result: `${effLow} to ${effHigh}% efficiency across the four modes`,
+  },
+];
+
+const casingLine = `A Digital Twin watches its health: Safe, Caution or Danger (model error MAE ${rf.mae}).`;
+const packTitle = "Passive hybrid pack, no extra converters";
+const batLines = [`${bat.chemistry} battery`, `${bat.volts} V, ${bat.ampHours} Ah`];
+const capLines = ["Supercapacitor", `${cap.volts} V, ${cap.farads} F`];
+
+// ---- wide variant (736 x 740)
+const W = 736;
+const bandTop = 116;
+const bandRows = bands.map((b) => ({
+  b,
+  name: wrap(b.name, 30),
+  what: wrap(b.what, 30),
+  on: b.on.flatMap((s) => wrap(s, 22)),
+  result: b.resultWide ?? wrap(b.result, 25),
+}));
+const bandH =
+  16 +
+  LH *
+    Math.max(
+      ...bandRows.map((r) => Math.max(r.name.length + r.what.length, r.on.length, r.result.length)),
+    );
+const bandGap = 8;
+const bandsEnd = bandTop + bands.length * bandH + (bands.length - 1) * bandGap;
+const packY = bandsEnd + 52;
+const busY = packY + 124;
+const modeY = busY + 56;
+const wideH = modeY + 56 + 14;
+const modeW = (688 - 3 * 12) / 4;
+
+// ---- narrow variant (360 wide, height computed)
+const NW = 360;
+const nHead = wrap(casingLine, 40);
+const nBandTop = 128 + (nHead.length - 1) * LH;
+const nBands = bands.map((b) => {
+  const body = [
+    ...wrap(b.what, 40),
+    ...wrap(`Tested on: ${b.on.join(", ")}`, 40),
+    ...wrap(`Result: ${b.result}`, 40),
+  ];
+  return { b, body, h: 18 + 28 + body.length * LH };
+});
+let cursor = nBandTop;
+const nBandPos = nBands.map((r) => {
+  const y = cursor;
+  cursor += r.h + 8;
+  return { ...r, y };
+});
+const nBandsEnd = cursor - 8;
+const nPackY = nBandsEnd + 60;
+const nBusY = nPackY + 150;
+const nModeY = nBusY + 48;
+const nModeH = 46;
+const nModesEnd = nModeY + modes.length * (nModeH + 8) - 8;
+const nKeyY = nModesEnd + 22;
+const nH = nKeyY + 148;
+
+const steps = [
+  `The outer layer is the physical casing: ROCASIN rubber, Chapter 7. A Digital Twin tracks its health as Safe, Caution or Danger, with a model error (MAE) of ${rf.mae}.`,
+  `Inside the casing sits a passive hybrid pack with no extra converters: a ${bat.volts} V, ${bat.ampHours} Ah ${bat.chemistry} battery and an ${cap.volts} V, ${cap.farads} F supercapacitor.`,
+  `Energy flows in both directions between the pack and a shared power bus, and from the bus to four operating modes: ${modes.map((m) => `${m.name.toLowerCase()} (${m.eff}% efficiency)`).join(", ")}.`,
+  ...bands.map(
+    (b) =>
+      `Chapter ${b.ch}, ${b.name.toLowerCase()}: ${b.what.toLowerCase().replaceAll(NB, " ")}. Tested on ${b.on.join(" and ")}. Result: ${b.result.replaceAll(NB, " ")}.`,
+  ),
+  "Control signals run from the four control layers to the pack, and measured current and voltage run back to them. Solid lines are energy flow, dashed lines are control signals.",
+];
+---
+
+<DiagramFigure
+  id="fig-layers"
+  number={number}
+  title="How the protection layers fit together."
+  takeaway="A battery and a supercapacitor share power on a bus. Four layers of control, one per chapter, protect them from the inside, and a rubber casing protects them from the outside."
+  source={`Thesis Chapters 3 to 7. Efficiencies are for the proposed controllers; ${hil.value}% is the hardware-in-the-loop average.`}
+  steps={steps}
+>
+  <svg class="pd pd-wide" viewBox={`0 0 ${W} ${wideH}`} role="img" aria-labelledby="hl-w-title hl-w-desc" focusable="false">
+    <title id="hl-w-title">How the protection layers fit together</title>
+    <desc id="hl-w-desc">A battery and supercapacitor pack feeds a power bus with four operating modes. Four control layers, Chapters 3 to 6, send control signals to the pack. A rubber casing, Chapter 7, surrounds everything.</desc>
+    <Defs uid="hl-w" />
+
+    <g class="nd casing">
+      <rect class="frame" x="6" y="6" width={W - 12} height={wideH - 12} rx="4" />
+      <SvgText x={24} y={34} lines={["Outer layer, Chapter 7: ROCASIN rubber casing"]} cls="t-h t-amber" />
+      <SvgText x={24} y={56} lines={wrap(casingLine, 90)} cls="t-b" />
+    </g>
+
+    <g class="nd pack">
+      <rect class="hw" x="24" y={packY} width="420" height="102" rx="2" />
+      <SvgText x={36} y={packY + 24} lines={[packTitle]} cls="t-h" />
+      <rect class="hw sub" x="36" y={packY + 38} width="190" height="54" rx="2" />
+      <SvgText x={131} y={packY + 58} lines={[batLines[0]]} cls="t-b t-bold" anchor="middle" />
+      <SvgText x={131} y={packY + 78} lines={[batLines[1]]} cls="t-b" anchor="middle" />
+      <rect class="hw sub" x="242" y={packY + 38} width="190" height="54" rx="2" />
+      <SvgText x={337} y={packY + 58} lines={[capLines[0]]} cls="t-b t-bold" anchor="middle" />
+      <SvgText x={337} y={packY + 78} lines={[capLines[1]]} cls="t-b" anchor="middle" />
+    </g>
+    <Arrow uid="hl-w" kind="energy" both d={`M131 ${packY + 92}V${busY}`} />
+    <Arrow uid="hl-w" kind="energy" both d={`M337 ${packY + 92}V${busY}`} />
+
+    <g class="nd bus">
+      <rect class="busbar" x="24" y={busY} width="688" height="28" rx="2" />
+      <SvgText x={36} y={busY + 19} lines={["Power bus, shared by four operating modes"]} cls="t-b t-bold t-on" />
+    </g>
+    {modes.map((m, i) => {
+      const x = 24 + i * (modeW + 12);
+      const cx = x + modeW / 2;
+      return (
+        <>
+          <Arrow uid="hl-w" kind="energy" both d={`M${cx} ${busY + 28}V${modeY}`} />
+          <g class="nd mode">
+            <rect class="hw" x={x} y={modeY} width={modeW} height="56" rx="2" />
+            <SvgText x={cx} y={modeY + 22} lines={[m.name]} cls="t-b t-bold" anchor="middle" />
+            <SvgText x={cx} y={modeY + 43} lines={[`${m.eff}% efficiency`]} cls="t-b" anchor="middle" />
+          </g>
+        </>
+      );
+    })}
+
+    <SvgText x={24} y={86} lines={["Control layers, one per thesis chapter"]} cls="t-lab" />
+    <SvgText x={122} y={108} lines={["What it does"]} cls="t-lab" />
+    <SvgText x={362} y={108} lines={["Tested on"]} cls="t-lab" />
+    <SvgText x={528} y={108} lines={["Headline result"]} cls="t-lab" />
+    {bandRows.map((r, i) => {
+      const y = bandTop + i * (bandH + bandGap);
+      return (
+        <g class="nd band">
+          <rect class="sw" x="24" y={y} width="688" height={bandH} rx="10" />
+          <rect class="badge" x="34" y={y + bandH / 2 - 13} width="78" height="26" rx="13" />
+          <SvgText x={73} y={y + bandH / 2 + 5} lines={[`Chapter ${r.b.ch}`]} cls="t-s t-bold t-on" anchor="middle" />
+          <SvgText x={124} y={y + 26} lines={r.name} cls="t-b t-bold" />
+          <SvgText x={124} y={y + 26 + LH * r.name.length} lines={r.what} cls="t-b" />
+          <SvgText x={362} y={y + 26} lines={r.on} cls="t-b" />
+          <SvgText x={528} y={y + 26} lines={r.result} cls="t-b" />
+        </g>
+      );
+    })}
+    <Arrow uid="hl-w" kind="control" d={`M180 ${bandsEnd + 2}V${packY - 2}`} />
+    <SvgText x={192} y={bandsEnd + 30} lines={["Commands to the pack"]} cls="t-s" />
+    <Arrow uid="hl-w" kind="control" d={`M372 ${packY - 2}V${bandsEnd + 2}`} />
+    <SvgText x={384} y={bandsEnd + 30} lines={["Measured current and voltage"]} cls="t-s" />
+
+    <g class="key">
+      <rect class="keybox" x="462" y={packY} width="250" height="102" rx="2" />
+      <Arrow uid="hl-w" kind="energy" both still d={`M474 ${packY + 20}H520`} />
+      <SvgText x={532} y={packY + 25} lines={["Energy flow, either way"]} cls="t-s" />
+      <Arrow uid="hl-w" kind="control" still d={`M474 ${packY + 44}H520`} />
+      <SvgText x={532} y={packY + 49} lines={["Control signal"]} cls="t-s" />
+      <rect class="hw" x="476" y={packY + 60} width="30" height="14" rx="2" />
+      <SvgText x={532} y={packY + 72} lines={["Hardware"]} cls="t-s" />
+      <rect class="sw" x="476" y={packY + 80} width="30" height="14" rx="7" />
+      <SvgText x={532} y={packY + 92} lines={["Control layer (software)"]} cls="t-s" />
+    </g>
+  </svg>
+
+  <svg class="pd pd-narrow" viewBox={`0 0 ${NW} ${nH}`} role="img" aria-labelledby="hl-n-title hl-n-desc" focusable="false">
+    <title id="hl-n-title">How the protection layers fit together</title>
+    <desc id="hl-n-desc">A battery and supercapacitor pack feeds a power bus with four operating modes. Four control layers, Chapters 3 to 6, send control signals to the pack. A rubber casing, Chapter 7, surrounds everything.</desc>
+    <Defs uid="hl-n" />
+
+    <g class="nd casing">
+      <rect class="frame" x="4" y="4" width={NW - 8} height={nH - 8} rx="4" />
+      <SvgText x={18} y={30} lines={["Outer layer, Chapter 7:", "ROCASIN rubber casing"]} cls="t-h t-amber" />
+      <SvgText x={18} y={80} lines={nHead} cls="t-b" />
+    </g>
+
+    <g class="nd pack">
+      <rect class="hw" x="16" y={nPackY} width="328" height="132" rx="2" />
+      <SvgText x={28} y={nPackY + 24} lines={["Passive hybrid pack,", "no extra converters"]} cls="t-h" />
+      <rect class="hw sub" x="28" y={nPackY + 64} width="148" height="56" rx="2" />
+      <SvgText x={102} y={nPackY + 86} lines={[batLines[0]]} cls="t-b t-bold" anchor="middle" />
+      <SvgText x={102} y={nPackY + 106} lines={[batLines[1]]} cls="t-b" anchor="middle" />
+      <rect class="hw sub" x="184" y={nPackY + 64} width="148" height="56" rx="2" />
+      <SvgText x={258} y={nPackY + 86} lines={[capLines[0]]} cls="t-b t-bold" anchor="middle" />
+      <SvgText x={258} y={nPackY + 106} lines={[capLines[1]]} cls="t-b" anchor="middle" />
+    </g>
+    <Arrow uid="hl-n" kind="energy" both d={`M102 ${nPackY + 120}V${nBusY}`} />
+    <Arrow uid="hl-n" kind="energy" both d={`M258 ${nPackY + 120}V${nBusY}`} />
+    <g class="nd bus">
+      <rect class="busbar" x="16" y={nBusY} width="328" height="28" rx="2" />
+      <SvgText x={28} y={nBusY + 19} lines={["Power bus, four operating modes"]} cls="t-b t-bold t-on" />
+    </g>
+    <path class="ln ln-energy rail" d={`M30 ${nBusY + 28}V${nModeY + (modes.length - 1) * (nModeH + 8) + nModeH / 2}`} />
+    {modes.map((m, i) => {
+      const y = nModeY + i * (nModeH + 8);
+      return (
+        <>
+          <Arrow uid="hl-n" kind="energy" both d={`M30 ${y + nModeH / 2}H64`} />
+          <g class="nd mode">
+            <rect class="hw" x="68" y={y} width="276" height={nModeH} rx="2" />
+            <SvgText x={80} y={y + 20} lines={[m.name]} cls="t-b t-bold" />
+            <SvgText x={80} y={y + 39} lines={[`${m.eff}% efficiency`]} cls="t-b" />
+          </g>
+        </>
+      );
+    })}
+
+    <SvgText x={16} y={nBandTop - 14} lines={["Control layers, one per thesis chapter"]} cls="t-lab" />
+    {nBandPos.map((r) => (
+      <g class="nd band">
+        <rect class="sw" x="16" y={r.y} width="328" height={r.h} rx="10" />
+        <rect class="badge" x="26" y={r.y + 10} width="78" height="26" rx="13" />
+        <SvgText x={65} y={r.y + 28} lines={[`Chapter ${r.b.ch}`]} cls="t-s t-bold t-on" anchor="middle" />
+        <SvgText x={114} y={r.y + 28} lines={[r.b.name]} cls="t-b t-bold" />
+        <SvgText x={28} y={r.y + 56} lines={r.body} cls="t-b" />
+      </g>
+    ))}
+    <Arrow uid="hl-n" kind="control" d={`M60 ${nBandsEnd + 2}V${nPackY - 2}`} />
+    <SvgText x={72} y={nBandsEnd + 34} lines={["Commands"]} cls="t-s" />
+    <Arrow uid="hl-n" kind="control" d={`M190 ${nPackY - 2}V${nBandsEnd + 2}`} />
+    <SvgText x={202} y={nBandsEnd + 34} lines={["Measurements"]} cls="t-s" />
+
+    <g class="key">
+      <rect class="keybox" x="16" y={nKeyY} width="328" height="124" rx="2" />
+      <Arrow uid="hl-n" kind="energy" both still d={`M28 ${nKeyY + 22}H74`} />
+      <SvgText x={88} y={nKeyY + 27} lines={["Energy flow, either way"]} cls="t-s" />
+      <Arrow uid="hl-n" kind="control" still d={`M28 ${nKeyY + 48}H74`} />
+      <SvgText x={88} y={nKeyY + 53} lines={["Control signal"]} cls="t-s" />
+      <rect class="hw" x="30" y={nKeyY + 66} width="30" height="14" rx="2" />
+      <SvgText x={88} y={nKeyY + 78} lines={["Hardware"]} cls="t-s" />
+      <rect class="sw" x="30" y={nKeyY + 92} width="30" height="14" rx="7" />
+      <SvgText x={88} y={nKeyY + 104} lines={["Control layer (software)"]} cls="t-s" />
+    </g>
+  </svg>
+</DiagramFigure>
