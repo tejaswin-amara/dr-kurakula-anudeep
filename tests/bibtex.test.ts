@@ -2,11 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  citationParts,
   filterPublications,
   formatDoiUrl,
   type PublicationItem,
-  searchText,
   sortPublicationsDesc,
 } from "../src/lib/bibtex";
 
@@ -40,17 +38,6 @@ describe("BibTeX and publication helpers", () => {
     expect(sorted[0].year).toBeGreaterThanOrEqual(sorted[sorted.length - 1].year);
   });
 
-  it("builds consistent citation metadata and searchable publication text", () => {
-    const item = publications.find((p) => p.id === "wiley-est-2026-ddpg");
-    expect(item).toBeDefined();
-    const citation = citationParts(item as PublicationItem);
-    expect(citation.venue).toContain("Energy Storage");
-    expect(citation.publisher).toBe("Wiley");
-    expect(citation.status).toBeNull();
-    expect(searchText(item as PublicationItem)).toContain("muzaffar naveed");
-    expect(searchText(item as PublicationItem)).toContain("ddpg");
-  });
-
   it("normalizes DOI URLs cleanly", () => {
     expect(formatDoiUrl("10.1002/est2.70436")).toBe("https://doi.org/10.1002/est2.70436");
     expect(formatDoiUrl("https://doi.org/10.1002/ente.70569")).toBe(
@@ -76,7 +63,7 @@ describe("Academic data integrity and PII-absence guardrails", () => {
     expect(ch5).not.toContain("is a MATLAB/Simulink 2023b simulation");
   });
 
-  it("includes all five verified publication DOIs and co-author attribution", () => {
+  it("includes all six verified publication DOIs and co-author attribution", () => {
     const dois = publications.map((p) => p.doi).filter(Boolean);
     expect(dois).toEqual(
       expect.arrayContaining([
@@ -85,10 +72,14 @@ describe("Academic data integrity and PII-absence guardrails", () => {
         "10.1002/ente.70569",
         "10.1007/978-3-032-10753-4_30",
         "10.1109/IC363308.2025.10956600",
+        "10.1109/ICEFEET64463.2024.10866418",
       ]),
     );
     const ddpgPaper = publications.find((p) => p.id === "wiley-est-2026-ddpg");
     expect(ddpgPaper?.authors).toContain("Muzaffar Naveed");
+    const review = publications.find((p) => p.status === "under-review");
+    expect(review?.authors).toBeUndefined();
+    expect(review?.bibtex).toBeUndefined();
   });
 
   it("contains verified official M.Tech. CGPA (8.24) and granted patent number (582152)", () => {

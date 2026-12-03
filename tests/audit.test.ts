@@ -71,7 +71,12 @@ describe("#12 no inline styles, one source for awards and grants", () => {
   });
   it("keeps recognition in profile.json only", () => {
     expect(profile).toHaveProperty("recognition");
-    for (const f of ["src/pages/cv.astro", "src/pages/group.astro", "src/pages/index.astro"]) {
+    for (const f of [
+      "src/pages/cv.astro",
+      "src/pages/teaching.astro",
+      "src/pages/about.astro",
+      "src/pages/index.astro",
+    ]) {
       expect(read(f), f).not.toMatch(/ICEFEET|1,00,000|First Prize/);
     }
   });
@@ -91,7 +96,7 @@ describe("#19 no orphaned content", () => {
 });
 
 describe("#20 font payload", () => {
-  it("loads only Latin subsets and one Plex Mono weight", () => {
+  it("loads only Latin subsets and no web monospace font", () => {
     const layout = read("src/layouts/BaseLayout.astro");
     expect(layout).not.toMatch(/ibm-plex-mono\/500/);
     expect(layout).not.toMatch(/"@fontsource-variable\/source-serif-4";/);
@@ -114,5 +119,18 @@ describe("#23 links", () => {
   });
   it("contact page has no print tip", () => {
     expect(read("src/pages/contact.astro")).not.toMatch(/Print function/);
+  });
+});
+
+describe("citation details", () => {
+  it("formats volume, issue and pages", async () => {
+    const { citationDetail } = await import("../src/lib/publications");
+    expect(citationDetail({ volume: "51", issue: "8", pages: "11689–11707" })).toBe(
+      "vol. 51, no. 8, pp. 11689–11707",
+    );
+    expect(citationDetail({ volume: "8", issue: "5", pages: "e70436" })).toBe(
+      "vol. 8, no. 5, e70436",
+    );
+    expect(citationDetail({})).toBe("");
   });
 });

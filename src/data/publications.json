@@ -10,45 +10,52 @@
     "status": "published",
     "doi": "10.1007/s13369-026-11127-y",
     "tags": ["HESS", "Fuzzy-RL", "Electric Vehicles", "dSPACE HIL"],
-    "bibtex": "@article{anudeep2026ajse,\n  author  = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {Designing an Intelligent Power Coordinate Controller for Hybrid Energy Storage Devices Using Machine Learning Algorithms in Electric Vehicle Application},\n  journal = {Arabian Journal for Science and Engineering},\n  year    = {2026},\n  doi     = {10.1007/s13369-026-11127-y}\n}"
+    "bibtex": "@article{anudeep2026ajse,\n  author  = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {Designing an Intelligent Power Coordinate Controller for Hybrid Energy Storage Devices Using Machine Learning Algorithms in Electric Vehicle Application},\n  journal = {Arabian Journal for Science and Engineering},\n  year    = {2026},\n  doi     = {10.1007/s13369-026-11127-y},\n  volume = {51},\n  number = {8},\n  pages = {11689--11707}\n}",
+    "volume": "51",
+    "issue": "8",
+    "pages": "11689–11707"
   },
   {
     "id": "wiley-est-2026-ddpg",
     "title": "Protection and Coordination Control Strategy Using Deep Deterministic Policy Gradient for Passive Hybrid Energy Storage Systems",
     "authors": "Kurakula Anudeep, Muzaffar Naveed, Alivelu Manga Parimi, Sandip S. Deshmukh, Parikshit Sahatiya",
-    "venue": "Energy Storage, Vol. 8, Issue 5",
+    "venue": "Energy Storage",
     "publisher": "Wiley",
     "year": 2026,
     "type": "journal",
     "status": "published",
     "doi": "10.1002/est2.70436",
     "tags": ["DDPG", "Passive HESS", "Protection Control"],
-    "bibtex": "@article{anudeep2026energystorage,\n  author  = {Anudeep, Kurakula and Naveed, Muzaffar and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {Protection and Coordination Control Strategy Using Deep Deterministic Policy Gradient for Passive Hybrid Energy Storage Systems},\n  journal = {Energy Storage},\n  volume  = {8},\n  number  = {5},\n  year    = {2026},\n  doi     = {10.1002/est2.70436}\n}"
+    "bibtex": "@article{anudeep2026energystorage,\n  author  = {Anudeep, Kurakula and Naveed, Muzaffar and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {Protection and Coordination Control Strategy Using Deep Deterministic Policy Gradient for Passive Hybrid Energy Storage Systems},\n  journal = {Energy Storage},\n  volume  = {8},\n  number  = {5},\n  year    = {2026},\n  doi     = {10.1002/est2.70436},\n  pages = {e70436}\n}",
+    "volume": "8",
+    "issue": "5",
+    "pages": "e70436"
   },
   {
     "id": "wiley-ente-2026-review",
     "title": "A Comprehensive Review on Hybrid Energy Storage for Effective Energy Management on Existing Topologies in Electric Vehicular Applications",
     "authors": "Kurakula Anudeep, Alivelu Manga Parimi, Sandip S. Deshmukh, Parikshit Sahatiya",
-    "venue": "Energy Technology, Vol. 14",
+    "venue": "Energy Technology",
     "publisher": "Wiley",
     "year": 2026,
     "type": "journal",
     "status": "published",
     "doi": "10.1002/ente.70569",
     "tags": ["Review", "HESS Topologies", "Energy Management"],
-    "bibtex": "@article{anudeep2026energytech,\n  author  = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {A Comprehensive Review on Hybrid Energy Storage for Effective Energy Management on Existing Topologies in Electric Vehicular Applications},\n  journal = {Energy Technology},\n  volume  = {14},\n  year    = {2026},\n  doi     = {10.1002/ente.70569}\n}"
+    "bibtex": "@article{anudeep2026energytech,\n  author  = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {A Comprehensive Review on Hybrid Energy Storage for Effective Energy Management on Existing Topologies in Electric Vehicular Applications},\n  journal = {Energy Technology},\n  volume  = {14},\n  year    = {2026},\n  doi     = {10.1002/ente.70569},\n  number = {7},\n  pages = {e70569}\n}",
+    "volume": "14",
+    "issue": "7",
+    "pages": "e70569"
   },
   {
     "id": "surrogate-rl-g2v-v2g-2026",
     "title": "Surrogate Reinforcement Learning-Based Power Management Protection Controller for Modified Passive Hybrid Battery Supercapacitor Topology in Grid-Connected Systems",
-    "authors": "Kurakula Anudeep, Alivelu Manga Parimi, Sandip S. Deshmukh, Parikshit Sahatiya",
-    "venue": "International Peer-Reviewed Journal",
-    "publisher": "Under Review",
+    "venue": "Manuscript under review",
+    "publisher": "",
     "year": 2026,
     "type": "journal",
     "status": "under-review",
-    "tags": ["G2V", "V2G", "PV Integration", "ESP32 HIL"],
-    "bibtex": "@unpublished{anudeep2026surrogaterl,\n  author = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title  = {Surrogate Reinforcement Learning-Based Power Management Protection Controller for Modified Passive Hybrid Battery Supercapacitor Topology in Grid-Connected Systems},\n  note   = {Manuscript under review},\n  year   = {2026}\n}"
+    "tags": ["G2V", "V2G", "PV Integration", "ESP32 HIL"]
   },
   {
     "id": "springer-icdsa-2026-rocasin",
@@ -62,7 +69,8 @@
     "doi": "10.1007/978-3-032-10753-4_30",
     "award": "Best Paper Award",
     "tags": ["Digital Twin", "ROCASIN", "Random Forest", "Predictive Maintenance"],
-    "bibtex": "@incollection{anudeep2026icdsa,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Component Digital Twin Framework for ROCASIN Deterioration Monitoring and Predictive Maintenance},\n  booktitle = {Data Science and Applications},\n  publisher = {Springer Nature Switzerland},\n  year      = {2026},\n  doi       = {10.1007/978-3-032-10753-4_30}\n}"
+    "bibtex": "@incollection{anudeep2026icdsa,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Component Digital Twin Framework for ROCASIN Deterioration Monitoring and Predictive Maintenance},\n  booktitle = {Data Science and Applications},\n  publisher = {Springer Nature Switzerland},\n  year      = {2026},\n  doi       = {10.1007/978-3-032-10753-4_30},\n  pages = {358--370}\n}",
+    "pages": "358–370"
   },
   {
     "id": "ieee-ic3-2025-soc",
@@ -75,7 +83,8 @@
     "status": "published",
     "doi": "10.1109/IC363308.2025.10956600",
     "tags": ["CC-CV Charging", "SOC Regulation", "Modified Passive Topology"],
-    "bibtex": "@inproceedings{anudeep2025ic3,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Design of a Controller for State of Charge Regulation in Battery-Supercapacitor Systems: CC-CV Charging with Modified Passive Topology},\n  booktitle = {2025 International Conference on Intelligent Control, Computing and Communications (IC3)},\n  publisher = {IEEE},\n  year      = {2025},\n  doi       = {10.1109/IC363308.2025.10956600}\n}"
+    "bibtex": "@inproceedings{anudeep2025ic3,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Design of a Controller for State of Charge Regulation in Battery-Supercapacitor Systems: CC-CV Charging with Modified Passive Topology},\n  booktitle = {2025 International Conference on Intelligent Control, Computing and Communications (IC3)},\n  publisher = {IEEE},\n  year      = {2025},\n  doi       = {10.1109/IC363308.2025.10956600},\n  pages = {1047--1052}\n}",
+    "pages": "1047–1052"
   },
   {
     "id": "ieee-icefeet-2024-pcc",
@@ -88,7 +97,9 @@
     "status": "published",
     "award": "Best Paper Award",
     "tags": ["Power Coordination", "Modified Passive Topology", "dSPACE"],
-    "bibtex": "@inproceedings{anudeep2024icefeet,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Power Coordination for Enhanced Battery-Supercapacitor Integration by Proposed Modified Passive Topology},\n  booktitle = {IEEE International Conference on Emerging Frontiers in Electrical and Electronic Technologies (ICEFEET)},\n  year      = {2024}\n}"
+    "bibtex": "@inproceedings{anudeep2024icefeet,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Power Coordination for Enhanced Battery-Supercapacitor Integration by Proposed Modified Passive Topology},\n  booktitle = {IEEE International Conference on Emerging Frontiers in Electrical and Electronic Technologies (ICEFEET)},\n  year      = {2024},\n  doi       = {10.1109/ICEFEET64463.2024.10866418},\n  pages = {1--6}\n}",
+    "doi": "10.1109/ICEFEET64463.2024.10866418",
+    "pages": "1–6"
   },
   {
     "id": "icmete-2026-railway",
@@ -146,24 +157,30 @@
     "id": "ijr-2020-irrigation",
     "title": "Designing a System for Intelligent Irrigation Monitoring for Smart Agriculture Using Raspberry Pi Processor, GSM",
     "authors": "Kurakula Anudeep, Eskala Divya Teja",
-    "venue": "International Journal of Research, Vol. 07, Issue 02, pp. 491–501",
-    "publisher": "IJR",
+    "venue": "International Journal of Research",
+    "publisher": "",
     "year": 2020,
     "type": "journal",
     "status": "published",
     "tags": ["Raspberry Pi", "GSM", "Smart Agriculture"],
-    "bibtex": "@article{anudeep2020irrigation,\n  author  = {Anudeep, Kurakula and Teja, Eskala Divya},\n  title   = {Designing a System for Intelligent Irrigation Monitoring for Smart Agriculture Using Raspberry Pi Processor, GSM},\n  journal = {International Journal of Research},\n  volume  = {7},\n  number  = {2},\n  pages   = {491--501},\n  year    = {2020}\n}"
+    "bibtex": "@article{anudeep2020irrigation,\n  author  = {Anudeep, Kurakula and Teja, Eskala Divya},\n  title   = {Designing a System for Intelligent Irrigation Monitoring for Smart Agriculture Using Raspberry Pi Processor, GSM},\n  journal = {International Journal of Research},\n  volume  = {7},\n  number  = {2},\n  pages   = {491--501},\n  year    = {2020}\n}",
+    "volume": "7",
+    "issue": "2",
+    "pages": "491–501"
   },
   {
     "id": "jes-2019-theft",
     "title": "Vehicle Theft Detection System Based on Nordic Radio Frequency",
     "authors": "Kurakula Anudeep, G. Satish Babu",
-    "venue": "Journal of Engineering Sciences, Vol. 10, Issue 10, pp. 509–514",
-    "publisher": "JES",
+    "venue": "Journal of Engineering Sciences",
+    "publisher": "",
     "year": 2019,
     "type": "journal",
     "status": "published",
     "tags": ["Embedded Systems", "RF", "Automotive"],
-    "bibtex": "@article{anudeep2019theft,\n  author  = {Anudeep, Kurakula and Babu, G. Satish},\n  title   = {Vehicle Theft Detection System Based on Nordic Radio Frequency},\n  journal = {Journal of Engineering Sciences},\n  volume  = {10},\n  number  = {10},\n  pages   = {509--514},\n  year    = {2019}\n}"
+    "bibtex": "@article{anudeep2019theft,\n  author  = {Anudeep, Kurakula and Babu, G. Satish},\n  title   = {Vehicle Theft Detection System Based on Nordic Radio Frequency},\n  journal = {Journal of Engineering Sciences},\n  volume  = {10},\n  number  = {10},\n  pages   = {509--514},\n  year    = {2019}\n}",
+    "volume": "10",
+    "issue": "10",
+    "pages": "509–514"
   }
 ]

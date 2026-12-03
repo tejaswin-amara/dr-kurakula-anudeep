@@ -1,16 +1,18 @@
 ---
 import { getCollection } from "astro:content";
-import HeroScope from "../components/HeroScope.astro";
-import ResearchMini from "../components/ResearchMini.astro";
+import RefList from "../components/RefList.astro";
+import ResearchCircuit from "../components/ResearchCircuit.astro";
 import StatTile from "../components/StatTile.astro";
+import WorkGraph from "../components/WorkGraph.astro";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { formatDoiUrl, sortPublicationsDesc } from "../lib/bibtex";
+import { sortPublicationsDesc } from "../lib/bibtex";
+import { personLd as buildPersonLd } from "../lib/jsonld";
 import { listedPublications } from "../lib/publications";
 
 const allPubs = await listedPublications();
 const published = sortPublicationsDesc(allPubs.filter((p) => p.status === "published"));
-const featuredPubs = published.slice(0, 4);
+const recent = published.slice(0, 4);
 const accepted = allPubs.filter((p) => p.status === "accepted");
 const patents = (await getCollection("patents")).map((entry) => entry.data);
 const underReview = allPubs.filter((p) => p.status === "under-review");
@@ -34,50 +36,27 @@ const stats = [
   {
     value: String(patents.length),
     label: "Indian patents",
-    detail: `${granted.length} granted (No. ${granted.map((p) => p.grantNo).join(", ")}), ${patents.length - granted.length} filed`,
+    detail: `${granted.length} granted (${granted
+      .map((p) => `No.\u00a0${p.grantNo}${p.grantYear ? `, ${p.grantYear}` : ""}`)
+      .join("; ")}), ${patents.length - granted.length} filed`,
   },
   {
     value: String(awards.length),
     label: "Best paper awards",
     detail: awards.map((a) => a.title.replace("Best Paper Award, ", "")).join(" and "),
   },
-  { value: grant.amount ?? "", label: "Research seed grant", detail: grant.short },
-];
-
-const research = [
   {
-    href: "/research/hess-protection",
-    kind: "efficiency" as const,
-    note: "Ph.D. thesis, BITS Pilani, 2026",
-    title: "Protecting battery–supercapacitor storage in electric vehicles",
-    text: "Doctoral work on power coordination, charging and bidirectional control of a passive hybrid storage system, validated in simulation and on hardware.",
-  },
-  {
-    href: "/research/component-digital-twin",
-    kind: "twin" as const,
-    note: "DRDO-CARS project, granted patent",
-    title: "A component Digital Twin for a protective casing",
-    text: "Health monitoring of ROCASIN rubber from dynamic mechanical analysis, with a Random Forest model and a Safe, Caution and Danger index.",
-  },
-  {
-    href: "/research/embedded-iot",
-    kind: "iot" as const,
-    note: "KL University research group",
-    title: "Embedded systems, IoT and defence health monitoring",
-    text: "Multi-sensor acquisition platforms, edge intelligence and energy harvesting, including the student research group at KL University.",
+    value: (grant.amount ?? "").replace(/^INR\s*/, ""),
+    label: "Research seed grant (INR)",
+    detail: grant.short,
   },
 ];
 
-const personLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: profile.name,
-  jobTitle: "Assistant Professor",
-  affiliation: { "@type": "CollegeOrUniversity", name: profile.institution },
-  alumniOf: { "@type": "CollegeOrUniversity", name: "BITS Pilani, Hyderabad Campus" },
-  sameAs: [profile.orcidUrl, profile.linkedinUrl],
-  knowsAbout: profile.researchInterests,
-};
+// Compound terms use non-breaking hyphens so a heading or lead never splits "Hardware-in-the- / Loop".
+const noBreak = (text: string) =>
+  text.replaceAll("Hardware-in-the-Loop", "Hardware\u2011in\u2011the\u2011Loop");
+
+const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
 ---
 
 <BaseLayout
@@ -85,81 +64,96 @@ const personLd = {
   description={profile.headline}
   jsonLd={personLd}
 >
-  <section class="hero" slot="hero" aria-labelledby="hero-heading">
-    <div class="container hero-inner">
+  <section class="scope-panel hero" slot="hero" aria-labelledby="hero-heading">
+    <div class="wrap hero-inner">
       <div class="hero-text">
-        <p class="hero-role">{profile.role}, {profile.institution}</p>
+        <p class="kicker">Assistant Professor, {profile.institution}</p>
         <h1 id="hero-heading" translate="no">{profile.name}</h1>
-        <p class="hero-lead">{profile.headline}</p>
+        <p class="lead">{noBreak(profile.headline)}</p>
         <div class="button-row no-print">
-          <a class="btn btn-scope" href="/research">See the research</a>
-          <a class="btn btn-ghost" href="/publications">Publications</a>
-          <a class="btn btn-ghost" href="/cv">CV</a>
+          <a class="btn btn-primary" href="/research">See the research</a>
+          <a class="hero-link" href="/publications">Publications</a>
         </div>
       </div>
-      <HeroScope />
+      <WorkGraph />
     </div>
   </section>
 
-  <section aria-label="Key figures" class="key-figures">
-    <ul class="grid grid-4 stat-list">
-      {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
-    </ul>
-  </section>
+  <div class="wrap">
+    <div class="traced">
+      <section class="node" aria-labelledby="research-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="research-heading">Research</h2>
+          <p>Three threads that protect an electric-vehicle storage pack, from its control loop to its casing.</p>
+        </div>
+        <ResearchCircuit />
+      </section>
 
-  <section aria-labelledby="research-heading">
-    <h2 id="research-heading">Research</h2>
-    <div class="showcase">
-      {research.map((r) => (
-        <article class="showcase-item">
-          <div class="showcase-text">
-            <p class="meta">{r.note}</p>
-            <h3><a href={r.href}>{r.title}</a></h3>
-            <p>{r.text}</p>
-          </div>
-          <ResearchMini kind={r.kind} />
-        </article>
-      ))}
+      <section class="node" aria-labelledby="numbers-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="numbers-heading">Published, granted, funded</h2>
+        </div>
+        <ul class="stat-list">
+          {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
+        </ul>
+      </section>
+
+      <section class="node" aria-labelledby="pubs-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="pubs-heading">Recent publications</h2>
+        </div>
+        <RefList pubs={recent} />
+        <p><a href="/publications">All publications and patents</a></p>
+      </section>
+
+      <section class="node" aria-labelledby="teaching-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="teaching-heading">Teaching and mentoring</h2>
+          <p>
+            Faculty teaching in Kadapa, ten semesters as a teaching assistant at BITS Pilani across{" "}
+            {["one", "two", "three", "four", "five", "six"][profile.teachingAssistantCourses.length - 1]} courses,
+            and head of the Embedded Systems and IoT research group at KL University since July 2026.
+          </p>
+        </div>
+        <p><a href="/teaching">Courses and the research group</a></p>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section aria-labelledby="bio-heading">
-    <h2 id="bio-heading">Biography</h2>
-    <div class="prose"><p>{profile.biography}</p></div>
-  </section>
-
-  <section aria-labelledby="selected-pubs-heading">
-    <h2 id="selected-pubs-heading">Selected publications</h2>
-    <div class="grid">
-      {featuredPubs.map((pub) => {
-        const doiUrl = formatDoiUrl(pub.doi);
-        return (
-          <article class="card">
-            <h3>
-              {pub.title}
-              {pub.award && <span class="badge-award"><span class="sr-only">award: </span>{pub.award}</span>}
-            </h3>
-            <p class="meta">
-              {pub.venue} ({pub.publisher}, {pub.year})
-              {doiUrl && (<>. <a href={doiUrl}>DOI {pub.doi}</a></>)}
-            </p>
-          </article>
-        );
-      })}
-    </div>
-    <p class="after-grid">
-      <a href="/publications">All publications and patents</a>
-    </p>
-  </section>
-
-  <section class="contact-band" slot="end" aria-labelledby="contact-heading">
-    <div class="container">
+  <section class="scope-panel contact-band" slot="end" aria-labelledby="contact-heading">
+    <div class="wrap">
+      <svg class="contact-term" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false">
+        <path class="ct-wire" d="M22 0V27" />
+        <circle class="ct-ping" cx="22" cy="34" r="6" />
+        <circle class="ct-pad" cx="22" cy="34" r="6" />
+      </svg>
       <h2 id="contact-heading">Working on storage, control or Digital Twins?</h2>
       <p>Collaborations, invited talks, peer-review requests and student projects are welcome.</p>
+      <a class="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
       <div class="button-row">
-        <a class="btn btn-scope" href={`mailto:${profile.email}`}>Email {profile.email}</a>
-        <a class="btn btn-ghost" href={profile.orcidUrl}>ORCID profile</a>
+        <a class="btn" href={profile.orcidUrl}>ORCID profile</a>
+        <a class="btn" href={profile.linkedinUrl}>LinkedIn</a>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  // The open terminal above the contact details pings once when the band comes into view.
+  const band = document.querySelector<HTMLElement>('.contact-band');
+  if (band && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        band.classList.add('is-live');
+        io.disconnect();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(band);
+  }
+</script>

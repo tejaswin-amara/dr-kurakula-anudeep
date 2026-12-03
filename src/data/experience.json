@@ -17,14 +17,14 @@
     "id": "drdo-cars-jrf",
     "role": "Junior Research Fellow (DRDO-CARS)",
     "department": "Sponsored Research & Consultancy Division / Dept. of Mechanical Engineering",
-    "institution": "BITS Pilani, Hyderabad Campus (DRDO CAS Sponsored)",
+    "institution": "BITS Pilani, Hyderabad Campus (DRDO-CARS project)",
     "location": "Hyderabad, India",
-    "period": "Feb 2022 – Jul 2023",
+    "period": "Jan 2022 – Jul 2023",
     "category": "fellowship",
     "highlights": [
-      "Worked on the DRDO-CARS project 'Design and Development of a Multi Sensor System for Health Monitoring of Defence Stored Article' under Prof. Sandip S. Deshmukh.",
+      "Worked on the DRDO-CARS project “Design and Development of a Multi Sensor System for Health Monitoring of Defence Stored Article”, sponsored by DRDO’s Centre for Advanced Systems (CAS), Hyderabad. Principal investigator: Prof. Sandip S. Deshmukh; co-principal investigators: Prof. Alivelu Manga Parimi and Prof. Parikshit Sahatiya.",
       "Built embedded multi-sensor acquisition nodes using Raspberry Pi, STM32 NucleoL432KC, Arduino, ESP32, and Embedded C.",
-      "Trained and benchmarked predictive maintenance models (XGBoost, SVM, LSTM, ANN, Decision Tree, Random Forest) and co-invented a granted Digital Twin patent."
+      "Trained and benchmarked eight regression models for predictive maintenance (linear and polynomial regression, SVM, LSTM, ANN, XGBoost, Decision Tree and Random Forest) and co-invented a Digital Twin patent, granted in 2026."
     ]
   },
   {
@@ -38,7 +38,7 @@
     "highlights": [
       "Conducted doctoral research on internal electrical protection, intelligent power coordination (Fuzzy-RL, DDPG), and physical ROCASIN Digital Twin health monitoring for EV battery–supercapacitor HESS.",
       "Validated control strategies in real time on dSPACE RTI 1202 MicroLabBox and ESP32 + ThingSpeak Hardware-in-the-Loop testbeds.",
-      "Served as Teaching Assistant across ten semesters for Embedded System Design, Microprocessors & Interfacing, Digital Design, and Electrical Machines."
+      "Teaching Assistant for ten semesters, Sep 2021 to Jul 2026: Embedded System Design, Microprocessors and Interfacing, Digital Design and Electrical Machines."
     ]
   },
   {

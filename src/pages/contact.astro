@@ -5,39 +5,60 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout
   title="Contact"
-  description="Academic and research contact details for Dr. Kurakula Anudeep."
+  description="Contact Dr. Kurakula Anudeep about research collaborations, invited talks, peer review and student projects."
 >
-  <h1>Contact</h1>
-  <p class="lead">
-    For research collaborations, invited talks, journal peer-review invitations, or student
-    supervision inquiries, please reach out via email or academic profiles below.
-  </p>
-
-  <div class="grid grid-2">
-    <div class="card">
-      <h2>Affiliation</h2>
-      <p><strong>{profile.name}</strong></p>
-      <p>{profile.role}</p>
-      <p>{profile.institution}</p>
-      <p class="meta">{profile.location}</p>
+  <section class="scope-panel contact-band" slot="hero" aria-labelledby="contact-heading">
+    <div class="wrap">
+      <p class="kicker">Contact</p>
+      <h1 id="contact-heading">Get in touch</h1>
+      <p>
+        Write about research collaborations, invited talks, journal peer-review invitations or
+        student supervision. Email is the fastest way to reach Dr. Anudeep.
+      </p>
+      <a class="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <div class="button-row">
+        <button type="button" class="btn btn-primary" id="copy-email" data-email={profile.email}>
+          <span class="copy-label">Copy email address</span>
+          <svg class="copy-check" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <path d="M4 10.5l4 4 8-9" pathLength="1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <a class="btn" href={profile.orcidUrl}>ORCID {profile.orcid}</a>
+        <a class="btn" href={profile.linkedinUrl}>LinkedIn</a>
+      </div>
+      <p id="copy-status" class="scope-muted" aria-live="polite"></p>
     </div>
+  </section>
 
-    <div class="card">
-      <h2>Email and profiles</h2>
-      <ul>
-        <li>
-          <strong>Email:</strong>{' '}
-          <a href={`mailto:${profile.email}`}>{profile.email}</a>
-        </li>
-        <li>
-          <strong>ORCID:</strong>{' '}
-          <a href={profile.orcidUrl}>{profile.orcid}</a>
-        </li>
-        <li>
-          <strong>LinkedIn:</strong>{' '}
-          <a href={profile.linkedinUrl}>linkedin.com/in/anudeepkurakula</a>
-        </li>
-      </ul>
+  <div class="wrap page">
+    <div class="two-col">
+      <div>
+        <h2>Affiliation</h2>
+        <p>{profile.role}<br />{profile.institution}<br /><span class="meta">{profile.location}</span></p>
+      </div>
+      <div>
+        <h2>Also on this site</h2>
+        <ul class="plain-list">
+          <li><a href="/research">Research threads</a></li>
+          <li><a href="/publications">Publications with DOIs and BibTeX</a></li>
+          <li><a href="/cv">Curriculum vitae</a></li>
+        </ul>
+      </div>
     </div>
   </div>
+
+  <script>
+    const btn = document.getElementById('copy-email') as HTMLButtonElement;
+    const status = document.getElementById('copy-status') as HTMLElement;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.email ?? '');
+        status.textContent = 'Email address copied.';
+        btn.classList.add('is-copied');
+        setTimeout(() => btn.classList.remove('is-copied'), 1800);
+      } catch {
+        status.textContent = 'Could not copy. Select the address above instead.';
+      }
+    });
+  </script>
 </BaseLayout>

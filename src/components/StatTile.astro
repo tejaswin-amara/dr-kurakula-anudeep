@@ -1,4 +1,5 @@
 ---
+// A probe readout: one measured value taken off the trace. Rendered as a list item.
 interface Props {
   value: string;
   label: string;
@@ -7,7 +8,7 @@ interface Props {
 const { value, label, detail } = Astro.props;
 ---
 
-<li class="card stat">
+<li class="stat">
   <div class="stat-value">{value}</div>
   <div class="stat-label">{label}</div>
   {detail && <div class="meta">{detail}</div>}

@@ -3,6 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-12-02
 
+> **Update (2 Dec 2026):** The Astro 6 pin in the title is superseded. The project runs Astro 7.4.x, and `package.json` requires Node 22.23.4 or later.
+
 ## Context
 
 The doctoral and Digital Twin pages need result charts and a few equations. Options considered: (1) client chart and math libraries, (2) build-time SVG and MathML, (3) hand-drawn static images. Astro 7 (June 2026) replaced the remark/rehype Markdown pipeline with Sätteri, so remark-math and rehype-katex need extra setup there.

@@ -3,6 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-12-02
 
+> **Update (2 Dec 2026):** The site now runs Astro 7.4.x. The decision to use static generation is unchanged. The "< 2 KB" figure below is superseded: the budget is 15 KB of inline JavaScript per built page, enforced by `npm run size` (`scripts/check-inline-js.mjs`) in CI.
+
 ## Context
 
 The portfolio presents verified academic credentials, publications, patents, teaching history, and doctoral research metrics. Content updates infrequently (new publications, grants, courses) and does not require user accounts or server-side sessions.

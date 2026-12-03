@@ -9,17 +9,29 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Secret and PII scan (gitleaks)
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
@@ -31,26 +43,26 @@ jobs:
       - name: Typecheck Astro and TypeScript
         run: npm run check
 
-      # Gate moderate+ advisories in shipped dependencies, and high+ advisories
-      # across the full tree. Current moderate findings are dev-only linkinator
-      # transitive dependencies and are not included in the production bundle.
-      - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=moderate
-
-      - name: Audit all dependencies (high and critical)
-        run: npm audit --audit-level=high
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
 
       - name: Run unit and PII-guard tests
         run: npm test
 
+      - name: Cache Playwright browsers
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install Chromium for PDF export and browser tests
         run: npx playwright install --with-deps chromium
 
-      - name: Build static bundle
+      - name: Build static bundle and CV PDF
         run: npm run build
 
-      - name: Generate CV PDF (CI only; Cloudflare build image lacks Chromium system libraries)
-        run: npm run build:pdf
+      - name: Inline JavaScript budget (15 KB per page)
+        run: npm run size
 
       - name: Browser tests (axe light and dark, responsive, quality)
         run: npm run test:e2e
@@ -58,5 +70,5 @@ jobs:
       - name: Lighthouse budgets
         run: CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") npm run lhci
 
-      - name: Check links (DOIs, ORCID, internal)
+      - name: Check links (DOIs, ORCID, internal, with retries)
         run: npm run links

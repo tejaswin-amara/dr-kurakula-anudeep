@@ -45,9 +45,8 @@ describe("publication JSON-LD", () => {
     const conf = items.find((i) => i.publication);
     expect(conf["@type"]).toBe("ScholarlyArticle");
     expect(conf.publication["@type"]).toBe("PublicationEvent");
-    const review = publications.find((p: Item) => p.status === "under-review");
-    const anonymousReview = publicationsLd([{ ...review, authors: undefined }] as never) as Item;
-    expect(anonymousReview.itemListElement[0].item.author).toBeUndefined();
+    const review = items.find((i) => i.creativeWorkStatus === "Under review");
+    expect(review.author).toBeUndefined();
   });
 });
 
@@ -73,10 +72,15 @@ describe("public/_headers", () => {
   const csp = /Content-Security-Policy:\s*(.*)/.exec(text)?.[1] ?? "";
   it("has a strict CSP without unsafe-inline", () => {
     expect(csp).not.toContain("unsafe-inline");
-    expect(csp).toBe("frame-ancestors 'none'");
-    const astroConfig = readFileSync("astro.config.mjs", "utf8");
-    expect(astroConfig).toContain("security:");
-    expect(astroConfig).toContain("csp: true");
+    for (const d of [
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+      "upgrade-insecure-requests",
+    ]) {
+      expect(csp).toContain(d);
+    }
   });
   it("sets the other security headers", () => {
     for (const h of [

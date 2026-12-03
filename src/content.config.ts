@@ -7,16 +7,22 @@ const publications = defineCollection({
   schema: z.object({
     id: z.string(),
     title: z.string(),
-    authors: z.string(),
+    /** Omitted for manuscripts under review: the author list is not shown until publication. */
+    authors: z.string().optional(),
     venue: z.string(),
     publisher: z.string(),
     year: z.number().int().min(2015).max(2030),
     type: z.enum(["journal", "conference"]),
     status: z.enum(["published", "accepted", "under-review"]),
     doi: z.string().optional(),
+    volume: z.string().optional(),
+    issue: z.string().optional(),
+    /** Page range or article number (e70436). */
+    pages: z.string().optional(),
     award: z.string().optional(),
     tags: z.array(z.string()),
-    bibtex: z.string(),
+    /** Omitted when there is nothing citable yet (under review). */
+    bibtex: z.string().optional(),
     /** false keeps an entry off the site, e.g. student papers awaiting the students' consent. */
     listed: z.boolean().default(true),
   }),
@@ -30,7 +36,10 @@ const patents = defineCollection({
     applicationNo: z.string(),
     grantNo: z.string().optional(),
     status: z.enum(["granted", "filed"]),
+    /** Filing year. */
     year: z.number().int(),
+    /** Year the patent was granted. */
+    grantYear: z.number().int().optional(),
     summary: z.string(),
   }),
 });

@@ -10,7 +10,7 @@ const root = process.cwd();
 describe("navigation", () => {
   it("links only to pages that exist", () => {
     for (const item of nav) {
-      const rel = item.href === "/" ? "index" : item.href.slice(1);
+      const rel = item.href.slice(1);
       const candidates = [`src/pages/${rel}.astro`, `src/pages/${rel}/index.astro`];
       expect(
         candidates.some((c) => existsSync(join(root, c))),
