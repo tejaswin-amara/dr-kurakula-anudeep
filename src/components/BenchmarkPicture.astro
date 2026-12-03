@@ -1,0 +1,52 @@
+---
+// The eight-model benchmark as a ranked bar picture: the shortest bar is the most accurate model.
+// Bars use the same log scale as Figure 2. It replaces the benchmark table; the full numbers are
+// in the figure's "View data as a table" disclosure.
+interface Model {
+  model: string;
+  split: string;
+  mse: number;
+  mae: number;
+  r2: number;
+}
+interface Props {
+  models: Model[];
+  label: string;
+  /** How to read the picture, one or two plain sentences. */
+  howto: string;
+}
+const { models, label, howto } = Astro.props;
+
+const LO = Math.log10(0.01);
+const HI = Math.log10(2000);
+const ranked = [...models]
+  .sort((a, b) => a.mae - b.mae)
+  .map((m, i) => ({
+    ...m,
+    rank: i + 1,
+    name: m.model.replace(/\s*\(selected\)/i, ""),
+    best: i === 0,
+    bar: Math.round(((Math.log10(m.mae) - LO) / (HI - LO)) * 100),
+    fit: Math.max(0, Math.min(1, m.r2)),
+  }));
+---
+
+<div class="bp">
+  <p class="bp-howto">{howto}</p>
+  <ol class="bp-list" aria-label={label}>
+    {ranked.map((m) => (
+      <li class:list={["bp-item", m.best && "bp-best"]}>
+        <span class="bp-rank"><span class="sr-only">Rank </span>{m.rank}</span>
+        <span class="bp-name">{m.name}{m.best && <span class="bp-badge">Best</span>}</span>
+        <span class="bp-mae">
+          <progress class="vp-bar vp-after" value={m.bar} max="100" aria-label={`${m.name}, error on a log scale`}></progress>
+          <span class="bp-val"><span class="bp-k">MAE</span> {m.mae}</span>
+        </span>
+        <span class="bp-fit">
+          <progress class="vp-bar vp-fit" value={m.fit} max="1" aria-label={`${m.name}, R squared`}></progress>
+          <span class="bp-val"><span class="bp-k">R²</span> {m.r2.toFixed(4)}</span>
+        </span>
+      </li>
+    ))}
+  </ol>
+</div>

@@ -1,0 +1,96 @@
+---
+// "What changed" as pictures: one card per module, with a drawn icon, before and after bars on one
+// scale, a change badge and a plain sentence. It replaces the validation table. The numbers stay in
+// the page as text (next to each bar), so nothing is only in the picture.
+import MiniIcon from "./diagrams/MiniIcon.astro";
+import type { MiniIconName } from "./diagrams/mini-icons";
+
+interface Measure {
+  /** What is measured, e.g. "Energy-management efficiency". */
+  label: string;
+  before: string;
+  after: string;
+  unit?: string;
+  /** Which direction is an improvement. Leave out when no before/after pair is comparable. */
+  better?: "higher" | "lower";
+  /** Change in words, computed from the numbers in results.json, e.g. "-65%". */
+  delta?: string;
+  /** Plain label when there is no comparable pair, e.g. "Limit added". */
+  badge?: string;
+  /** Numbers for the paired bars. Both share one scale. */
+  bars?: { before: number; after: number; max: number };
+}
+export interface ValidationRow {
+  module: string;
+  chapter: string;
+  platform: string;
+  icon: MiniIconName;
+  measures: Measure[];
+  note?: string;
+  meaning: string;
+}
+
+interface Props {
+  rows: ValidationRow[];
+  label: string;
+}
+const { rows, label } = Astro.props;
+const NB = " ";
+const down = (d: string) => d.startsWith("-") || d.startsWith("−");
+---
+
+<div class="vp" role="group" aria-label={label}>
+  {rows.map((r) => (
+    <article class="vp-card">
+      <header class="vp-head">
+        <svg class="vp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <MiniIcon name={r.icon} x={0} y={0} size={24} accent />
+        </svg>
+        <div>
+          <h3 class="vp-name">{r.module}</h3>
+          <p class="vp-where">{r.chapter}. Tested on {r.platform}</p>
+        </div>
+      </header>
+
+      {r.measures.map((m) => (
+        <div class="vp-measure">
+          <p class="vp-label">{m.label}</p>
+          {m.bars ? (
+            <div class="vp-bars">
+              <div class="vp-row">
+                <span class="vp-k">Before</span>
+                <progress class="vp-bar vp-before" value={m.bars.before} max={m.bars.max} aria-label={`${m.label}, before: ${m.before}${m.unit ? ` ${m.unit}` : ""}`}></progress>
+                <span class="vp-v">{m.before}{m.unit && <small>{NB}{m.unit}</small>}</span>
+              </div>
+              <div class="vp-row">
+                <span class="vp-k">After</span>
+                <progress class="vp-bar vp-after" value={m.bars.after} max={m.bars.max} aria-label={`${m.label}, after: ${m.after}${m.unit ? ` ${m.unit}` : ""}`}></progress>
+                <span class="vp-v vp-v-after">{m.after}{m.unit && <small>{NB}{m.unit}</small>}</span>
+              </div>
+            </div>
+          ) : (
+            <div class="vp-pair">
+              <span class="vp-stat"><span class="vp-k">Before</span><span class="vp-v">{m.before}{m.unit && <small>{NB}{m.unit}</small>}</span></span>
+              <span class="vp-to" aria-hidden="true">→</span>
+              <span class="vp-stat vp-stat-after"><span class="vp-k">After</span><span class="vp-v vp-v-after">{m.after}{m.unit && <small>{NB}{m.unit}</small>}</span></span>
+            </div>
+          )}
+          <p class="vp-change">
+            {m.delta ? (
+              <span class="vp-pill">
+                <span role="img" aria-label={down(m.delta) ? "Decrease" : "Increase"}>{down(m.delta) ? "↓" : "↑"}</span>
+                {m.delta}
+              </span>
+            ) : (
+              m.badge && <span class="vp-pill vp-pill-plain">{m.badge}</span>
+            )}
+            {m.better && <span class="vp-better">{m.better === "lower" ? "Lower is better" : "Higher is better"}</span>}
+          </p>
+        </div>
+      ))}
+
+      {r.note && <p class="vp-note">{r.note}</p>}
+      <p class="vp-meaning">{r.meaning}</p>
+    </article>
+  ))}
+</div>

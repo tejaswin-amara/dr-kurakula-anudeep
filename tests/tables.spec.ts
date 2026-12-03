@@ -1,39 +1,64 @@
 import { expect, test } from "@playwright/test";
 
-test("validation table is a real table with caption and scoped headers", async ({ page }) => {
+test("validation summary is a set of picture cards, not a table", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/research/hess-protection");
-  const table = page.locator("#validation table");
-  await expect(table.locator("caption")).toContainText("Lower is better");
-  expect(await table.locator("thead th[scope=col]").count()).toBe(5);
-  expect(await table.locator("tbody th[scope=row]").count()).toBe(5);
-  await expect(table.locator("tbody")).toContainText("0.15");
-  await expect(table.locator("[role=img][aria-label]").first()).toBeVisible();
+  const section = page.locator("#validation");
+  await expect(section.locator("table")).toHaveCount(0);
+  const cards = section.locator(".vp-card");
+  await expect(cards).toHaveCount(5);
+  for (const card of await cards.all()) {
+    await expect(card.locator("h3")).toBeVisible();
+    await expect(card.locator("svg.vp-icon")).toBeVisible();
+    await expect(card.locator(".vp-meaning")).not.toBeEmpty();
+  }
+  // the numbers are text next to each bar, so nothing lives only in the picture
+  await expect(section).toContainText("0.15");
+  await expect(section).toContainText("Lower is better");
+  const bars = section.locator("progress.vp-bar");
+  expect(await bars.count()).toBeGreaterThanOrEqual(6);
+  for (const bar of await bars.all()) {
+    expect(await bar.getAttribute("aria-label")).toMatch(/before|after/);
+    const { value, max } = await bar.evaluate((el: HTMLProgressElement) => ({
+      value: el.value,
+      max: el.max,
+    }));
+    expect(value).toBeGreaterThanOrEqual(0);
+    expect(value).toBeLessThanOrEqual(max);
+  }
 });
 
-test("validation rows become labelled cards on phones", async ({ page }) => {
+test("validation cards stack on phones without horizontal scroll", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/research/hess-protection");
-  const cell = page.locator("#validation tbody td").first();
-  expect(await cell.evaluate((el) => getComputedStyle(el).display)).toBe("block");
-  expect(await cell.evaluate((el) => getComputedStyle(el, "::before").content)).toContain("Before");
-  expect(await page.locator("#validation table").getAttribute("role")).toBe("table");
+  const cards = page.locator("#validation .vp-card");
+  const first = await cards.nth(0).boundingBox();
+  const second = await cards.nth(1).boundingBox();
+  if (!first || !second) throw new Error("cards not rendered");
+  expect(second.y).toBeGreaterThan(first.y + first.height - 1);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test("benchmark table ranks models and marks the best row with text", async ({ page }) => {
+test("benchmark is a ranked picture: best model first, bars match the order of the errors", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/research/component-digital-twin");
-  const rows = page.locator("#benchmark tbody tr");
-  expect(await rows.count()).toBe(8);
-  await expect(rows.first()).toContainText("Random forest");
-  await expect(rows.first()).toContainText("Best");
-  await expect(rows.first()).toContainText("1 of 8");
-  await expect(rows.first().locator("td").nth(1)).toContainText("0.0258");
-  await expect(page.locator("#benchmark table caption")).toContainText("lower is better");
+  const items = page.locator("#benchmark .bp-item");
+  await expect(items).toHaveCount(8);
+  await expect(items.first()).toContainText("Random forest");
+  await expect(items.first()).toContainText("Best");
+  await expect(items.first()).toContainText("0.0258");
+  await expect(page.locator("#benchmark .bp-list")).toHaveAttribute("aria-label", /ranked/i);
+  const mae = await page
+    .locator("#benchmark .bp-mae progress")
+    .evaluateAll((els) => els.map((e) => (e as HTMLProgressElement).value));
+  expect(mae).toEqual([...mae].sort((a, b) => a - b));
+  // the full numbers stay available, in a closed disclosure under the figure
+  await expect(page.locator("#benchmark details summary")).toContainText("table");
 });
 
 test("teaching tables have captions and one chip per semester", async ({ page }) => {
