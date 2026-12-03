@@ -1,3 +1,6 @@
+/* layer order first: small stylesheets are inlined ahead of global.css and would otherwise rank components below base */
+@layer tokens, base, layout, components, pages, motion, print;
+
 /* Home and research-index "at a glance" diagrams (ResearchMini.astro). Static rules in components,
    the one-shot reveal in motion (layer order is set in global.css). Colours only from tokens. */
 @layer components {

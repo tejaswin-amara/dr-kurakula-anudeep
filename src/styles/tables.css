@@ -1,3 +1,6 @@
+/* layer order first: small stylesheets are inlined ahead of global.css and would otherwise rank components below base */
+@layer tokens, base, layout, components, pages, motion, print;
+
 /* Research and teaching data tables. Wrap every rule in @layer components (order is set in global.css). */
 @layer components {
   /* ------------------------------------------------------------ shared table frame */

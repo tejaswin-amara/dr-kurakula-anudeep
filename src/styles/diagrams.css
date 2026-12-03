@@ -1,3 +1,6 @@
+/* layer order first: small stylesheets are inlined ahead of global.css and would otherwise rank components below base */
+@layer tokens, base, layout, components, pages, motion, print;
+
 /* Case-study paper diagrams (src/components/diagrams). Wrap every rule in @layer components. */
 @layer components {
   .pfig {
