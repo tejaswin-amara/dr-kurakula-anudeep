@@ -1,30 +1,57 @@
-# Admin dashboard
+# Admin: edit the site from /admin
 
-A local tool for editing the site's data files without touching JSON by hand.
+Two ways to use the same editor.
 
-```bash
-npm run admin
-```
+|         | Hosted `/admin`                                                      | Local `npm run admin`                    |
+| ------- | -------------------------------------------------------------------- | ---------------------------------------- |
+| Where   | https://dr-kurakula-anudeep.tejaswinamara.workers.dev/admin          | `http://127.0.0.1:4322` on your computer |
+| Sign-in | Password                                                             | One-time token in the link it prints     |
+| Save    | One commit on `main` per save; Cloudflare rebuilds in about a minute | Writes the file on disk; you commit      |
 
-Open the full link it prints (it ends in `#token=...`). The token is new each time you start it.
+## What you can edit
 
-## What it edits
+- **Data (forms):** `profile`, `experience`, `patents`, `publications`, `results`, `paper-facts`. Add, edit, reorder and delete items. A raw JSON view is also there. Every save is checked first (types, required fields, unique ids, DOI and ORCID shape, the "Dr." title, at least one granted patent) and written in the repo's Biome format.
+- **Pages, layouts, components and styles:** any `.astro`, `.css` or `.md` file under `src/pages`, `src/layouts`, `src/components`, `src/styles`, plus `src/lib/site.ts` and `public/robots.txt`. Edit as text. **New page** creates a file (for example `src/pages/news.astro` becomes `/news`); **Delete** removes one.
+- **Images:** upload `.png`, `.jpg` or `.webp` (max 1.5 MB, checked to be a real image) to `public/img/`. Use one in a page as `/img/name.webp`.
 
-The six files in `src/data/`: `profile`, `experience`, `patents`, `publications`, `results`, `paper-facts`.
-These feed the home, about, CV, publications, teaching and research pages, the diagrams, `llms.txt` and the structured data.
-Text that lives in page templates (`src/pages/*.astro`, `src/lib/site.ts`, the case-study prose) is not covered; edit those in code.
+## What it cannot touch
 
-- **Form** view builds a form from the file. Lists have Move up, Move down, Delete and Add item. **Raw JSON** view edits the whole file as text.
-- **Save** checks the data first (`scripts/admin/validate.mjs`): field types, required fields, unique ids, DOI and ORCID shape, the "Dr." title, at least one granted patent. Nothing is written if a check fails.
-- Each save keeps the previous file in `.admin-backups/` (git-ignored) and formats the file with Biome so `git diff` shows only your edits.
+The Worker itself (`worker/`), `scripts/`, `tests/`, CI (`.github/`), `wrangler.jsonc`, `package.json`, the lockfile, Astro config and the security headers. This is a fixed allowlist in `scripts/admin/policy.mjs`, so a stolen password cannot change the login, the deploy or the dependencies.
 
-## Safety
+## One-time setup for hosted /admin
 
-- Listens on `127.0.0.1` only. It is not part of the built site and is never deployed.
-- Every API call needs the token. Requests with a wrong `Host` or a foreign `Origin` are refused (DNS rebinding and cross-site requests).
-- Only the six listed files can be read or written; there is no path input.
-- It does not run git, push or deploy. After saving: `npm run verify`, review `git diff`, commit, open a pull request.
+1. Merge the pull request so Cloudflare deploys the Worker. Until step 4 is done, `/admin` shows "Admin is not set up" and the API answers 503.
+2. Make the password hash and session secret (the password is typed hidden, at least 14 characters):
+
+   ```bash
+   npm run admin:hash
+   ```
+
+3. Run the two commands it prints and paste each value when asked:
+
+   ```bash
+   npx wrangler secret put ADMIN_PASSWORD_HASH
+   npx wrangler secret put SESSION_SECRET
+   ```
+
+4. On GitHub, create a **fine-grained personal access token**: only this repository, permission **Contents: Read and write**, nothing else, with an expiry date. Then:
+
+   ```bash
+   npx wrangler secret put GITHUB_TOKEN
+   ```
+
+5. Open `/admin` and sign in. Sessions last 8 hours.
+
+To change the password, repeat steps 2 and 3. Changing `SESSION_SECRET` signs everyone out. When the GitHub token expires, saving shows "GitHub refused the access token"; make a new one and repeat step 4.
+
+## Safety, and what to know
+
+- **Login:** the password is stored only as a salted PBKDF2 hash. The session is a signed `HttpOnly`, `Secure`, `SameSite=Strict` cookie. Login attempts are limited to 5 a minute per location by a Cloudflare rate-limit binding. Writes also require a matching `Origin`.
+- **Saves go straight to `main`** with no pull request and without the CI checks. Cloudflare builds only `npm run build`: a page edit that breaks the build means the new version is not deployed and the old site stays up. A change that builds but reads wrongly goes live, so check the site after saving. To undo a save, revert the commit on GitHub; every save is one commit named "Edit <path> via admin".
+- **Page files contain code.** An `.astro` file can run code at build time. That is the price of editing pages as text, so use a long password and keep the GitHub token limited as in step 4. If you ever lose control of the password, rotate all three secrets and review recent commits.
+- If someone else (or you, locally) commits to the same file between loading and saving, the save is refused with "changed on GitHub since you opened it". Reload and apply the edit again.
+- Local mode listens on `127.0.0.1` only, checks Host and Origin, and keeps backups of changed files in `.admin-backups/` (git-ignored).
 
 ## Adding a field the validator does not know
 
-The validator rejects unknown fields on purpose, so a typo does not slip into the data. To add a new field, add it to the spec in `scripts/admin/validate.mjs` and to the template that renders it.
+The data validator rejects unknown fields on purpose, so a typo does not slip in. To add a new field, add it to `scripts/admin/validate.mjs` and to the page that shows it. That is a code change, not something /admin can do.

@@ -19,7 +19,8 @@ npm run test:e2e    # Playwright: axe WCAG 2.2 AA (light + dark), responsive, qu
 npm run knip        # Dead file and unused export check
 npm run size        # Inline JavaScript budget: 15 KB per built HTML page (run after build)
 npm run og          # Regenerate public/og.png (needs Playwright Chromium)
-npm run admin       # Local admin dashboard for src/data/*.json (127.0.0.1 only, see docs/ADMIN.md)
+npm run admin       # Local admin editor (127.0.0.1 only). Hosted version at /admin: see docs/ADMIN.md
+npm run admin:hash  # Make the password hash and session secret for the hosted /admin
 ```
 
 Node 22.23.4 or later is required (see `.nvmrc` and `engines`). `npm install` also installs lefthook, whose pre-commit hook runs Biome on staged files, Vitest and gitleaks.

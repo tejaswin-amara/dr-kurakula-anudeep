@@ -1,10 +1,14 @@
-// The local admin dashboard: validation rules and the HTTP API (token, host, origin, writes, backups).
-import { cpSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
+// The admin tools shared by the local dashboard and the hosted Worker: validation, formatting,
+// the path allowlist, and the local server (token, host, origin, writes, backups).
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { formatJson } from "../scripts/admin/format.mjs";
+import { classify, imageProblem } from "../scripts/admin/policy.mjs";
 import { createAdminServer } from "../scripts/admin/server.mjs";
 import { fileNames, validate } from "../scripts/admin/validate.mjs";
 
@@ -54,105 +58,239 @@ describe("validate", () => {
   });
 });
 
-describe("admin server", () => {
-  const dataDir = mkdtempSync(join(tmpdir(), "admin-data-"));
+describe("formatJson", () => {
+  it.each(fileNames as string[])("matches Biome's output for %s", (f) => {
+    const biome = join(process.cwd(), "node_modules/.bin/biome");
+    const ours = formatJson(load(f));
+    const theirs = execFileSync(biome, ["format", `--stdin-file-path=src/data/${f}`], {
+      input: ours,
+    }).toString();
+    expect(theirs).toBe(ours);
+  });
+
+  it("keeps short lists on one line and expands long ones and objects", () => {
+    const out = formatJson({
+      a: ["x", "y"],
+      b: { c: 1 },
+      d: [],
+      long: Array.from({ length: 30 }, (_, i) => `item number ${i}`),
+    });
+    expect(out).toContain('"a": ["x", "y"]');
+    expect(out).toContain('"d": []');
+    expect(out).toContain('"b": {\n    "c": 1\n  }');
+    expect(out).toContain('"long": [\n    "item number 0"');
+    expect(JSON.parse(out).long).toHaveLength(30);
+  });
+});
+
+describe("classify (the allowlist)", () => {
+  it("allows data files, pages, styles, site text and images", () => {
+    expect(classify("src/data/profile.json")).toBe("data");
+    expect(classify("src/pages/about.astro")).toBe("source");
+    expect(classify("src/pages/research/[slug].astro")).toBe("source");
+    expect(classify("src/components/diagrams/Arrow.astro")).toBe("source");
+    expect(classify("src/styles/tables.css")).toBe("source");
+    expect(classify("src/lib/site.ts")).toBe("source");
+    expect(classify("public/robots.txt")).toBe("source");
+    expect(classify("public/img/headshot.webp")).toBe("image");
+  });
+
+  it("refuses the Worker, CI, deploy config, dependencies, tests, scripts and traversal", () => {
+    for (const p of [
+      "worker/index.mjs",
+      "worker/auth.mjs",
+      "wrangler.jsonc",
+      ".github/workflows/ci.yml",
+      "package.json",
+      "package-lock.json",
+      "scripts/admin/policy.mjs",
+      "tests/admin.test.ts",
+      "astro.config.mjs",
+      "public/_headers",
+      "public/_admin/app.js",
+      "src/lib/jsonld.ts",
+      "src/pages/llms.txt.ts",
+      "src/data/unknown.json",
+      "src/pages/../../wrangler.jsonc",
+      "src/pages//x.astro",
+      "src/pages/.hidden.astro",
+      "/src/pages/x.astro",
+      "src\\pages\\x.astro",
+      "public/img/x.svg",
+      "public/img/../x.png",
+      "",
+      null,
+    ])
+      expect(classify(p as string), String(p)).toBeNull();
+  });
+
+  it("checks that image bytes match the file type", () => {
+    const png = btoa(String.fromCharCode(0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0, 0, 0));
+    expect(imageProblem("public/img/a.png", png)).toBe("");
+    expect(imageProblem("public/img/a.jpg", png)).toMatch(/not a real/);
+    expect(imageProblem("public/img/a.png", btoa("<svg onload=alert(1)>"))).toMatch(/not a real/);
+    expect(imageProblem("public/img/a.png", "not base64!!")).toMatch(/base64/);
+  });
+});
+
+describe("local admin server", () => {
+  const root = mkdtempSync(join(tmpdir(), "admin-root-"));
   const backupDir = mkdtempSync(join(tmpdir(), "admin-bak-"));
-  const { server, token } = createAdminServer({ dataDir, backupDir, format: false });
+  const { server, token } = createAdminServer({ root, backupDir });
   let base = "";
-  const headers = (extra: Record<string, string> = {}) => ({
+  const h = (extra: Record<string, string> = {}) => ({
     "x-admin-token": token,
     "content-type": "application/json",
     origin: base,
     ...extra,
   });
+  const put = (body: unknown, headers = h()) =>
+    fetch(`${base}/api/admin/file`, { method: "PUT", headers, body: JSON.stringify(body) });
 
   beforeAll(async () => {
-    cpSync("src/data", dataDir, { recursive: true });
+    cpSync("src/data", join(root, "src/data"), { recursive: true });
+    cpSync("public/_admin", join(root, "public/_admin"), { recursive: true });
+    mkdirSync(join(root, "src/pages"), { recursive: true });
+    writeFileSync(join(root, "src/pages/about.astro"), "<p>Hello</p>\n");
+    writeFileSync(join(root, "package.json"), "{}");
     await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
   afterAll(() => server.close());
 
-  it("serves the page without a token but the API only with one", async () => {
+  it("serves the page and assets without a token but the API only with one", async () => {
     expect((await fetch(`${base}/`)).status).toBe(200);
-    expect((await fetch(`${base}/api/files`)).status).toBe(401);
+    expect((await fetch(`${base}/_admin/app.js`)).status).toBe(200);
+    expect((await fetch(`${base}/api/admin/tree`)).status).toBe(401);
     expect(
-      (await fetch(`${base}/api/files`, { headers: { "x-admin-token": "wrong" } })).status,
+      (await fetch(`${base}/api/admin/tree`, { headers: { "x-admin-token": "wrong" } })).status,
     ).toBe(401);
-    expect((await fetch(`${base}/api/files`, { headers: headers() })).status).toBe(200);
+    const ok = await fetch(`${base}/api/admin/tree`, { headers: h() });
+    const files: { path: string }[] = (await ok.json()).files;
+    expect(files.map((f) => f.path)).toContain("src/pages/about.astro");
+    expect(files.map((f) => f.path)).not.toContain("package.json");
   });
 
-  it("rejects an unexpected Host header (DNS rebinding) and a foreign Origin on writes", async () => {
+  it("rejects an unexpected Host header and a foreign Origin on writes", async () => {
     const status = await new Promise<number>((ok) => {
       const { port } = new URL(base);
-      const req = request(
+      request(
         {
           host: "127.0.0.1",
           port,
-          path: "/api/files",
+          path: "/api/admin/tree",
           headers: { host: "evil.example", "x-admin-token": token },
         },
         (res) => {
           res.resume();
           ok(res.statusCode ?? 0);
         },
-      );
-      req.end();
+      ).end();
     });
     expect(status).toBe(403);
-    const r = await fetch(`${base}/api/data/profile.json`, {
-      method: "PUT",
-      headers: headers({ origin: "https://evil.example" }),
-      body: JSON.stringify({ data: load("profile.json") }),
-    });
-    expect(r.status).toBe(403);
+    expect(
+      (
+        await put(
+          { path: "src/pages/about.astro", text: "x" },
+          h({ origin: "https://evil.example" }),
+        )
+      ).status,
+    ).toBe(403);
   });
 
-  it("only opens listed files (no path traversal)", async () => {
-    for (const name of ["..%2Fpackage.json", "package.json", "%2e%2e%2f%2e%2e%2fetc%2fpasswd"]) {
-      const r = await fetch(`${base}/api/data/${name}`, { headers: headers() });
-      expect(r.status).toBe(404);
-    }
+  it("will not read, write or delete files outside the allowlist", async () => {
+    expect((await fetch(`${base}/api/admin/file?path=package.json`, { headers: h() })).status).toBe(
+      404,
+    );
+    expect(
+      (await fetch(`${base}/api/admin/file?path=../../etc/passwd`, { headers: h() })).status,
+    ).toBe(404);
+    expect((await put({ path: "package.json", text: "{}" })).status).toBe(404);
+    const del = await fetch(`${base}/api/admin/file?path=package.json`, {
+      method: "DELETE",
+      headers: h(),
+    });
+    expect(del.status).toBe(422);
+    const mk = await fetch(`${base}/api/admin/file`, {
+      method: "POST",
+      headers: h(),
+      body: JSON.stringify({ path: "worker/x.mjs", text: "" }),
+    });
+    expect(mk.status).toBe(422);
   });
 
   it("returns errors for bad data and leaves the file alone", async () => {
-    const before = readFileSync(join(dataDir, "profile.json"), "utf8");
-    const bad = { ...load("profile.json"), email: "nope" };
-    const r = await fetch(`${base}/api/data/profile.json`, {
-      method: "PUT",
-      headers: headers(),
-      body: JSON.stringify({ data: bad }),
+    const before = readFileSync(join(root, "src/data/profile.json"), "utf8");
+    const r = await put({
+      path: "src/data/profile.json",
+      data: { ...load("profile.json"), email: "nope" },
     });
     expect(r.status).toBe(422);
     expect((await r.json()).errors).toContain("profile.email: not an email address");
-    expect(readFileSync(join(dataDir, "profile.json"), "utf8")).toBe(before);
+    expect(readFileSync(join(root, "src/data/profile.json"), "utf8")).toBe(before);
   });
 
-  it("saves valid data, keeps a backup, and honours dryRun", async () => {
+  it("saves data in Biome format, keeps a backup, and honours dryRun", async () => {
     const edited = { ...load("profile.json"), headline: "A new headline." };
-    const dry = await fetch(`${base}/api/data/profile.json`, {
-      method: "PUT",
-      headers: headers(),
-      body: JSON.stringify({ data: edited, dryRun: true }),
-    });
+    const dry = await put({ path: "src/data/profile.json", data: edited, dryRun: true });
     expect((await dry.json()).dryRun).toBe(true);
-    expect(JSON.parse(readFileSync(join(dataDir, "profile.json"), "utf8")).headline).not.toBe(
+    expect(JSON.parse(readFileSync(join(root, "src/data/profile.json"), "utf8")).headline).not.toBe(
       "A new headline.",
     );
 
-    const r = await fetch(`${base}/api/data/profile.json`, {
-      method: "PUT",
-      headers: headers(),
-      body: JSON.stringify({ data: edited }),
-    });
+    const read = await (
+      await fetch(`${base}/api/admin/file?path=src/data/profile.json`, { headers: h() })
+    ).json();
+    const r = await put({ path: "src/data/profile.json", data: edited, version: read.version });
     expect(r.status).toBe(200);
-    expect(JSON.parse(readFileSync(join(dataDir, "profile.json"), "utf8")).headline).toBe(
-      "A new headline.",
+    const saved = readFileSync(join(root, "src/data/profile.json"), "utf8");
+    expect(saved).toBe(formatJson(edited));
+    expect(readdirSync(backupDir).some((f) => f.startsWith("src__data__profile.json."))).toBe(true);
+  });
+
+  it("edits, creates and deletes a page, and refuses a stale version", async () => {
+    const read = await (
+      await fetch(`${base}/api/admin/file?path=src/pages/about.astro`, { headers: h() })
+    ).json();
+    expect(read.text).toBe("<p>Hello</p>\n");
+    expect(
+      (await put({ path: "src/pages/about.astro", text: "<p>Edited</p>\n", version: read.version }))
+        .status,
+    ).toBe(200);
+    expect(
+      (await put({ path: "src/pages/about.astro", text: "<p>Again</p>\n", version: read.version }))
+        .status,
+    ).toBe(409);
+
+    const mk = (path: string) =>
+      fetch(`${base}/api/admin/file`, {
+        method: "POST",
+        headers: h(),
+        body: JSON.stringify({ path, text: "<p>New</p>\n" }),
+      });
+    expect((await mk("src/pages/news.astro")).status).toBe(200);
+    expect((await mk("src/pages/news.astro")).status).toBe(409);
+    const made = await (
+      await fetch(`${base}/api/admin/file?path=src/pages/news.astro`, { headers: h() })
+    ).json();
+    const del = await fetch(
+      `${base}/api/admin/file?path=src/pages/news.astro&version=${made.version}`,
+      { method: "DELETE", headers: h() },
     );
-    const backups = readdirSync(backupDir).filter((f) => f.startsWith("profile.json."));
-    expect(backups).toHaveLength(1);
-    expect(JSON.parse(readFileSync(join(backupDir, backups[0]), "utf8")).headline).toBe(
-      load("profile.json").headline,
-    );
+    expect(del.status).toBe(200);
+  });
+
+  it("uploads a real image and rejects a fake one", async () => {
+    const png = btoa(String.fromCharCode(0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0, 0, 0));
+    const up = (path: string, base64: string) =>
+      fetch(`${base}/api/admin/upload`, {
+        method: "POST",
+        headers: h(),
+        body: JSON.stringify({ path, base64 }),
+      });
+    expect((await up("public/img/headshot.png", png)).status).toBe(200);
+    expect(readFileSync(join(root, "public/img/headshot.png"))[1]).toBe(0x50);
+    expect((await up("public/img/fake.png", btoa("<script>alert(1)</script>"))).status).toBe(422);
+    expect((await up("public/img/x.svg", png)).status).toBe(422);
   });
 });
