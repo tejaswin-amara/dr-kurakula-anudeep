@@ -343,11 +343,29 @@ test("looping figures offer a pause control that really stops them (WCAG 2.2.2)"
   const a = await snap();
   await page.waitForTimeout(800);
   expect(await snap()).toBe(a);
-  // the CSS side never loops by itself either: the loop is script-driven and stoppable
-  const css = await page.evaluate(
-    () => document.getAnimations().filter((x) => (x as CSSAnimation).animationName).length,
+  // Only the script drives the loop. Beside it, no CSS animation or transition anywhere on the
+  // page may repeat forever or run past 5 s, running or paused.
+  const strays = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .map((x) => {
+        const t = x.effect?.getComputedTiming();
+        return {
+          name: (x as CSSAnimation).animationName ?? x.id,
+          iterations: t?.iterations,
+          end: Number(t?.endTime),
+        };
+      })
+      .filter((x) => x.iterations === Number.POSITIVE_INFINITY || x.end > 5000),
   );
-  expect(css).toBeGreaterThanOrEqual(0);
+  expect(strays).toEqual([]);
+  // and the old one-shot flow keyframes are gone from the figures
+  const names = await page.evaluate(() =>
+    Array.from(document.querySelectorAll(".mini *"), (e) => getComputedStyle(e).animationName)
+      .filter((n) => /^mv-(stage|travel|needle)/.test(n))
+      .join(","),
+  );
+  expect(names).toBe("");
 });
 
 test("motion stops when reduced motion is requested", async ({ page }) => {

@@ -10,7 +10,6 @@ const ENTRANCE = 1000; // ms to leave the one-shot CSS entrance alone
 const ease = cubicBezier(0.2, 0.7, 0.2, 1); // same curve as --ease-out
 
 interface Loop {
-  fig: HTMLElement;
   tl: Timeline;
   rest: number;
   on: boolean;
@@ -52,13 +51,18 @@ function build(svg: SVGSVGElement): { tl: Timeline; rest: number } {
   return { tl, rest: tl.iterationDuration };
 }
 
+let started = false;
+
 export function initMiniLoop(): void {
+  if (started) return; // one set of listeners, however often the script is evaluated
   const button = document.querySelector<HTMLButtonElement>("[data-loop-toggle]");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   if (!button || motion.matches || navigator.webdriver || !("IntersectionObserver" in window))
     return;
 
-  const loops: Loop[] = [];
+  started = true;
+  const byFigure = new Map<HTMLElement, Loop[]>();
+  const all: Loop[] = [];
   let paused = false;
 
   const show = (l: Loop) => l.tl.pause().seek(l.rest);
@@ -76,21 +80,28 @@ export function initMiniLoop(): void {
 
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
-      const l = loops.find((x) => x.fig === e.target);
-      if (!l) continue;
-      l.on = e.isIntersecting;
-      sync(l);
+      for (const l of byFigure.get(e.target as HTMLElement) ?? []) {
+        l.on = e.isIntersecting;
+        sync(l);
+      }
     }
   });
 
   for (const fig of document.querySelectorAll<HTMLElement>(".circuit-item .mini")) {
-    for (const svg of fig.querySelectorAll<SVGSVGElement>(".mini-svg")) {
-      loops.push({ fig, ...build(svg), on: false, played: false });
-    }
+    const mine = Array.from(fig.querySelectorAll<SVGSVGElement>(".mini-svg"), (svg) => ({
+      ...build(svg),
+      on: false,
+      played: false,
+    }));
+    byFigure.set(fig, mine);
+    all.push(...mine);
     fig.classList.add("ml-on");
     io.observe(fig);
   }
-  if (!loops.length) return;
+  if (!all.length) {
+    started = false;
+    return;
+  }
 
   const setLabel = () => {
     button.textContent = paused ? "Play figure animation" : "Pause figure animation";
@@ -100,7 +111,7 @@ export function initMiniLoop(): void {
   button.addEventListener("click", () => {
     paused = !paused;
     setLabel();
-    for (const l of loops) {
+    for (const l of all) {
       if (paused) {
         clearTimeout(l.start);
         show(l);
@@ -111,7 +122,7 @@ export function initMiniLoop(): void {
   const stopAll = () => {
     paused = true;
     setLabel();
-    for (const l of loops) {
+    for (const l of all) {
       clearTimeout(l.start);
       show(l);
     }
