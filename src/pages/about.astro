@@ -1,28 +1,13 @@
 ---
+import "../styles/highlights.css";
+import { getCollection } from "astro:content";
 import Monogram from "../components/Monogram.astro";
-import experienceData from "../data/experience.json";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { byStartDesc } from "../lib/site";
 
-interface Role {
-  id: string;
-  role: string;
-  department: string;
-  institution: string;
-  location: string;
-  period: string;
-  highlights: string[];
-  featured?: boolean;
-  href?: string;
-  highlight?: string;
-  project?: string;
-  sponsor?: string;
-  people?: { name: string; role: string }[];
-}
-
 // Read the raw file: the content collection schema drops the `featured` fields.
-const experience = byStartDesc(experienceData as Role[]);
+const experience = byStartDesc((await getCollection("experience")).map((e) => e.data));
 ---
 
 <BaseLayout

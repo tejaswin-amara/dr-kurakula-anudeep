@@ -83,3 +83,39 @@ jobs:
 
       - name: Check links (DOIs, ORCID, internal, with retries)
         run: npm run links
+
+  # Publishes the site once the checks pass. Off until the maintainer sets the repository variable
+  # CF_CI_DEPLOY=true and the two secrets below (see README), so CI stays green before then.
+  deploy:
+    needs: [verify]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CF_CI_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      INCLUDE_CV_PDF: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for the PDF export
+        run: npx playwright install --with-deps chromium
+
+      - name: Build static bundle (with the CV PDF link)
+        run: npm run build
+
+      - name: Generate CV PDF
+        run: npm run build:pdf
+
+      - name: Deploy to Cloudflare Workers
+        run: npx wrangler deploy

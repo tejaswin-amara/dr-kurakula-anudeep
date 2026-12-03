@@ -92,9 +92,11 @@ test("#13 CV print button opens the print dialog and no page links a missing PDF
   await page.goto("/cv");
   await page.getByRole("button", { name: /print or save as pdf/i }).click();
   expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
+  // A normal build links no PDF; a CI build made with INCLUDE_CV_PDF=1 links exactly the one on /cv.
+  const withPdf = process.env.INCLUDE_CV_PDF === "1";
   for (const path of ["/cv", "/about"]) {
     await page.goto(path);
-    await expect(page.locator('a[href$=".pdf"]')).toHaveCount(0);
+    await expect(page.locator('a[href$=".pdf"]')).toHaveCount(withPdf && path === "/cv" ? 1 : 0);
   }
 });
 
