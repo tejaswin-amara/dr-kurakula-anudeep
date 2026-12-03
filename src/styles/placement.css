@@ -51,6 +51,14 @@
   .hero h1 {
     max-width: 12ch;
   }
+  /* The earlier posts, in a quiet line under the current role */
+  .hero .hero-former {
+    max-width: 44ch;
+    margin: calc(-1 * var(--s2)) 0 var(--s3);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--scope-muted);
+  }
 
   /* About: the heading comes first in the grid so the trace marker sits on it; the portrait sits
      left of the text on wide screens and beside the heading on phones. */
