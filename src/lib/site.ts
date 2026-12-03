@@ -21,7 +21,6 @@ export function byStartDesc<T extends { period: string }>(items: T[]): T[] {
   return [...items].sort((a, b) => start(b.period) - start(a.period));
 }
 
-
 /** Curated research threads shared by the home showcase and case-study layout. */
 export const researchThreads = [
   {
