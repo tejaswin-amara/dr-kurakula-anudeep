@@ -125,6 +125,11 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
       </div>
     </footer>
     <script>
+      import gsap from "gsap";
+      import { initScroll } from "../lib/scroll";
+
+      initScroll();
+
       // Motion that answers the signal: nodes flash as the trace reaches them, the ground receives it,
       // probe readouts count up once. All of it is skipped when reduced motion is requested.
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
@@ -175,14 +180,16 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
           live.setAttribute("aria-hidden", "true");
           live.textContent = fmt(0);
           el.replaceChildren(final, live);
-          const t0 = performance.now();
-          const step = (now: number) => {
-            const t = Math.min(1, (now - t0) / 900);
-            live.textContent = fmt(target * (1 - (1 - t) ** 3));
-            if (t < 1) requestAnimationFrame(step);
-            else el.replaceChildren(text);
-          };
-          requestAnimationFrame(step);
+          const tween = { v: 0 };
+          gsap.to(tween, {
+            v: target,
+            duration: 0.9,
+            ease: "power3.out",
+            onUpdate: () => {
+              live.textContent = fmt(tween.v);
+            },
+            onComplete: () => el.replaceChildren(text),
+          });
         };
 
         const stats = document.querySelectorAll<HTMLElement>(".stat");

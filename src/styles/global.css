@@ -1796,6 +1796,26 @@
       animation: mv-fade 0.2s var(--ease-out) 0.3s backwards;
     }
 
+    /* Without CSS scroll-driven animations, scroll.ts scrubs --fill with GSAP ScrollTrigger and marks the wire .gs-trace */
+    .traced.gs-trace {
+      --trace-head: #0a5560;
+    }
+    @media (prefers-color-scheme: dark) {
+      .traced.gs-trace {
+        --trace-head: #d4f8fd;
+      }
+    }
+    .traced.gs-trace::after {
+      transform: none;
+      background: linear-gradient(
+        to bottom,
+        var(--signal-trace) 0,
+        var(--signal-trace) calc(var(--fill) - 20px),
+        var(--trace-head) var(--fill),
+        transparent var(--fill)
+      );
+    }
+
     @supports (animation-timeline: view()) {
       /* The signal trace draws as you scroll through the section */
       /* motion: trace. The lit part ends in a bright head at the leading edge, like current arriving */
