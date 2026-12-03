@@ -66,3 +66,28 @@ for (const scheme of ["light", "dark"] as const) {
     await ctx.close();
   });
 }
+
+test("reduced motion: the interactive chart mounts and its bars are already at final size", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await realBrowser(page);
+  await page.goto(PAGE);
+  const host = page.locator("[data-live-chart=efficiency]");
+  await host.scrollIntoViewIfNeeded();
+  const live = host.locator("[data-live]");
+  await expect(live).toBeVisible({ timeout: 10000 });
+  const size = () =>
+    live.evaluate((el) =>
+      Array.from(el.querySelectorAll("svg rect, svg path"), (n) => {
+        const b = n.getBoundingClientRect();
+        return Math.round(b.height);
+      }).join(","),
+    );
+  await page.waitForTimeout(200);
+  const early = await size();
+  await page.waitForTimeout(1800);
+  expect(await size()).toBe(early);
+  await ctx.close();
+});
