@@ -84,3 +84,22 @@ test("hero map and legend share one column", async ({ page }) => {
   expect(Math.abs((legend?.x ?? 0) - (svg?.x ?? 0))).toBeLessThanOrEqual(2);
   expect((legend?.y ?? 0) - ((svg?.y ?? 0) + (svg?.height ?? 0))).toBeLessThanOrEqual(40);
 });
+
+for (const [width, height] of [
+  [1280, 720],
+  [1366, 768],
+  [1440, 900],
+] as const) {
+  test(`hero map and legend sit above the fold at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    for (const sel of ["svg.wm-wide", ".wm-legend"]) {
+      const box = await page.locator(sel).boundingBox();
+      expect(box, sel).not.toBeNull();
+      expect((box?.y ?? 0) + (box?.height ?? 0), `${sel} bottom`).toBeLessThanOrEqual(height);
+    }
+    // No big empty band between the header and the hero content
+    const top = await page.locator(".hero-text").boundingBox();
+    expect((top?.y ?? 0) - 65, "gap under header").toBeLessThanOrEqual(height * 0.3);
+  });
+}

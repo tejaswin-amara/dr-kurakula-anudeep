@@ -361,11 +361,12 @@ export function connectionsOf(graph: {
   return out;
 }
 
-/** Where each thread sits, as a share of the frame; the forces arrange everything else. */
+/** Where each thread sits, as a share of the frame; the forces arrange everything else.
+ *  Chosen by searching positions for the fewest labels over wires and crossing wires (tests check). */
 const ANCHOR: Record<string, [number, number]> = {
-  "thread:hess": [0.4, 0.5],
-  "thread:twin": [0.78, 0.2],
-  "thread:iot": [0.74, 0.8],
+  "thread:hess": [0.38, 0.5],
+  "thread:twin": [0.75, 0.26],
+  "thread:iot": [0.54, 0.84],
 };
 const ANCHOR_NARROW: Record<string, [number, number]> = {
   "thread:hess": [0.36, 0.48],
@@ -472,6 +473,65 @@ function wrap(text: string, size: number, display: boolean, maxWidth: number): s
 
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
+type Seg = { ax: number; ay: number; bx: number; by: number; ends: [string, string] };
+type Pt = { id: string; x: number; y: number };
+
+/** A gentle curve: the control point sits beside the middle of the segment, like a routed wire. */
+function bendOf(a: Pt, b: Pt): [number, number] {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const bend = Math.min(26, len * 0.12);
+  return [(a.x + b.x) / 2 - (dy / len) * bend, (a.y + b.y) / 2 + (dx / len) * bend];
+}
+
+/** Each wire as a short polyline, so labels can be kept off it. */
+function wireSegments(nodes: Pt[], edges: WorkEdge[]): Seg[] {
+  const at = new Map(nodes.map((n) => [n.id, n]));
+  const out: Seg[] = [];
+  for (const e of edges) {
+    const a = at.get(e.source) as Pt;
+    const b = at.get(e.target) as Pt;
+    const [cx, cy] = bendOf(a, b);
+    let px = a.x;
+    let py = a.y;
+    for (let i = 1; i <= 8; i++) {
+      const t = i / 8;
+      const u = 1 - t;
+      const x = u * u * a.x + 2 * u * t * cx + t * t * b.x;
+      const y = u * u * a.y + 2 * u * t * cy + t * t * b.y;
+      out.push({ ax: px, ay: py, bx: x, by: y, ends: [e.source, e.target] });
+      px = x;
+      py = y;
+    }
+  }
+  return out;
+}
+
+/** Whether a segment passes through a box (Liang–Barsky clipping). */
+export function segmentHitsBox(s: { ax: number; ay: number; bx: number; by: number }, b: Box) {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = s.bx - s.ax;
+  const dy = s.by - s.ay;
+  for (const [p, q] of [
+    [-dx, s.ax - b.x0],
+    [dx, b.x1 - s.ax],
+    [-dy, s.ay - b.y0],
+    [dy, b.y1 - s.ay],
+  ]) {
+    if (p === 0) {
+      if (q < 0) return false;
+    } else {
+      const r = q / p;
+      if (p < 0) t0 = Math.max(t0, r);
+      else t1 = Math.min(t1, r);
+      if (t0 > t1) return false;
+    }
+  }
+  return true;
+}
+
 type Bare = Omit<PlacedNode, "lx" | "ly" | "anchor" | "labelBox" | "lines" | "leader">;
 
 /**
@@ -479,7 +539,13 @@ type Bare = Omit<PlacedNode, "lx" | "ly" | "anchor" | "labelBox" | "lines" | "le
  * pointing at a thread shows its papers' labels together. Candidates run right, left, below, above,
  * then the diagonals, first beside the dot and then further out with a short leader line.
  */
-function placeLabels(nodes: Bare[], width: number, height: number, look: Look): PlacedNode[] {
+function placeLabels(
+  nodes: Bare[],
+  width: number,
+  height: number,
+  look: Look,
+  wires: Seg[],
+): PlacedNode[] {
   const order: NodeKind[] = ["thread", "method", "patent", "paper"];
   const sorted = [...nodes].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   const nodeBoxes = nodes.map((n) => ({
@@ -492,10 +558,34 @@ function placeLabels(nodes: Bare[], width: number, height: number, look: Look): 
   const taken: Box[] = [];
   const out = new Map<string, PlacedNode>();
   const inFrame = (b: Box) => b.x0 >= 0 && b.x1 <= width && b.y0 >= 0 && b.y1 <= height;
-  const score = (id: string, b: Box) =>
-    (inFrame(b) ? 0 : 1000) +
-    taken.filter((t) => overlaps(t, b)).length * 10 +
-    nodeBoxes.filter((nb) => nb.id !== id && overlaps(nb, b)).length * 10;
+  // Two labels keep clear air between them, more above and below than sideways, so neighbours
+  // never read as one two-line caption.
+  const GAP_X = 6;
+  const GAP_Y = 9;
+  const near = (a: Box, b: Box) =>
+    a.x0 < b.x1 + GAP_X && b.x0 < a.x1 + GAP_X && a.y0 < b.y1 + GAP_Y && b.y0 < a.y1 + GAP_Y;
+  const gapTo = (b: Box, x: number, y: number) =>
+    Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1));
+  const score = (n: Bare, b: Box, far: number) => {
+    const shown = n.kind !== "paper";
+    // A wire through a label hurts most on labels that show at rest (hover labels only matter lit).
+    const wireHits = wires.reduce(
+      (sum, w) =>
+        segmentHitsBox(w, b) ? sum + (w.ends.includes(n.id) ? 1 : 4) * (shown ? 1 : 0.25) : sum,
+      0,
+    );
+    // The label should be nearest to its own node.
+    const own = gapTo(b, n.x, n.y);
+    const mixedUp = nodes.some((o) => o.id !== n.id && gapTo(b, o.x, o.y) < own + 4) ? 60 : 0;
+    return (
+      (inFrame(b) ? 0 : 1000) +
+      taken.filter((t) => near(t, b)).length * 200 +
+      nodeBoxes.filter((nb) => nb.id !== n.id && overlaps(nb, b)).length * 200 +
+      wireHits +
+      mixedUp +
+      far * 0.2
+    );
+  };
 
   for (const n of sorted) {
     const display = n.kind === "thread";
@@ -528,10 +618,15 @@ function placeLabels(nodes: Bare[], width: number, height: number, look: Look): 
         at(n.x - d - w, n.y - d - h, "end"),
       );
     }
-    const clear = (c: Cand) => score(n.id, c.box) === 0;
-    const pick =
-      cands.find(clear) ??
-      cands.reduce((best, c) => (score(n.id, c.box) < score(n.id, best.box) ? c : best), cands[0]);
+    let pick = cands[0];
+    let best = Number.POSITIVE_INFINITY;
+    for (const c of cands) {
+      const sc = score(n, c.box, c.far);
+      if (sc < best) {
+        best = sc;
+        pick = c;
+      }
+    }
     taken.push(pick.box);
     let leader: PlacedNode["leader"];
     if (pick.far > 0) {
@@ -569,12 +664,12 @@ export function layoutWorkGraph(
   graph: { nodes: WorkNode[]; edges: WorkEdge[] },
   width: number,
   height: number,
-  opts: { narrow?: boolean; turn?: number } = {},
+  opts: { narrow?: boolean; turn?: number; anchors?: Record<string, [number, number]> } = {},
 ): { nodes: PlacedNode[]; edges: PlacedEdge[] } {
   type SimNode = WorkNode & { r: number } & SimulationNodeDatum;
   const narrow = opts.narrow === true;
   const look = narrow ? LOOK_NARROW : LOOK_WIDE;
-  const anchors = narrow ? ANCHOR_NARROW : ANCHOR;
+  const anchors = opts.anchors ?? (narrow ? ANCHOR_NARROW : ANCHOR);
   const pad = 12;
   const nodes: SimNode[] = graph.nodes.map((n, i) => {
     const anchor = anchors[n.id];
@@ -652,20 +747,14 @@ export function layoutWorkGraph(
     x: round(n.x ?? 0),
     y: round(n.y ?? 0),
   }));
-  const placed = placeLabels(bare, width, height, look);
+  const placed = placeLabels(bare, width, height, look, wireSegments(bare, graph.edges));
   const at = new Map(placed.map((n) => [n.id, n]));
   const edges: PlacedEdge[] = graph.edges.map((e) => {
     const a = at.get(e.source) as PlacedNode;
     const b = at.get(e.target) as PlacedNode;
-    // A gentle curve: control point offset perpendicular to the segment, like a routed wire.
-    const mx = (a.x + b.x) / 2;
-    const my = (a.y + b.y) / 2;
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const bend = Math.min(26, len * 0.12);
-    const cx = round(mx - (dy / len) * bend);
-    const cy = round(my + (dx / len) * bend);
+    const [bx, by] = bendOf(a, b);
+    const cx = round(bx);
+    const cy = round(by);
     // The wire is drawn from the end nearer a thread; the curve is the same either way round.
     const flip = b.ring < a.ring;
     const [p, q] = flip ? [b, a] : [a, b];
