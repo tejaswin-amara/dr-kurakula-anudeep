@@ -323,7 +323,7 @@ async function load(path, kind) {
   file = { path, kind };
   data = null;
   text = "";
-  version = null;
+  version = versions[path] ?? null; // images are not loaded, so this is the version a delete needs
   if (kind !== "image") {
     const r = await api(fileUrl(path));
     if (!r.ok) return say(`Could not load ${path}: ${r.body.error ?? r.status}`);
@@ -363,12 +363,14 @@ async function loadTree(selectPath) {
     if (og.children.length) sel.append(og);
   }
   kinds = Object.fromEntries(r.body.files.map((f) => [f.path, f.kind]));
+  versions = Object.fromEntries(r.body.files.map((f) => [f.path, f.version]));
   const first =
     selectPath ?? (r.body.files.find((f) => f.kind === "data") ?? r.body.files[0])?.path;
   if (first && kinds[first]) await load(first, kinds[first]);
   return true;
 }
 let kinds = {};
+let versions = {};
 
 $("file").addEventListener("change", (e) => load(e.target.value, kinds[e.target.value]));
 

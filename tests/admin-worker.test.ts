@@ -2,7 +2,13 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { formatJson } from "../scripts/admin/format.mjs";
-import { checkPassword, hashPassword, makeSession, sessionValid } from "../worker/auth.mjs";
+import {
+  checkPassword,
+  hashPassword,
+  makeSession,
+  readCookie,
+  sessionValid,
+} from "../worker/auth.mjs";
 import { handle } from "../worker/index.mjs";
 
 const ORIGIN = "https://site.example";
@@ -14,6 +20,7 @@ type Call = { method: string; url: string; body?: Record<string, unknown> };
 const calls: Call[] = [];
 const blobSha = "sha-1";
 let conflict = false;
+let truncated = false;
 
 // A tiny GitHub: one repo with a tree, contents read, and contents write/delete.
 const fakeGithub = (async (input: string, init: RequestInit = {}) => {
@@ -29,7 +36,9 @@ const fakeGithub = (async (input: string, init: RequestInit = {}) => {
         "src/pages/about.astro",
         "worker/index.mjs",
         "package.json",
-      ].map((path) => ({ path, type: "blob" })),
+        "public/img/me.png",
+      ].map((path) => ({ path, type: "blob", sha: `sha-of-${path}` })),
+      truncated,
     });
   }
   if (init.method === "PUT" || init.method === "DELETE") {
@@ -50,7 +59,7 @@ let env: Record<string, unknown>;
 let limiterOk = true;
 beforeAll(async () => {
   env = {
-    ADMIN_PASSWORD_HASH: await hashPassword(PASSWORD, 1000),
+    ADMIN_PASSWORD_HASH: await hashPassword(PASSWORD),
     SESSION_SECRET: "s3cret-for-tests",
     GITHUB_TOKEN: "gh-token",
     GITHUB_REPO: "owner/repo",
@@ -81,7 +90,7 @@ const authed = (cookie: string, extra: Record<string, string> = {}) => ({
 
 describe("password and session", () => {
   it("accepts the right password and rejects wrong, empty and malformed hashes", async () => {
-    const stored = await hashPassword(PASSWORD, 1000);
+    const stored = await hashPassword(PASSWORD);
     expect(await checkPassword(PASSWORD, stored)).toBe(true);
     expect(await checkPassword("wrong", stored)).toBe(false);
     expect(await checkPassword("", stored)).toBe(false);
@@ -179,6 +188,7 @@ describe("editing through GitHub", () => {
     const body = await res.json();
     expect(body.mode).toBe("hosted");
     expect(body.files.map((f: { path: string }) => f.path)).toEqual([
+      "public/img/me.png",
       "src/data/profile.json",
       "src/pages/about.astro",
     ]);
@@ -323,5 +333,116 @@ describe("editing through GitHub", () => {
       }),
     );
     expect(res.status).toBe(403);
+  });
+});
+
+describe("hardening", () => {
+  it("refuses a hash with too few iterations unless the caller lowers the floor", async () => {
+    const weak = await hashPassword(PASSWORD, 1000);
+    expect(await checkPassword(PASSWORD, weak)).toBe(false);
+    expect(await checkPassword(PASSWORD, weak, { minIterations: 1000 })).toBe(true);
+    expect(await checkPassword(PASSWORD, "pbkdf2-sha256$100001$AAAA$AAAA")).toBe(false);
+  });
+
+  it("keeps cookie values that contain =", () => {
+    expect(readCookie("a=1; __Host-admin=abc==.def=; b=2", "__Host-admin")).toBe("abc==.def=");
+    expect(readCookie("a=1", "__Host-admin")).toBeUndefined();
+  });
+
+  it("sends Permissions-Policy and cross-origin headers on Worker responses", async () => {
+    const res = await run(req("/admin"));
+    expect(res.headers.get("permissions-policy")).toBe(
+      "camera=(), microphone=(), geolocation=(), payment=()",
+    );
+    expect(res.headers.get("cross-origin-opener-policy")).toBe("same-origin");
+    expect(res.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+    const api = await run(req("/api/admin/tree"));
+    expect(api.headers.get("cross-origin-opener-policy")).toBe("same-origin");
+  });
+
+  it("caps the login body even without a Content-Length header", async () => {
+    const big = `password=${"x".repeat(5000)}`;
+    const res = await run(
+      req("/api/admin/login", {
+        method: "POST",
+        headers: { origin: ORIGIN, "content-type": "application/x-www-form-urlencoded" },
+        body: new ReadableStream({
+          start(c) {
+            c.enqueue(new TextEncoder().encode(big));
+            c.close();
+          },
+        }),
+        // @ts-expect-error Node needs duplex for a streamed body
+        duplex: "half",
+      }),
+    );
+    expect(res.status).toBe(413);
+  });
+
+  it("rejects a cross-site Sec-Fetch-Site on writes and on login, allows same-origin", async () => {
+    const { cookie } = await signIn();
+    const put = (site: string) =>
+      run(
+        req("/api/admin/file", {
+          method: "PUT",
+          headers: authed(cookie, { "sec-fetch-site": site }),
+          body: "{}",
+        }),
+      );
+    expect((await put("cross-site")).status).toBe(403);
+    expect((await put("same-site")).status).toBe(403);
+    expect((await put("same-origin")).status).not.toBe(403);
+    const login = await run(
+      req("/api/admin/login", {
+        method: "POST",
+        headers: {
+          origin: ORIGIN,
+          "sec-fetch-site": "cross-site",
+          "content-type": "application/x-www-form-urlencoded",
+        },
+        body: `password=${PASSWORD}`,
+      }),
+    );
+    expect(login.status).toBe(403);
+  });
+
+  it("lists a version for every file, so an image can be deleted on the hosted site", async () => {
+    const { cookie } = await signIn();
+    const tree = await run(req("/api/admin/tree", { headers: { cookie } }));
+    const files: { path: string; version?: string }[] = (await tree.json()).files;
+    const img = files.find((f) => f.path === "public/img/me.png");
+    expect(img?.version).toBe("sha-of-public/img/me.png");
+    calls.length = 0;
+    const del = await run(
+      req(`/api/admin/file?path=public/img/me.png&version=${img?.version}`, {
+        method: "DELETE",
+        headers: authed(cookie),
+      }),
+    );
+    expect(del.status).toBe(200);
+    expect(calls.find((c) => c.method === "DELETE")?.body?.sha).toBe("sha-of-public/img/me.png");
+  });
+
+  it("fails cleanly when GitHub truncates the tree", async () => {
+    const { cookie } = await signIn();
+    truncated = true;
+    const res = await run(req("/api/admin/tree", { headers: { cookie } }));
+    truncated = false;
+    expect(res.status).toBe(502);
+  });
+
+  it("names the configured branch in the commit note", async () => {
+    const { cookie } = await signIn();
+    const res = await run(
+      req("/api/admin/file", {
+        method: "POST",
+        headers: authed(cookie),
+        body: JSON.stringify({ path: "src/pages/note.astro", text: "<p>x</p>\n" }),
+      }),
+      { ...env, GITHUB_BRANCH: "domain-main" },
+    );
+    expect((await res.json()).message).toBe(
+      "Committed to domain-main. The site rebuilds in about a minute.",
+    );
   });
 });

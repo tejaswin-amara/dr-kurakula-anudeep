@@ -32,10 +32,18 @@ export async function hashPassword(password, iterations = 100000) {
   return `pbkdf2-sha256$${iterations}$${toB64(salt)}$${toB64(await pbkdf2(password, salt, iterations))}`;
 }
 
-export async function checkPassword(password, stored) {
+/** `minIterations` is a floor: a hash made with fewer rounds is refused (tests lower it to stay fast). */
+export async function checkPassword(password, stored, { minIterations = 100000 } = {}) {
   const [scheme, iterations, salt, hash] = String(stored).split("$");
   const n = Number(iterations);
-  if (scheme !== "pbkdf2-sha256" || !Number.isInteger(n) || n < 1 || n > 100000 || !salt || !hash)
+  if (
+    scheme !== "pbkdf2-sha256" ||
+    !Number.isInteger(n) ||
+    n < minIterations ||
+    n > 100000 ||
+    !salt ||
+    !hash
+  )
     return false;
   try {
     return sameBytes(await pbkdf2(password, fromB64(salt), n), fromB64(hash));
@@ -69,8 +77,9 @@ export async function sessionValid(secret, value, now = Date.now()) {
 export const readCookie = (header, name) =>
   (header ?? "")
     .split(";")
-    .map((p) => p.trim().split("="))
-    .find(([k]) => k === name)?.[1];
+    .map((p) => p.trim())
+    .find((p) => p.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
 
 export const sessionCookie = (value) =>
   `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_HOURS * 3600}`;

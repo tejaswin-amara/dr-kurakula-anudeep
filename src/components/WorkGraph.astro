@@ -4,7 +4,8 @@
 // The map assembles as a signal spreading from the three threads: nodes switch on ring by ring (graph
 // distance, computed at build time), wires draw outward from their nearer end, then a few pulses run.
 // Pointing at or focusing a node lights its connections, and a bright dash travels them toward it.
-// After the build-up the pulses and the thread glow loop. Nothing moves under reduced motion.
+// The build-up, one pulse pass and one thread glow all end within 5 s, so no pause control is needed
+// (WCAG 2.2.2). Pointing at or focusing a node starts a short pulse on its wires. Nothing moves under reduced motion.
 // Below 40rem a simpler map (threads and methods) replaces the full one; a text list has every connection.
 import { getCollection } from "astro:content";
 import {

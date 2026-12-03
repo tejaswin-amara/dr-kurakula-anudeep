@@ -296,14 +296,25 @@ test("work map: on a phone the simple map shows, with legible labels and a two-t
   await ctx.close();
 });
 
-test("work map: pulses and the thread glow loop", async ({ page }) => {
-  await page.goto("/");
-  const counts = await page.evaluate(() => [
-    getComputedStyle(document.querySelector(".wm-pulse") as Element).animationIterationCount,
-    getComputedStyle(document.querySelector(".k-thread .wm-halo") as Element)
-      .animationIterationCount,
-  ]);
-  expect(counts).toEqual(["infinite", "infinite"]);
+test("no animation that starts by itself loops or runs past 5 s (WCAG 2.2.2)", async ({ page }) => {
+  for (const route of ["/", "/research", "/about", "/contact"]) {
+    await page.goto(route);
+    const long = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .map((a) => {
+          const t = a.effect?.getComputedTiming();
+          return {
+            name: (a as CSSAnimation).animationName ?? a.id,
+            iterations: t?.iterations,
+            end: Number(t?.endTime),
+          };
+        })
+        .filter((a) => a.iterations === Number.POSITIVE_INFINITY || a.end > 5000),
+    );
+    expect(long, route).toEqual([]);
+  }
+  await expect(page.locator("#wm-pause")).toHaveCount(0);
 });
 
 test("motion stops when reduced motion is requested", async ({ page }) => {

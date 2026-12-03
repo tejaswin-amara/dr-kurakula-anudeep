@@ -1,6 +1,12 @@
 // Validation for the files in src/data, used by the local admin dashboard before anything is written.
-// Spec language: "s" string, "n" number, "b" boolean, "any" anything, [spec] array of spec,
+// Spec language: "s" string, "n" number, "b" boolean, "a|b" one of the listed words, [spec] array of spec,
 // { key: spec, "?key": spec } object where a leading "?" marks an optional key.
+
+const publicationType = "journal|conference";
+const publicationStatus = "published|under-review|accepted";
+const patentStatus = "granted|filed";
+const experienceCategory = "faculty|fellowship|research";
+const recognitionKind = "award|grant|student";
 
 const profileCourse = { title: "s", provider: "s" };
 const specs = {
@@ -19,7 +25,9 @@ const specs = {
     education: [{ degree: "s", institution: "s", period: "s", grade: "s", "?thesis": "s" }],
     teachingAssistantCourses: [{ course: "s", code: "s", terms: "s" }],
     technicalStack: [{ group: "s", items: ["s"] }],
-    recognition: [{ kind: "s", title: "s", detail: "s", "?amount": "any", "?short": "any" }],
+    recognition: [
+      { kind: recognitionKind, title: "s", detail: "s", "?amount": "s", "?short": "s" },
+    ],
     courses: [profileCourse],
     facultyCourses: [{ course: "s", institution: "s", period: "s" }],
   },
@@ -31,14 +39,14 @@ const specs = {
       institution: "s",
       location: "s",
       period: "s",
-      category: "s",
+      category: experienceCategory,
       highlights: ["s"],
-      "?featured": "any",
-      "?href": "any",
-      "?highlight": "any",
-      "?project": "any",
-      "?sponsor": "any",
-      "?people": "any",
+      "?featured": "b",
+      "?href": "s",
+      "?highlight": "s",
+      "?project": "s",
+      "?sponsor": "s",
+      "?people": [{ name: "s", role: "s" }],
     },
   ],
   "patents.json": [
@@ -47,7 +55,7 @@ const specs = {
       title: "s",
       applicationNo: "s",
       "?grantNo": "s",
-      status: "s",
+      status: patentStatus,
       year: "n",
       summary: "s",
       "?grantYear": "n",
@@ -61,15 +69,15 @@ const specs = {
       venue: "s",
       publisher: "s",
       year: "n",
-      type: "s",
-      status: "s",
+      type: publicationType,
+      status: publicationStatus,
       "?doi": "s",
       tags: ["s"],
       "?bibtex": "s",
       "?volume": "s",
       "?issue": "s",
       "?pages": "s",
-      "?award": "any",
+      "?award": "s",
       "?listed": "b",
     },
   ],
@@ -101,7 +109,11 @@ export const fileNames = Object.keys(specs);
 const kind = (v) => (Array.isArray(v) ? "array" : v === null ? "null" : typeof v);
 
 function check(spec, value, path, errors) {
-  if (spec === "any") return;
+  if (typeof spec === "string" && spec.includes("|")) {
+    if (!spec.split("|").includes(value))
+      errors.push(`${path}: must be one of ${spec.split("|").join(", ")}`);
+    return;
+  }
   if (spec === "s" || spec === "n" || spec === "b") {
     const want = { s: "string", n: "number", b: "boolean" }[spec];
     if (kind(value) !== want) errors.push(`${path}: expected ${want}, got ${kind(value)}`);
@@ -142,6 +154,29 @@ function unique(list, key, path, errors) {
   });
 }
 
+// The same patterns as .gitleaks.toml, so personal identifiers are stopped before a save, not after.
+const PII = [
+  ["PAN number", /\b[A-Z]{5}[0-9]{4}[A-Z]\b/],
+  ["bank IFSC code", /\b[A-Z]{4}0[A-Z0-9]{6}\b/],
+  ["12-digit national ID", /\b[2-9][0-9]{3}[\s-][0-9]{4}[\s-][0-9]{4}\b/],
+  ["mobile number", /\b(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b/],
+];
+
+function findPii(value, path, errors) {
+  if (typeof value === "string") {
+    for (const [name, re] of PII)
+      if (re.test(value))
+        errors.push(`${path}: looks like a personal identifier (${name}). Remove it.`);
+  } else if (Array.isArray(value)) {
+    for (const [i, v] of value.entries()) findPii(v, `${path}[${i}]`, errors);
+  } else if (value && typeof value === "object")
+    for (const [k, v] of Object.entries(value)) findPii(v, `${path}.${k}`, errors);
+}
+
+const needRows = (list, path, errors) => {
+  if (list.length === 0) errors.push(`${path}: needs at least one row`);
+};
+
 const isHttps = (u) => /^https:\/\/[^\s]+$/.test(u);
 
 /** Returns a list of error strings. An empty list means the data may be saved. */
@@ -151,7 +186,12 @@ export function validate(file, data) {
   const errors = [];
   check(spec, data, file.replace(/\.json$/, ""), errors);
   if (errors.length) return errors;
+  findPii(data, file.replace(/\.json$/, ""), errors);
+  if (errors.length) return errors;
 
+  if (file === "results.json")
+    for (const k of ["efficiencyProgression", "regression", "charging", "modeEfficiency"])
+      needRows(data[k], `results.${k}`, errors);
   if (file === "profile.json") {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email))
       errors.push("profile.email: not an email address");
@@ -171,6 +211,7 @@ export function validate(file, data) {
     });
   }
   if (file === "patents.json") {
+    needRows(data, "patents", errors);
     unique(data, "id", "patents", errors);
     data.forEach((p, i) => {
       if (p.status === "granted" && !p.grantNo)

@@ -1985,10 +1985,10 @@
       animation-delay: calc(0.45s + var(--ring, 0) * var(--wm-step));
     }
     /* Signals travel the wires after the map has assembled, outward ring by ring.
-       Invisible until a run starts (the keyframes carry the opacity); then they repeat in a loop */
+       Invisible until a run starts (the keyframes carry the opacity); one pass, all finished by about 4.9 s (WCAG 2.2.2) */
     .wm-pulse {
       stroke-dasharray: 0.045 0.955;
-      animation: signal 2.6s linear calc(1.9s + var(--ring, 0) * 0.18s) infinite both;
+      animation: signal 2s linear calc(1.9s + var(--ring, 0) * 0.18s) 1 both;
     }
     .wm-pulse.wm-same {
       animation-delay: calc(2.2s + var(--ring, 0) * 0.18s);
@@ -2028,10 +2028,10 @@
     .workmap svg[data-focus] .wm-pulse.on.to-a {
       animation-name: signal-out;
     }
-    /* One slow glow on the three threads once the map is built, repeating */
+    /* One slow glow on the three threads once the map is built, ending by 4.8 s */
     .k-thread .wm-halo {
       transform-origin: 0 0;
-      animation: halo-glow 6s ease-in-out 2.4s infinite both;
+      animation: halo-glow 2.4s ease-in-out 2.4s 1 both;
     }
     .workmap svg[data-focus] .wm-halo {
       animation: none;
