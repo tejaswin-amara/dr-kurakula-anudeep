@@ -1,6 +1,6 @@
 ---
-import profile from "../data/profile.json";
 import experience from "../data/experience.json";
+import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const facultyAppointments = experience.filter((item) => item.category === "faculty");
@@ -63,7 +63,7 @@ const kadapaRecognition = profile.recognition.filter(
           <h2 id="faculty-heading">Earlier faculty appointments</h2>
           <p>Verified faculty roles recorded in the professional experience history.</p>
         </div>
-        <div class="table-wrap" role="region" aria-label="Courses taught as faculty" tabindex="0">
+        <div class="table-wrap" role="region" aria-label="Earlier faculty appointments" tabindex="0">
           <table>
             <thead>
               <tr><th scope="col">Appointment</th><th scope="col">Institution</th><th scope="col">Period</th></tr>
