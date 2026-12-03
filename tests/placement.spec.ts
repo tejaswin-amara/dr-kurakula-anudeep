@@ -86,20 +86,62 @@ test("hero map and legend share one column", async ({ page }) => {
 });
 
 for (const [width, height] of [
+  [1150, 700],
   [1280, 720],
   [1366, 768],
   [1440, 900],
 ] as const) {
-  test(`hero map and legend sit above the fold at ${width}x${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.goto("/");
-    for (const sel of ["svg.wm-wide", ".wm-legend"]) {
-      const box = await page.locator(sel).boundingBox();
-      expect(box, sel).not.toBeNull();
-      expect((box?.y ?? 0) + (box?.height ?? 0), `${sel} bottom`).toBeLessThanOrEqual(height);
-    }
-    // No big empty band between the header and the hero content
-    const top = await page.locator(".hero-text").boundingBox();
-    expect((top?.y ?? 0) - 65, "gap under header").toBeLessThanOrEqual(height * 0.3);
+  test.describe(`hero at ${width}x${height}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+    });
+
+    test("buttons, map and legend sit fully above the fold", async ({ page }) => {
+      for (const sel of [".hero .btn-primary", ".hero .hero-link", "svg.wm-wide", ".wm-legend"]) {
+        const box = await page.locator(sel).boundingBox();
+        expect(box, sel).not.toBeNull();
+        expect((box?.y ?? 0) + (box?.height ?? 0), `${sel} bottom`).toBeLessThanOrEqual(height);
+      }
+    });
+
+    test("map labels are drawn at 13 px or more", async ({ page }) => {
+      const sizes = await page.$$eval("svg.wm-wide .wm-label", (els) =>
+        els.map((e) => {
+          const svg = (e as SVGTextElement).ownerSVGElement as SVGSVGElement;
+          return Number.parseFloat(getComputedStyle(e).fontSize) * (svg.getScreenCTM()?.a ?? 0);
+        }),
+      );
+      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(13);
+    });
+
+    test("the drawn map fills its box, so the legend lines up with it", async ({ page }) => {
+      const drawn = await page.$eval("svg.wm-wide", (e) => {
+        const svg = e as unknown as SVGSVGElement;
+        const box = svg.getBoundingClientRect();
+        const left = svg.getScreenCTM()?.e ?? 0;
+        const width = svg.viewBox.baseVal.width * (svg.getScreenCTM()?.a ?? 0);
+        return { boxLeft: box.left, boxWidth: box.width, left, width };
+      });
+      const legend = await page.locator(".wm-legend").boundingBox();
+      expect(Math.abs(drawn.left - drawn.boxLeft), "letterbox left").toBeLessThanOrEqual(2);
+      expect(Math.abs(drawn.boxWidth - drawn.width), "letterbox width").toBeLessThanOrEqual(4);
+      expect(Math.abs((legend?.x ?? 0) - drawn.left)).toBeLessThanOrEqual(2);
+    });
+
+    test("space above and below the hero content is balanced", async ({ page }) => {
+      const gaps = await page.evaluate(() => {
+        const rect = (s: string) => (document.querySelector(s) as Element).getBoundingClientRect();
+        const header = rect("header.site-header").bottom;
+        const top = Math.min(rect(".hero-text").top, rect(".workmap").top);
+        const bottom = Math.max(rect(".hero-text").bottom, rect(".workmap").bottom);
+        return { above: top - header, below: window.innerHeight - bottom };
+      });
+      expect(gaps.above, "gap above").toBeGreaterThanOrEqual(8);
+      expect(gaps.below, "gap below").toBeGreaterThanOrEqual(8);
+      expect(Math.abs(gaps.above - gaps.below), JSON.stringify(gaps)).toBeLessThanOrEqual(
+        height * 0.08,
+      );
+    });
   });
 }

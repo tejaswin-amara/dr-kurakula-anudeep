@@ -158,6 +158,31 @@ describe("work map: clarity", () => {
         );
       }
   });
+  it("keeps every leader line off the other labels, and paper labels clear of their threads", () => {
+    for (const n of nodes) {
+      if (!n.leader) continue;
+      for (const o of nodes) {
+        if (o.id === n.id) continue;
+        expect(
+          segmentHitsBox(
+            { ax: n.leader.x1, ay: n.leader.y1, bx: n.leader.x2, by: n.leader.y2 },
+            o.labelBox,
+          ),
+          `${n.id} leader over ${o.id} label`,
+        ).toBe(false);
+      }
+    }
+    for (const e of edges) {
+      const [a, b] = [at.get(e.source), at.get(e.target)];
+      const [paper, thread] = a?.kind === "paper" ? [a, b] : [b, a];
+      if (paper?.kind !== "paper" || thread?.kind !== "thread") continue;
+      const [p, t] = [paper.labelBox, thread.labelBox];
+      expect(p.x0 < t.x1 && t.x0 < p.x1 && p.y0 < t.y1 && t.y0 < p.y1, paper.id).toBe(false);
+      expect(p.x0 >= 0 && p.x1 <= FRAME_WIDE.w && p.y0 >= 0 && p.y1 <= FRAME_WIDE.h, paper.id).toBe(
+        true,
+      );
+    }
+  });
   it("spreads the three threads across the frame", () => {
     const t = nodes.filter((n) => n.kind === "thread");
     for (let i = 0; i < t.length; i++)

@@ -148,10 +148,9 @@ export async function handle(request, env, fetchImpl) {
 
   let bodyText = "";
   if (request.method === "PUT" || request.method === "POST") {
-    if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY)
-      return json({ error: "Request too large" }, 413);
-    bodyText = await request.text();
-    if (bodyText.length > MAX_BODY) return json({ error: "Request too large" }, 413);
+    const text = await boundedText(request, MAX_BODY);
+    if (text === null) return json({ error: "Request too large" }, 413);
+    bodyText = text;
   }
   const [status, body] = await handleApi({
     method: request.method,

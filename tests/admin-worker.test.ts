@@ -406,6 +406,26 @@ describe("hardening", () => {
     expect(login.status).toBe(403);
   });
 
+  it("caps a streamed API body without Content-Length", async () => {
+    const { cookie } = await signIn();
+    const big = new TextEncoder().encode(`{"x":"${"a".repeat(2.6 * 1024 * 1024)}"}`);
+    const res = await run(
+      req("/api/admin/file", {
+        method: "PUT",
+        headers: authed(cookie),
+        body: new ReadableStream({
+          start(c) {
+            c.enqueue(big);
+            c.close();
+          },
+        }),
+        // @ts-expect-error Node needs duplex for a streamed body
+        duplex: "half",
+      }),
+    );
+    expect(res.status).toBe(413);
+  });
+
   it("lists a version for every file, so an image can be deleted on the hosted site", async () => {
     const { cookie } = await signIn();
     const tree = await run(req("/api/admin/tree", { headers: { cookie } }));

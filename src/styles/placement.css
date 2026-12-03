@@ -40,11 +40,12 @@
     .hero .workmap {
       min-height: 0;
     }
+    /* The map is capped by height, and its width follows (the frame is 660 by 528), so the drawn map
+       fills its box and the legend lines up with it. */
     .hero .workmap svg.wm-wide {
-      max-height: max(
-        24rem,
-        calc(100dvh - var(--header-h) - 2 * var(--hero-pad) - var(--wm-reserve))
-      );
+      --wm-h: max(24rem, calc(100dvh - var(--header-h) - 2 * var(--hero-pad) - var(--wm-reserve)));
+      max-height: var(--wm-h);
+      max-width: calc(var(--wm-h) * 1.25);
     }
   }
   .hero h1 {
