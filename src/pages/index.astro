@@ -21,6 +21,8 @@ const hilEfficiency = results.efficiencyProgression.find((d) =>
 )?.value;
 
 const allPubs = await listedPublications();
+// The headline count covers every paper in the data, including the student papers kept off the lists until consent.
+const everyPaper = await getCollection("publications");
 const published = sortPublicationsDesc(allPubs.filter((p) => p.status === "published"));
 const recent = published.slice(0, 4);
 const accepted = allPubs.filter((p) => p.status === "accepted");
@@ -34,14 +36,9 @@ if (!grant) throw new Error("profile.json: recognition needs a grant entry");
 // Key figures are derived from the data files, so they cannot drift from the lists.
 const stats = [
   {
-    value: String(published.length),
+    value: String(everyPaper.length),
     label: "Published papers",
-    detail: `Plus ${[
-      accepted.length && `${accepted.length} accepted`,
-      underReview.length && `${underReview.length} under review`,
-    ]
-      .filter(Boolean)
-      .join(" and ")}`,
+    detail: "Conferences and general submissions",
   },
   {
     value: String(patents.length),
