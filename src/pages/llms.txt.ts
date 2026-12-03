@@ -25,7 +25,9 @@ export const GET: APIRoute = async ({ site }) => {
     `- [About](${url("/about")}): biography and timeline`,
     `- [Contact](${url("/contact")}): email and ORCID`,
   ];
-  return new Response(`${lines.join("\n")}\n`, {
+  // The page copy uses non-breaking hyphens (U+2011) to keep names on one line; plain text should use "-".
+  const text = `${lines.join("\n")}\n`.replaceAll("\u2011", "-");
+  return new Response(text, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 };
