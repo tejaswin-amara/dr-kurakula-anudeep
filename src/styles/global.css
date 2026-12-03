@@ -538,7 +538,7 @@
   }
   .wm-edge {
     fill: none;
-    stroke: rgb(111 211 224 / 0.55); /* 3.7:1 on the scope panel */
+    stroke: rgb(111 211 224 / 0.42); /* quieter at rest; lit wires go full strength */
     stroke-width: 1.5;
   }
   .wm-edge.wm-spine {
@@ -560,8 +560,8 @@
     margin: 0;
   }
   .wm-leader {
-    stroke: rgb(234 244 244 / 0.6);
-    stroke-width: 1;
+    stroke: rgb(234 244 244 / 0.85);
+    stroke-width: 1.2;
   }
   .k-paper .wm-leader {
     opacity: 0;
@@ -640,7 +640,7 @@
     stroke-width: 3;
   }
   .wm-halo {
-    fill: rgb(111 211 224 / 0.12);
+    fill: rgb(111 211 224 / 0.2);
   }
   .wm-core {
     fill: #6fd3e0;
@@ -664,12 +664,16 @@
     font-weight: 500;
     paint-order: stroke;
     stroke: var(--scope);
-    stroke-width: 4px;
+    stroke-width: 8px; /* wires pass under the text without cutting through it */
     stroke-linejoin: round;
     stroke-opacity: 1;
     pointer-events: none;
   }
+  .k-patent .wm-label {
+    fill: #f6cf85; /* warm, to pair with the amber diamond; 11:1 on the scope panel */
+  }
   .k-thread .wm-label {
+    stroke-width: 10px;
     font-family: var(--font-display);
     font-size: 17.5px; /* LOOK_WIDE.threadSize */
     font-weight: 600;

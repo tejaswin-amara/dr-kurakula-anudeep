@@ -10,6 +10,7 @@ import {
   LOOK_WIDE,
   layoutWorkGraph,
   narrowGraph,
+  segmentHitsBox,
   signalRings,
   textWidth,
 } from "../src/lib/workgraph";
@@ -106,6 +107,65 @@ describe("work map: labels", () => {
         expect(hit, `${a.id} label over ${n.id}`).toBe(false);
       }
     }
+  });
+});
+
+describe("work map: clarity", () => {
+  const { nodes, edges } = layoutWorkGraph(graph, FRAME_WIDE.w, FRAME_WIDE.h);
+  const at = new Map(nodes.map((n) => [n.id, n]));
+  const shown = nodes.filter((n) => n.kind !== "paper");
+  it("keeps air between any two labels, so neighbours never read as one caption", () => {
+    for (let i = 0; i < nodes.length; i++)
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i].labelBox;
+        const b = nodes[j].labelBox;
+        const gap = Math.max(a.x0 - b.x1, b.x0 - a.x1, a.y0 - b.y1, b.y0 - a.y1);
+        expect(gap, `${nodes[i].id} / ${nodes[j].id}`).toBeGreaterThanOrEqual(4);
+      }
+  });
+  it("keeps most wires off the labels that show at rest", () => {
+    let hits = 0;
+    for (const n of shown)
+      for (const e of edges) {
+        const a = at.get(e.source);
+        const b = at.get(e.target);
+        if (!a || !b || a.id === n.id || b.id === n.id) continue;
+        if (segmentHitsBox({ ax: a.x, ay: a.y, bx: b.x, by: b.y }, n.labelBox)) hits++;
+      }
+    expect(hits).toBeLessThanOrEqual(12); // was 20 before wires counted in label placement
+  });
+  it("crosses few wires over each other", () => {
+    const ccw = (a: { x: number; y: number }, b: typeof a, c: typeof a) =>
+      (c.y - a.y) * (b.x - a.x) > (b.y - a.y) * (c.x - a.x);
+    let crossings = 0;
+    for (let i = 0; i < edges.length; i++)
+      for (let j = i + 1; j < edges.length; j++) {
+        const [a, b] = [at.get(edges[i].source), at.get(edges[i].target)];
+        const [c, d] = [at.get(edges[j].source), at.get(edges[j].target)];
+        if (!a || !b || !c || !d || a === c || a === d || b === c || b === d) continue;
+        if (ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d)) crossings++;
+      }
+    expect(crossings).toBeLessThanOrEqual(4); // was 14
+  });
+  it("puts each visible label closer to its own dot than to any other", () => {
+    const gap = (b: (typeof nodes)[0]["labelBox"], x: number, y: number) =>
+      Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1));
+    for (const n of shown)
+      for (const o of nodes) {
+        if (o.id === n.id) continue;
+        expect(gap(n.labelBox, n.x, n.y), `${n.id} vs ${o.id}`).toBeLessThan(
+          gap(n.labelBox, o.x, o.y),
+        );
+      }
+  });
+  it("spreads the three threads across the frame", () => {
+    const t = nodes.filter((n) => n.kind === "thread");
+    for (let i = 0; i < t.length; i++)
+      for (let j = i + 1; j < t.length; j++)
+        expect(Math.hypot(t[i].x - t[j].x, t[i].y - t[j].y)).toBeGreaterThan(180);
+    expect(Math.max(...t.map((n) => n.x)) - Math.min(...t.map((n) => n.x))).toBeGreaterThan(
+      FRAME_WIDE.w * 0.35,
+    );
   });
 });
 
