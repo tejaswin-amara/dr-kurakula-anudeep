@@ -1,0 +1,21 @@
+---
+// One line icon at (x, y), `size` user units square. Decorative: the figure's description carries the meaning.
+import { type MiniIconName, miniIcons } from "./mini-icons";
+
+interface Props {
+  name: MiniIconName;
+  x: number;
+  y: number;
+  size?: number;
+  /** Draws the icon in the accent colour. */
+  accent?: boolean;
+}
+const { name, x, y, size = 24, accent = false } = Astro.props;
+---
+
+<g
+  class:list={["md-ic", accent && "md-ic-key"]}
+  transform={`translate(${x} ${y}) scale(${size / 24})`}
+  aria-hidden="true"
+  set:html={miniIcons[name]}
+/>

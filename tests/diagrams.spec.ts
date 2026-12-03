@@ -246,7 +246,7 @@ test.describe("paper diagrams", () => {
     }
   }
 
-  test("the twin diagram points to the benchmark table instead of repeating it", async ({
+  test("the twin diagram points to the benchmark section instead of repeating it", async ({
     page,
   }) => {
     await page.goto("/research/component-digital-twin");

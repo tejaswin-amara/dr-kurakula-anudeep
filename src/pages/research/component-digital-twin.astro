@@ -1,9 +1,9 @@
 ---
 import { getCollection } from "astro:content";
+import BenchmarkPicture from "../../components/BenchmarkPicture.astro";
 import TwinPipeline from "../../components/diagrams/TwinPipeline.astro";
 import Equation from "../../components/Equation.astro";
 import Figure from "../../components/Figure.astro";
-import ResultsTable from "../../components/ResultsTable.astro";
 import results from "../../data/results.json";
 import CaseStudy from "../../layouts/CaseStudy.astro";
 import { formatDoiUrl } from "../../lib/bibtex";
@@ -93,16 +93,12 @@ const chapters = [
         head: ["Model", "Split", "MSE", "MAE", "R²"],
         rows: results.regression.map((r) => [r.model, r.split, fmt(r.mse), r.mae, r.r2]),
       }}
-    >
-      <ResultsTable
-        slot="table"
-        variant="benchmark"
-        label="Regression benchmark table"
-        models={results.regression}
-        caption="How the eight models compare, ranked from most to least accurate"
-        howto="Mean absolute error (MAE) is the average size of a prediction's miss, so lower is better. R² (R-squared) is how much of the variation in the data the model explains, where 1 is a perfect fit, so higher is better. Bars show MAE on a log scale, where each step to the right is about ten times larger. MSE is the mean squared error, which punishes large misses more. A split of 80/20 means 80% of the data trained the model and 20% tested it."
-      />
-    </Figure>
+    />
+    <BenchmarkPicture
+      label="Regression models ranked by error"
+      models={results.regression}
+      howto="Each row is one model, ranked from most to least accurate. The first bar is the mean absolute error (MAE), the average size of a prediction's miss, drawn on a log scale where each step to the right is about ten times larger, so a shorter bar is better. The second bar is R² (R-squared), how much of the variation in the data the model explains, where a fuller bar is better. The full numbers, including the mean squared error and the train and test split, are in the table under Figure 2."
+    />
   </section>
 
   <section class="chapter" id="health">

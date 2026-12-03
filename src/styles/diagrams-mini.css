@@ -251,3 +251,49 @@
     }
   }
 }
+
+/* pictures inside the at-a-glance figures: line icons, the health gauge, the efficiency gain */
+@layer components {
+  .md-ic {
+    fill: none;
+    stroke: var(--graphite);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .md-ic .f {
+    fill: var(--graphite);
+    stroke: none;
+  }
+  .md-ic.md-ic-key {
+    stroke: var(--signal);
+  }
+  .md-ic.md-ic-key .f {
+    fill: var(--signal);
+  }
+  .md-gauge path {
+    fill: none;
+    stroke-width: 7;
+  }
+  .md-g-danger {
+    stroke: var(--ink);
+  }
+  .md-g-caution {
+    stroke: var(--amber-trace);
+  }
+  .md-g-safe {
+    stroke: var(--signal);
+  }
+  .md-gauge .md-needle {
+    stroke: var(--ink);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+  }
+  .md-hub {
+    fill: var(--ink);
+  }
+  .mini-svg .md-gain {
+    fill: var(--signal);
+    font-weight: 650;
+  }
+}

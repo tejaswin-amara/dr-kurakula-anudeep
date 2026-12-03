@@ -2,8 +2,7 @@
 import HessLayers from "../../components/diagrams/HessLayers.astro";
 import Equation from "../../components/Equation.astro";
 import Figure from "../../components/Figure.astro";
-import type { ValidationRow } from "../../components/ResultsTable.astro";
-import ResultsTable from "../../components/ResultsTable.astro";
+import ValidationPicture, { type ValidationRow } from "../../components/ValidationPicture.astro";
 import results from "../../data/results.json";
 import CaseStudy from "../../layouts/CaseStudy.astro";
 import { citationParts, sortPublicationsDesc } from "../../lib/bibtex";
@@ -77,6 +76,7 @@ const passive = eff[0].value;
 const validationRows: ValidationRow[] = [
   {
     module: "Static power coordination",
+    icon: "supercap",
     chapter: "Chapter 3",
     platform: "MATLAB/Simulink and dSPACE RTI 1202",
     measures: [
@@ -93,6 +93,7 @@ const validationRows: ValidationRow[] = [
   },
   {
     module: "Fuzzy-RL control",
+    icon: "chip",
     chapter: "Chapter 4",
     platform: "dSPACE RTI 1202 MicroLabBox hardware-in-the-loop",
     measures: [
@@ -121,6 +122,7 @@ const validationRows: ValidationRow[] = [
   },
   {
     module: "Sequential CC-CV charging",
+    icon: "battery",
     chapter: "Chapter 5",
     platform: "MATLAB/Simulink 2023b and dSPACE RTI 1202 hardware-in-the-loop",
     measures: [
@@ -149,6 +151,7 @@ const validationRows: ValidationRow[] = [
   },
   {
     module: "Grid, traction and PV control",
+    icon: "pylon",
     chapter: "Chapter 6",
     platform: "ESP32 with ThingSpeak",
     measures: [
@@ -167,6 +170,7 @@ const validationRows: ValidationRow[] = [
   },
   {
     module: "Component Digital Twin",
+    icon: "slab",
     chapter: "Chapter 7",
     platform: "Dynamic mechanical analysis (DMA), \u2212140 \u00b0C to 100 \u00b0C, and Python",
     measures: [
@@ -326,13 +330,7 @@ const chapters = [
 
   <section class="chapter" id="validation">
     <h2>Validation summary</h2>
-    <ResultsTable
-      variant="validation"
-      label="Validation summary table"
-      rows={validationRows}
-      caption="What each module was tested on, and what changed"
-      howto="Read each row from left to right: where it was tested, the result before this work, the result after it, and the change. Lower is better for charging time and battery share; higher is better for efficiency. An arrow shows which way the number moved. Bars compare before (grey) and after (teal) on one scale."
-    />
+    <ValidationPicture label="Validation summary: what changed in each module" rows={validationRows} />
   </section>
 
   <section class="chapter" id="papers">
