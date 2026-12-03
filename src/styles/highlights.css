@@ -1,3 +1,6 @@
+/* layer order first: small stylesheets are inlined ahead of global.css and would otherwise rank components below base */
+@layer tokens, base, layout, components, pages, motion, print;
+
 /* Featured appointments (DRDO-CARS, BITS Pilani). Wrap every rule in @layer components (order is set in global.css). */
 @layer components {
   /* The text mark. Colour is only a second cue. */

@@ -1,3 +1,6 @@
+/* layer order first: small stylesheets are inlined ahead of global.css and would otherwise rank components below base */
+@layer tokens, base, layout, components, pages, motion, print;
+
 /* Placement and layout refinements. Wrap every rule in @layer pages. */
 @layer pages {
   /* Home hero: the map is drawn at 0.9 or more so its labels stay at 13 px or more; below 70rem the

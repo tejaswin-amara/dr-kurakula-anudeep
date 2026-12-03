@@ -1,3 +1,6 @@
+/* layer order first: small stylesheets are inlined ahead of global.css and would otherwise rank components below base */
+@layer tokens, base, layout, components, pages, motion, print;
+
 /* Result pictures (ValidationPicture.astro, BenchmarkPicture.astro): cards and ranked bars drawn with
    native progress elements, so no inline styles are needed. Colours come from tokens only. */
 @layer components {

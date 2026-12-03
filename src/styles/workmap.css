@@ -1,3 +1,6 @@
+/* layer order first: small stylesheets are inlined ahead of global.css and would otherwise rank components below base */
+@layer tokens, base, layout, components, pages, motion, print;
+
 /* Work map (WorkGraph.astro), the home hero. Loaded only by that component; the layer order is set in
    global.css. Static rules in components, the build-up and pulses in motion. */
 @layer components {

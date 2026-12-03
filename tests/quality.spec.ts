@@ -437,3 +437,24 @@ test("student papers stay off the site until consent (listed: false)", async ({ 
     for (const t of hidden) expect(html, `${r}: ${t}`).not.toContain(t);
   }
 });
+
+test("primary buttons keep readable text in light and dark (layer order survives inlined CSS)", async ({
+  browser,
+}) => {
+  for (const scheme of ["light", "dark"] as const) {
+    const ctx = await browser.newContext({ colorScheme: scheme });
+    const page = await ctx.newPage();
+    for (const route of ["/", "/about"]) {
+      await page.goto(route);
+      const pairs = await page.$$eval(".btn-primary", (els) =>
+        els.map((e) => {
+          const c = getComputedStyle(e);
+          return { text: c.color, bg: c.backgroundColor };
+        }),
+      );
+      expect(pairs.length, `${route} has a primary button`).toBeGreaterThan(0);
+      for (const p of pairs) expect(p.text, `${scheme} ${route}`).not.toBe(p.bg);
+    }
+    await ctx.close();
+  }
+});
