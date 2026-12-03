@@ -172,9 +172,14 @@ test.describe("trace", () => {
 });
 
 test.describe("layout shift", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-  for (const path of ["/", "/research/hess-protection", "/about"]) {
-    test(`${path} shifts less than 0.01`, async ({ page }) => {
+  for (const [width, height, path] of [
+    [1440, 900, "/"],
+    [1440, 900, "/research/hess-protection"],
+    [1440, 900, "/about"],
+    [1280, 720, "/"],
+  ] as const) {
+    test(`${path} shifts less than 0.01 at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
       await realBrowser(page);
       await page.addInitScript(() => {
         const w = window as unknown as { __cls: number };
