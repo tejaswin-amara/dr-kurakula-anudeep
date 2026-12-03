@@ -5,8 +5,8 @@ import {
   citationParts,
   filterPublications,
   formatDoiUrl,
-  searchText,
   type PublicationItem,
+  searchText,
   sortPublicationsDesc,
 } from "../src/lib/bibtex";
 
