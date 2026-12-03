@@ -1,0 +1,45 @@
+---
+// Standard schematic symbols drawn vertically, so they sit on the site's signal trace.
+// Decorative: aria-hidden. The surrounding text names what each one marks.
+interface Props {
+  kind: "battery" | "capacitor" | "chip" | "ground";
+  size?: number;
+  class?: string;
+}
+const { kind, size = 44, class: cls } = Astro.props;
+---
+
+<svg class:list={["symbol", cls]} viewBox="0 0 44 44" width={size} height={size} aria-hidden="true" focusable="false">
+  {kind === "battery" && (
+    <>
+      <path class="wire" d="M22 0V16M22 27V44" />
+      <line class="plate plate-a accent" x1="9" y1="17" x2="35" y2="17" />
+      <line class="plate plate-b" x1="15" y1="25" x2="29" y2="25" />
+      <path class="wire sign" d="M33 7v6M30 10h6" />
+    </>
+  )}
+  {kind === "capacitor" && (
+    <>
+      <path class="wire" d="M22 0V18M22 26V44" />
+      <line class="plate plate-a accent" x1="10" y1="18.5" x2="34" y2="18.5" />
+      <line class="plate plate-b accent" x1="10" y1="25.5" x2="34" y2="25.5" />
+    </>
+  )}
+  {kind === "chip" && (
+    <>
+      <path class="wire" d="M22 0V9M22 35V44" />
+      <path class="wire pin pin-l" d="M6 16h6M6 22h6M6 28h6" />
+      <path class="wire pin pin-r" d="M32 16h6M32 22h6M32 28h6" />
+      <rect class="body" x="12" y="9" width="20" height="26" rx="2" />
+      <circle class="pip" cx="17" cy="14" r="1.6" fill="currentColor" />
+    </>
+  )}
+  {kind === "ground" && (
+    <>
+      <path class="wire" d="M22 0V20" />
+      <line class="plate" x1="9" y1="21" x2="35" y2="21" />
+      <line class="plate" x1="14" y1="27" x2="30" y2="27" />
+      <line class="plate" x1="19" y1="33" x2="25" y2="33" />
+    </>
+  )}
+</svg>

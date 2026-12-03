@@ -1,0 +1,258 @@
+---
+import Equation from "../../components/Equation.astro";
+import Figure from "../../components/Figure.astro";
+import results from "../../data/results.json";
+import CaseStudy from "../../layouts/CaseStudy.astro";
+import { sortPublicationsDesc } from "../../lib/bibtex";
+import { chargingChart, efficiencyChart, modeChart } from "../../lib/charts";
+import { listedPublications } from "../../lib/publications";
+import { researchThreads } from "../../lib/site";
+
+const hessPaperIds = [
+  "ajse-2026-frl",
+  "wiley-est-2026-ddpg",
+  "wiley-ente-2026-review",
+  "ieee-icefeet-2024-pcc",
+  "ieee-ic3-2025-soc",
+  "surrogate-rl-g2v-v2g-2026",
+];
+const relatedPapers = sortPublicationsDesc(
+  (await listedPublications()).filter((p) => hessPaperIds.includes(p.id)),
+);
+
+const eff = results.efficiencyProgression;
+const legendEff = [
+  { label: "Simulation", series: 1 },
+  { label: "Hardware-in-the-Loop", series: 2 },
+] as const;
+const legendMode = [
+  { label: "Baseline before RL control", series: 3 },
+  { label: "Proposed RL controller", series: 1 },
+] as const;
+const legendCharge = [
+  { label: "Passive topology", series: 3 },
+  { label: "Proposed controller", series: 1 },
+] as const;
+
+const share = results.batteryCurrentShare;
+const charging = results.charging;
+const battery = charging.find((c) => c.component === "Battery");
+const supercap = charging.find((c) => c.component === "Supercapacitor");
+const rf = results.regression.find((r) => r.model.startsWith("Random forest"));
+if (!battery || !supercap || !rf)
+  throw new Error("results.json: charging and regression rows are required");
+const NB = "\u00a0";
+
+const stats = [
+  { value: `${eff[3].value}%`, label: "Average HIL efficiency", detail: "Fuzzy-RL, Chapter 4" },
+  {
+    value: `${share.fuzzyRl}%`,
+    label: "Battery current share",
+    detail: `Down from ${share.passive}% in the passive topology, transient`,
+  },
+  {
+    value: `${battery.after}${NB}s`,
+    label: "Battery time to full SOC",
+    detail: `Supercapacitor ${supercap.after}${NB}s, simulation and HIL`,
+  },
+  { value: `${rf.mae}`, label: "Digital Twin error (MAE)", detail: "Random Forest, Chapter 7" },
+];
+const chapters = [
+  { id: "approach", label: "The problem and the approach" },
+  { id: "ch3", label: "3. Static power coordination" },
+  { id: "ch4", label: "4. Fuzzy Reinforcement Learning" },
+  { id: "ch5", label: "5. Sequential CC-CV charging" },
+  { id: "ch6", label: "6. Grid, traction and PV control" },
+  { id: "ch7", label: "7. Physical protection" },
+  { id: "validation", label: "Validation summary" },
+  { id: "papers", label: "Related publications" },
+];
+---
+<CaseStudy
+  pageTitle="Doctoral research: HESS protection"
+  description="Dual-layered electrical and physical protection framework for battery–supercapacitor Hybrid Energy Storage Systems in electric vehicles."
+  kicker="Ph.D. thesis, Department of EEE, BITS Pilani, Hyderabad Campus (2026)"
+  title={researchThreads[0].title}
+  subtitle="Intelligent Protection and Safeguarding of Battery–Supercapacitor Hybrid Energy Storage Systems for Electric Vehicles"
+  lead="Supervised by Prof. Alivelu Manga Parimi (EEE), with co-supervision by Prof. Sandip S. Deshmukh (ME) and Prof. Parikshit Sahatiya (EEE). Initially supported by DRDO's Centre for Advanced Systems (CAS), Hyderabad, through the DRDO-CARS project."
+  stats={stats}
+  chapters={chapters}
+  vt="vt-hess"
+  next={{ href: "/research/component-digital-twin", title: researchThreads[1].title }}
+>
+  <section class="chapter" id="approach">
+    <h2>The problem and the approach</h2>
+    <h3>Internal electrical protection (Chapters 3–6)</h3>
+    <p>
+      Keeps the low cost and simplicity of a passive 12.8&nbsp;V, 6.05&nbsp;Ah lithium iron phosphate
+      (LFP) battery and 8&nbsp;V, 10&nbsp;F supercapacitor topology. Supervisory power coordination,
+      Fuzzy Reinforcement Learning (Fuzzy-RL), sequential constant-current, constant-voltage (CC-CV)
+      charging and a unified controller for grid-to-vehicle (G2V), vehicle-to-grid (V2G), traction and
+      photovoltaic (PV) operation add protection without extra converters.
+    </p>
+    <p>
+      Each controller is tested in simulation and on Hardware-in-the-Loop (HIL) rigs, where the
+      controller runs on real hardware against a simulated or physical plant. SOC is the state of
+      charge of the battery or supercapacitor.
+    </p>
+    <h3>External physical safeguarding (Chapter 7)</h3>
+    <p>
+      ROCASIN, an NBR-based rocket case insulation rubber, shields the cells from vibration, shock,
+      humidity and heat flux. A <a href="/research/component-digital-twin">component Digital Twin</a>{" "}
+      monitors its health and raises Safe, Caution or Danger states.
+    </p>
+  </section>
+
+  <section class="chapter" id="ch3">
+    <h2><span class="chapter-no">Chapter 3.</span>Static power coordination</h2>
+    <p>
+      The passive topology shares current by circuit dynamics alone, so transient loads overload one
+      element. A supervisory controller limits current at 6 A and prevents overcharging and
+      over-discharging without adding power-electronic converters. It was validated in simulation and
+      on a dSPACE RTI 1202 MicroLabBox.
+    </p>
+  </section>
+
+  <section class="chapter" id="ch4">
+    <h2><span class="chapter-no">Chapter 4.</span>Fuzzy Reinforcement Learning</h2>
+    <p>
+      A rule-based fuzzy layer is combined with tabular Q-learning over 10 discrete load-current
+      states and 21 discrete current corrections, with learning rate α = 0.1 and discount factor
+      γ = 0.95. The agent updates its action values with the standard Q-learning rule.
+    </p>
+  <Equation tex={"Q(s_t,a_t) \\leftarrow Q(s_t,a_t) + \\alpha\\left[r_t + \\gamma \\max_{a'} Q(s_{t+1},a') - Q(s_t,a_t)\\right]"} label="4.11" />
+    <Figure
+      number="1"
+      title="Energy-management efficiency from the passive topology to Fuzzy-RL control."
+      svg={efficiencyChart()}
+      svgNarrow={efficiencyChart(true)}
+      alt="Horizontal bar chart. Passive topology 77.69 percent, standalone fuzzy 88.586 percent, Fuzzy-RL 100 percent in simulation and 97.34 percent in hardware-in-the-loop."
+      source="Thesis Chapter 4. Simulation reaches 100% under ideal conditions; 97.34% is the average on dSPACE hardware."
+      legend={legendEff}
+      table={{
+        head: ["Configuration", "Platform", "Efficiency (%)"],
+        rows: eff.map((d) => [d.label, d.platform, d.value]),
+      }}
+    />
+    <p>
+      The controller also lowers the battery's share of the transient current from 41.23% to 31.09%,
+      which reduces battery stress.
+    </p>
+  </section>
+
+  <section class="chapter" id="ch5">
+    <h2><span class="chapter-no">Chapter 5.</span>Sequential CC-CV charging</h2>
+    <p>
+      Charging the battery and supercapacitor in sequence removes back-charging between them and the
+      50% undercharge of the supercapacitor seen in the conventional passive topology. The
+      controller was simulated in MATLAB/Simulink 2023b and validated in real time on a dSPACE RTI
+      1202 MicroLabBox; both give the same charging times. The passive baseline comes from
+      simulation.
+    </p>
+  <Figure
+      number="2"
+      title="Time to full state of charge, passive topology versus the proposed controller."
+      svg={chargingChart()}
+      svgNarrow={chargingChart(true)}
+      alt="Two dumbbell charts, one per component. Battery 200 seconds reduced to 70 seconds. Supercapacitor 10 seconds reduced to 0.15 seconds."
+      source="Thesis Chapter 5, Table 5.1. Proposed controller: simulation and dSPACE hardware-in-the-loop agree. Passive baseline: simulation."
+      legend={legendCharge}
+      table={{
+        head: ["Component", "Passive (s)", "Proposed (s)"],
+        rows: results.charging.map((d) => [d.component, d.before, d.after]),
+      }}
+    />
+  </section>
+
+  <section class="chapter" id="ch6">
+    <h2><span class="chapter-no">Chapter 6.</span>Unified G2V, V2G, traction and PV control</h2>
+    <p>
+      A surrogate reinforcement learning controller coordinates the storage across grid-to-vehicle,
+      vehicle-to-grid, traction and PV-integrated operation. It was implemented on an ESP32 with the
+      ThingSpeak cloud platform for hardware validation. Each mode is compared with its baseline
+      before reinforcement learning; in grid-to-vehicle mode that baseline is a rule-based controller
+      built in MATLAB Stateflow.
+    </p>
+  <Figure
+      number="3"
+      title="Efficiency by operating mode, baseline versus the proposed RL controller."
+      svg={modeChart()}
+      svgNarrow={modeChart(true)}
+      alt="Grouped bar chart. G2V 68 to 84 percent. V2G 62 to 94 percent. EV traction 80 to 95 percent. PV-integrated 66 to 97 percent."
+      source="Thesis abstract and Chapter 6. Values are rounded as reported in the abstract."
+      legend={legendMode}
+      table={{
+        head: ["Mode", "Baseline (%)", "Proposed (%)"],
+        rows: results.modeEfficiency.map((d) => [d.mode, d.baseline, d.proposed]),
+      }}
+    />
+  </section>
+
+  <section class="chapter" id="ch7">
+    <h2><span class="chapter-no">Chapter 7.</span>Physical protection and Digital Twin</h2>
+    <p>
+      The casing material was characterised by dynamic mechanical analysis and modelled with a
+      Random Forest regressor that drives a component Digital Twin. The full method and the
+      eight-model benchmark are on the <a href="/research/component-digital-twin">Digital Twin page</a>.
+    </p>
+  </section>
+
+  <section class="chapter" id="validation">
+    <h2>Validation summary</h2>
+  <div class="table-wrap" role="region" aria-label="Validation summary table" tabindex="0">
+  <table>
+    <thead>
+      <tr><th scope="col">Module</th><th scope="col">Validation platform</th><th scope="col">Baseline</th><th scope="col">Proposed result</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Static power coordination (Ch. 3)</td>
+        <td>MATLAB/Simulink and dSPACE RTI 1202</td>
+        <td>Unregulated 1.85 A / 2.462 A transient split</td>
+        <td>6 A current limiting; matching hardware and simulation results</td>
+      </tr>
+      <tr>
+        <td>Fuzzy-RL control (Ch. 4)</td>
+        <td>dSPACE RTI 1202 MicroLabBox HIL</td>
+        <td>77.69% passive, 88.586% standalone fuzzy</td>
+        <td>100% simulation, 97.34% average HIL; battery transient share 41.23% to 31.09%</td>
+      </tr>
+      <tr>
+        <td>Sequential CC-CV charging (Ch. 5)</td>
+        <td>MATLAB/Simulink 2023b and dSPACE RTI 1202 HIL</td>
+        <td>200 s battery, 10 s supercapacitor (50% undercharge)</td>
+        <td>70 s battery, 0.15 s supercapacitor (99–100% SOC on dSPACE)</td>
+      </tr>
+      <tr>
+        <td>Grid, traction and PV control (Ch. 6)</td>
+        <td>ESP32 with ThingSpeak</td>
+        <td>62% to 80% efficiency before RL control (G2V baseline is the Stateflow controller)</td>
+        <td>84% G2V, 94% V2G, 95% traction, 97% PV-integrated</td>
+      </tr>
+      <tr>
+        <td>Component Digital Twin (Ch. 7)</td>
+        <td>DMA, −140 °C to 100 °C, and Python</td>
+        <td>No degradation model for the casing</td>
+        <td>MAE 0.0258; twin synchronisation error 0.0013 to 0.0088</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+  </section>
+
+  <section class="chapter" id="papers">
+    <h2>Related publications</h2>
+    <ul class="plain-list">
+      {relatedPapers.map((p) => (
+        <li>
+          <a href={`/publications#pub-${p.id}`}>{p.title}</a>
+          <span class="meta">
+            {" "}
+            <em>{p.venue}</em>, {p.year}{p.status !== "published" && <>, {p.status.replace("-", " ")}</>}
+          </span>
+        </li>
+      ))}
+    </ul>
+    <p><a href="/publications">Full list with DOIs and BibTeX</a></p>
+  </section>
+</CaseStudy>

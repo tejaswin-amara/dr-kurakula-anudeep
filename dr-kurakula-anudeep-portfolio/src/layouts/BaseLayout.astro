@@ -1,0 +1,211 @@
+---
+import "../styles/fonts.css";
+import "../styles/global.css";
+import displayUrl from "@fontsource-variable/fraunces/files/fraunces-latin-soft-normal.woff2?url";
+import textUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import SchematicSymbol from "../components/SchematicSymbol.astro";
+import profile from "../data/profile.json";
+import { nav } from "../lib/site";
+
+interface Props {
+  title: string;
+  description?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Keep the page out of search results (404). */
+  noindex?: boolean;
+}
+
+const { title, description = profile.headline, jsonLd, noindex = false } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const canonical = new URL(currentPath, Astro.site).href;
+const fullTitle = `${title} | ${profile.name}`;
+const ogImage = new URL("/og.png", Astro.site).href;
+const ogAlt = `${profile.name}: research on hybrid energy storage, intelligent control and Digital Twins`;
+// BreadcrumbList for every page below the home page, built from the URL segments and the nav labels.
+const segments = currentPath.split("/").filter(Boolean);
+const crumbs = segments.map((_, i) => {
+  const path = `/${segments.slice(0, i + 1).join("/")}`;
+  const known = nav.find((n) => n.href === path);
+  const name = i === segments.length - 1 ? title : (known?.label ?? segments[i]);
+  return { path, name };
+});
+const breadcrumbLd =
+  !noindex && crumbs.length > 0
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [{ path: "/", name: "Home" }, ...crumbs].map((c, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: c.name,
+          item: new URL(c.path, Astro.site).href,
+        })),
+      }
+    : null;
+const allLd = [...(jsonLd ? [jsonLd].flat() : []), ...(breadcrumbLd ? [breadcrumbLd] : [])];
+const jsonLdText = allLd.length ? JSON.stringify(allLd).replace(/</g, "\\u003c") : null;
+// The "Dr." prefix is dropped on narrow headers (CSS), so the brand fits next to all five nav items.
+const hasTitle = /^Dr\.\s+/.test(profile.name);
+const shortName = profile.name.replace(/^Dr\.\s+/, "");
+const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f5f7f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1617" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href={displayUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textUrl} as="font" type="font/woff2" crossorigin />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <title>{fullTitle}</title>
+    {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/" translate="no" aria-current={currentPath === "/" ? "page" : undefined}>
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
+            <circle class="brand-ring" cx="11" cy="11" r="5" />
+            <path class="brand-wire" d="M11 0v6M11 16v6" />
+          </svg>
+          <span class="brand-name">{hasTitle && <span class="brand-prefix">Dr. </span>}{shortName}</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          {nav.map((item) => (
+            <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+              {item.label}
+              {isCurrent(item.href) && <span class="nav-pip" aria-hidden="true" />}
+            </a>
+          ))}
+        </nav>
+        <a class="btn btn-small header-cv" href="/cv" aria-current={isCurrent("/cv") ? "page" : undefined}>CV</a>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <slot name="hero" />
+      <slot />
+      <slot name="end" />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <p class="footer-id">
+          <SchematicSymbol kind="ground" size={28} />
+          <span><strong translate="no">{profile.name}</strong>, {profile.role}, {profile.institution}</span>
+        </p>
+        <ul class="footer-links">
+          <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+          <li><a href={profile.orcidUrl}>ORCID {profile.orcid}</a></li>
+          <li><a href={profile.linkedinUrl}>LinkedIn</a></li>
+          <li><a href="/accessibility">Accessibility</a></li>
+        </ul>
+      </div>
+    </footer>
+    <script>
+      // Motion that answers the signal: nodes flash as the trace reaches them, the ground receives it,
+      // probe readouts count up once. All of it is skipped when reduced motion is requested.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+        // Nodes: one flash when a mark first crosses the reading line (marks already above it at load stay quiet)
+        const marks = document.querySelectorAll<HTMLElement>(".node > .node-mark");
+        if (marks.length) {
+          let armed = false;
+          const nodeIO = new IntersectionObserver(
+            (entries) => {
+              for (const e of entries) {
+                if (!e.isIntersecting) continue;
+                if (armed) e.target.classList.add("is-hit");
+                nodeIO.unobserve(e.target);
+              }
+              armed = true;
+            },
+            { rootMargin: "0px 0px -55% 0px" },
+          );
+          for (const m of marks) nodeIO.observe(m);
+        }
+
+        const countUp = (el: HTMLElement) => {
+          const text = (el.textContent ?? "").trim();
+          const nums = text.match(/\d[\d,]*(?:\.\d+)?/g);
+          if (!nums || nums.length !== 1) return;
+          const raw = nums[0];
+          const target = Number.parseFloat(raw.replace(/,/g, ""));
+          if (!Number.isFinite(target) || target === 0) return;
+          const at = text.indexOf(raw);
+          const pre = text.slice(0, at);
+          const post = text.slice(at + raw.length);
+          const decimals = raw.includes(".") ? raw.split(".")[1].length : 0;
+          const group = raw.includes(",");
+          const fmt = (v: number) =>
+            pre +
+            v.toLocaleString("en-US", {
+              minimumFractionDigits: decimals,
+              maximumFractionDigits: decimals,
+              useGrouping: group,
+            }) +
+            post;
+          // The real value stays in the DOM (read by screen readers, holds the layout); a visual copy counts on top.
+          const final = document.createElement("span");
+          final.className = "sv-final";
+          final.textContent = text;
+          const live = document.createElement("span");
+          live.className = "sv-live";
+          live.setAttribute("aria-hidden", "true");
+          live.textContent = fmt(0);
+          el.replaceChildren(final, live);
+          const t0 = performance.now();
+          const step = (now: number) => {
+            const t = Math.min(1, (now - t0) / 900);
+            live.textContent = fmt(target * (1 - (1 - t) ** 3));
+            if (t < 1) requestAnimationFrame(step);
+            else el.replaceChildren(text);
+          };
+          requestAnimationFrame(step);
+        };
+
+        const stats = document.querySelectorAll<HTMLElement>(".stat");
+        const ground = document.querySelector<SVGElement>(".footer-id .symbol");
+        for (const s of stats) s.classList.add("is-armed");
+        const viewIO = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              viewIO.unobserve(e.target);
+              if (e.target === ground) {
+                ground.classList.add("is-live");
+              } else {
+                e.target.classList.add("is-read");
+                const v = e.target.querySelector<HTMLElement>(".stat-value");
+                if (v) countUp(v);
+              }
+            }
+          },
+          { threshold: 0.6 },
+        );
+        for (const s of stats) viewIO.observe(s);
+        if (ground) viewIO.observe(ground);
+      }
+    </script>
+  </body>
+</html>

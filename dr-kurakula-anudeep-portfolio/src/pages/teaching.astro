@@ -1,0 +1,110 @@
+---
+import profile from "../data/profile.json";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const kadapaRecognition = profile.recognition.filter(
+  (r) => r.kind === "grant" || r.kind === "student",
+);
+---
+
+<BaseLayout
+  title="Teaching and mentoring"
+  description="Courses taught and assisted, the Embedded Systems and IoT research group at KL University, and student mentoring."
+>
+  <header class="scope-panel page-head" slot="hero">
+    <div class="wrap">
+      <h1>Teaching and mentoring</h1>
+      <p class="lead">
+        Faculty teaching in Kadapa, ten semesters as a teaching assistant at BITS Pilani, and now head
+        of the Embedded Systems and IoT research group at KL University, Hyderabad Campus.
+      </p>
+    </div>
+  </header>
+
+  <div class="wrap page">
+    <div class="traced">
+      <section class="node" aria-labelledby="courses-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="courses-heading">Courses assisted at BITS Pilani, Hyderabad Campus</h2>
+          <p>Teaching assistant during the Ph.D., September 2021 to July 2026.</p>
+        </div>
+        <div class="table-wrap" role="region" aria-label="Courses assisted at BITS Pilani" tabindex="0">
+          <table>
+            <thead>
+              <tr><th scope="col">Course</th><th scope="col">Code</th><th scope="col">Semesters</th></tr>
+            </thead>
+            <tbody>
+              {profile.teachingAssistantCourses.map((c) => (
+                <tr><td>{c.course}</td><td><code>{c.code}</code></td><td>{c.terms}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="node" id="group" aria-labelledby="group-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="group-heading">Embedded Systems and IoT research group</h2>
+          <p>
+            Department of Electronics and Communication Engineering, KL University, Hyderabad Campus.
+            The group works on AI-enabled IoT, edge intelligence and energy harvesting.
+          </p>
+        </div>
+        <p class="measure">Four papers by students in the group were accepted at IEEE and Springer conferences in 2026.</p>
+      </section>
+
+      <section class="node" id="faculty" aria-labelledby="faculty-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="faculty-heading">Earlier faculty teaching, Kadapa</h2>
+          <p>Assistant Professor in Electronics and Communication Engineering, 2020 to 2021.</p>
+        </div>
+        <div class="table-wrap" role="region" aria-label="Courses taught as faculty" tabindex="0">
+          <table>
+            <thead>
+              <tr><th scope="col">Course</th><th scope="col">Institution</th><th scope="col">Year</th></tr>
+            </thead>
+            <tbody>
+              {profile.facultyCourses.map((c) => (
+                <tr><td>{c.course}</td><td>{c.institution}</td><td>{c.period}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="two-col after-grid">
+          {kadapaRecognition.map((r) => (
+            <div class="recog-item">
+              <h3>{r.amount ? `${r.title} (${r.amount})` : r.title}</h3>
+              <p class="meta">{r.detail}.</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="node" id="join" aria-labelledby="join-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="join-heading">Prospective students and collaborators</h2>
+          <p>Undergraduate and postgraduate students interested in thesis projects or joint papers are welcome to get in touch about:</p>
+        </div>
+        <ul class="plain-list measure">
+          <li>Battery–supercapacitor Hybrid Energy Storage Systems and EV power management</li>
+          <li>Reinforcement learning and adaptive control validated on embedded HIL platforms</li>
+          <li>Component-level Digital Twins and predictive maintenance for industrial or defence hardware</li>
+          <li>Low-power edge AI, multi-sensor IoT, and hybrid energy harvesting</li>
+        </ul>
+        <p><a class="btn btn-primary" href={`mailto:${profile.email}`}>Email about a project</a></p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import { reveal } from "../lib/inview";
+
+    // Course rows reveal with a very short stagger; the two recognition items get an accent sweep.
+    reveal(".node > .table-wrap", { stagger: "tbody tr", threshold: 0.15 });
+    reveal(".recog-item", { threshold: 0.8 });
+  </script>
+</BaseLayout>

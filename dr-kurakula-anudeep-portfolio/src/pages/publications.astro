@@ -1,0 +1,187 @@
+---
+import { getCollection } from "astro:content";
+import RefList from "../components/RefList.astro";
+import profile from "../data/profile.json";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { sortPublicationsDesc } from "../lib/bibtex";
+import { patentsLd, publicationsLd, thesisLd } from "../lib/jsonld";
+import { listedPublications } from "../lib/publications";
+
+const publications = sortPublicationsDesc(await listedPublications());
+const patents = (await getCollection("patents")).map((entry) => entry.data);
+
+const site = Astro.site ?? "https://example.com";
+const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profile, site)].filter(
+  (x): x is Record<string, unknown> => x !== null,
+);
+---
+
+<BaseLayout
+  jsonLd={jsonLd}
+  title="Publications and patents"
+  description="Peer-reviewed journal articles, IEEE and Springer conference papers, best paper awards, and Indian patents by Dr. Kurakula Anudeep."
+>
+  <header class="scope-panel page-head" slot="hero">
+    <div class="wrap">
+      <h1>Publications and patents</h1>
+      <p class="lead">
+        Journal articles, conference papers and Indian patents on hybrid energy storage, Digital Twins,
+        intelligent control and embedded systems.
+      </p>
+    </div>
+  </header>
+
+  <div class="wrap page">
+    <div class="traced">
+      <section class="node" id="patents" aria-labelledby="patents-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head"><h2 id="patents-heading">Patents</h2></div>
+        <div class="certs">
+          {patents.map((patent) => (
+            <article class="cert">
+              <span class:list={["stamp", patent.status === "granted" ? "stamp-granted" : "stamp-filed"]}>
+                <span class="sr-only">status: </span>{patent.status === "granted" ? "Granted" : "Filed"}
+              </span>
+              <h3>{patent.title}</h3>
+              <p class="meta">
+                {patent.grantYear ? `Filed ${patent.year}, granted ${patent.grantYear}` : `Filed ${patent.year}`}.
+                Application No. {patent.applicationNo}{patent.grantNo && <>, Grant No. {patent.grantNo}</>}
+              </p>
+              <p>{patent.summary}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="node" id="papers" aria-labelledby="papers-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head"><h2 id="papers-heading">Journal and conference papers ({publications.length})</h2></div>
+        <div class="filter-bar no-print" role="region" aria-label="Filter publications">
+          <div class="seg">
+            <button type="button" class="btn filter-btn" data-filter="all" aria-pressed="true">All ({publications.length})</button>
+            <button type="button" class="btn filter-btn" data-filter="journal" aria-pressed="false">Journals</button>
+            <button type="button" class="btn filter-btn" data-filter="conference" aria-pressed="false">Conferences</button>
+            <button type="button" class="btn filter-btn" data-filter="award" aria-pressed="false">Award-winning</button>
+          </div>
+          <div class="search-field">
+            <label for="pub-search">Search papers</label>
+            <input id="pub-search" type="search" placeholder="Keyword, venue or year…" autocomplete="off" />
+          </div>
+        </div>
+        <p id="pub-status" class="meta" aria-live="polite"></p>
+        <div id="pub-list">
+          <RefList pubs={publications} actions />
+        </div>
+        <p id="pub-empty" class="meta" hidden>No papers match. Clear the search box or choose All.</p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import { buildFilterQuery, matchesFilter } from '../lib/bibtex';
+    import { reveal } from '../lib/inview';
+
+    // The patent stamps land and each year heading draws its rule the first time they are seen.
+    reveal('.cert', { threshold: 0.6 });
+    reveal('.ref-year', { threshold: 0.05 });
+
+    // Filter state lives in the URL (?type=journal&q=twin) so it survives refresh and sharing.
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.pub-card'));
+    const search = document.getElementById('pub-search') as HTMLInputElement;
+    const status = document.getElementById('pub-status') as HTMLElement;
+    const emptyMsg = document.getElementById('pub-empty') as HTMLElement;
+    const params = new URLSearchParams(location.search);
+    let activeFilter = params.get('type') ?? 'all';
+    if (!buttons.some((b) => b.dataset.filter === activeFilter)) activeFilter = 'all';
+    search.value = params.get('q') ?? '';
+
+    // Filter changes animate with the View Transitions API where supported and motion is allowed.
+    // Items carry view-transition names only while that transition runs (class on <html>).
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    function animated(update: () => void) {
+      if (!document.startViewTransition || calm.matches) return update();
+      const root = document.documentElement;
+      root.classList.add('vt-filtering');
+      const transition = document.startViewTransition(update);
+      transition.finished.finally(() => root.classList.remove('vt-filtering'));
+    }
+
+    function apply(syncUrl: boolean) {
+      let shown = 0;
+      for (const card of cards) {
+        card.hidden = !matchesFilter(
+          {
+            type: card.dataset.type ?? '',
+            award: card.dataset.award === 'true',
+            search: card.dataset.search ?? '',
+          },
+          activeFilter,
+          search.value,
+        );
+        if (!card.hidden) shown += 1;
+      }
+      // Hide a year whose papers are all filtered out.
+      for (const year of document.querySelectorAll<HTMLElement>('.ref-year')) {
+        year.hidden = !year.querySelector('.pub-card:not([hidden])');
+      }
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === activeFilter));
+      emptyMsg.hidden = shown > 0;
+      status.textContent = `${shown} of ${cards.length} papers shown`;
+
+      // Rewrite the URL only when the filter state differs from it, and keep the hash.
+      if (!syncUrl) return;
+      const qs = buildFilterQuery(activeFilter, search.value);
+      const target = location.pathname + (qs ? `?${qs}` : '') + location.hash;
+      if (target !== location.pathname + location.search + location.hash) {
+        history.replaceState(null, '', target);
+      }
+    }
+
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        activeFilter = b.dataset.filter ?? 'all';
+        animated(() => apply(true));
+      });
+    }
+    search.addEventListener('input', () => apply(true));
+    apply(false);
+
+    // A link to one paper (#pub-<id>) or to the patents (#patents): make sure it is in view once the list is built.
+    const hashTarget = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (hashTarget) {
+      const reveal = () => {
+        const r = hashTarget.getBoundingClientRect();
+        if (r.top < 0 || r.top > innerHeight * 0.6) hashTarget.scrollIntoView({ block: 'start' });
+      };
+      requestAnimationFrame(reveal);
+      addEventListener('pageshow', () => requestAnimationFrame(reveal), { once: true });
+    }
+
+    const copyLabel = 'Copy BibTeX';
+    for (const copyBtn of document.querySelectorAll<HTMLButtonElement>('.copy-bibtex-btn')) {
+      let timer: number | undefined;
+      copyBtn.addEventListener('click', async () => {
+        let message = 'BibTeX copied to the clipboard.';
+        let label = 'Copied';
+        try {
+          await navigator.clipboard.writeText(copyBtn.dataset.bibtex ?? '');
+        } catch {
+          message = 'Could not copy. Select the DOI page and use its citation export instead.';
+          label = 'Copy failed';
+        }
+        status.textContent = message;
+        copyBtn.textContent = label;
+        // Restart the confirmation animation on repeat clicks.
+        copyBtn.classList.remove('is-copied', 'is-failed');
+        void copyBtn.offsetWidth;
+        copyBtn.classList.add(label === 'Copied' ? 'is-copied' : 'is-failed');
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          copyBtn.textContent = copyLabel;
+          copyBtn.classList.remove('is-copied', 'is-failed');
+        }, 2500);
+      });
+    }
+  </script>
+</BaseLayout>

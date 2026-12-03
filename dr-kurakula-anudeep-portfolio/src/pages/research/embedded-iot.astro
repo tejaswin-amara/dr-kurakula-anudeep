@@ -1,0 +1,82 @@
+---
+import { getCollection } from "astro:content";
+import CaseStudy from "../../layouts/CaseStudy.astro";
+import { researchThreads } from "../../lib/site";
+
+const patent = (await getCollection("patents"))
+  .map((e) => e.data)
+  .find((p) => p.status === "granted");
+const stats = [
+  { value: "4", label: "Embedded platforms", detail: "Raspberry Pi, STM32, Arduino, ESP32" },
+  { value: "8", label: "Regression models compared", detail: "DRDO-CARS project, Python" },
+  {
+    value: patent?.grantNo ?? "",
+    label: "Granted patent",
+    detail: "Digital Twin for health monitoring",
+  },
+  {
+    value: "4",
+    label: "Student papers, 2026",
+    detail: "Accepted at IEEE and Springer conferences",
+  },
+];
+const chapters = [
+  { id: "drdo", label: "Defence asset health monitoring" },
+  { id: "prototypes", label: "Earlier prototypes" },
+  { id: "group", label: "Research group at KL University" },
+];
+---
+<CaseStudy
+  pageTitle="Embedded systems and IoT"
+  description="Embedded multi-sensor platforms, defence asset health monitoring, and the Embedded Systems and IoT research group at KL University."
+  kicker="Research thread: Embedded systems and IoT"
+  title={researchThreads[2].title}
+  lead="Sensing, acquisition and data-driven modelling on small hardware, from a defence health-monitoring project to the student work now led at KL University."
+  stats={stats}
+  chapters={chapters}
+  vt="vt-iot"
+  next={{ href: "/research/hess-protection", title: researchThreads[0].title }}
+>
+  <section class="chapter" id="drdo">
+    <h2>Defence asset health monitoring (DRDO-CARS, 2022–2023)</h2>
+        <p>
+        From January 2022 to July 2023 Dr. Anudeep was a Junior Research Fellow on the DRDO-CARS
+        project "Design and Development of a Multi Sensor System for Health Monitoring of Defence Stored
+        Article", sponsored by DRDO's Centre for Advanced Systems (CAS), Hyderabad. The principal
+        investigator was Prof. Sandip S. Deshmukh, with Prof. Alivelu Manga Parimi and Prof. Parikshit
+        Sahatiya as co-principal investigators.
+      </p>
+      <p>
+        He built multi-sensor acquisition nodes on Raspberry Pi, STM32 NucleoL432KC, Arduino and ESP32
+        boards in Embedded C. Eight regression models were trained and compared in Python: linear and
+        polynomial regression, support vector machine (SVM), long short-term memory network (LSTM),
+        artificial neural network (ANN), XGBoost, Decision Tree and Random Forest.
+      </p>
+      {patent && (
+        <p>
+          The project led to a co-invented patent, <em>{patent.title}</em> (Application No.
+          {" "}{patent.applicationNo}, filed {patent.year}; Grant No. {patent.grantNo}{patent.grantYear && `, granted ${patent.grantYear}`}).
+        </p>
+      )}
+  </section>
+
+  <section class="chapter" id="prototypes">
+    <h2>Earlier prototypes</h2>
+    <ul class="plain-list">
+      <li>Intelligent irrigation monitoring with Raspberry Pi, GSM and Python (2020–2021).</li>
+      <li>Remaining-useful-life prediction for solar panels with ARIMA time-series modelling (2021).</li>
+      <li>A student team guided to All India First Prize for a smart medication reminder concept (2021).</li>
+    </ul>
+  </section>
+
+  <section class="chapter" id="group">
+    <h2>Embedded Systems and IoT research group, KL University</h2>
+        <p>
+        Since July 2026 he has headed the Embedded Systems and IoT Cohort and Research Group in the
+        Department of Electronics and Communication Engineering. The group works on AI-enabled IoT,
+        edge intelligence and energy harvesting. Four conference papers from the group were accepted
+        in 2026.
+      </p>
+      <p><a href="/teaching#join">Prospective students and collaborators</a></p>
+  </section>
+</CaseStudy>

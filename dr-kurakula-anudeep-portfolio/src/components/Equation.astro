@@ -1,0 +1,32 @@
+---
+import katex from "katex";
+
+interface Props {
+  tex: string;
+  label: string;
+}
+const { tex, label } = Astro.props;
+// MathML output: no KaTeX CSS or fonts are shipped to the browser.
+// KaTeX sets a prime as a raised script of a small glyph; Chromium shrinks and raises it twice, so it
+// is tagged here and drawn a little larger by CSS (.eq-prime).
+const html = katex
+  .renderToString(tex, { output: "mathml", displayMode: true, throwOnError: true })
+  .replace(/<mo ([^>]*)>′<\/mo>/g, '<mo class="eq-prime" $1>′</mo>');
+---
+
+<div class="equation" role="group" aria-label={`Equation ${label}`}>
+  <div class="eq-body" data-scroll-label={`Equation ${label}, scrollable`} set:html={html} />
+  <span class="eq-label">({label})</span>
+</div>
+
+<script>
+  import { reveal } from "../lib/inview";
+  import { focusableWhenOverflowing } from "../lib/scrollable";
+
+  // A soft highlight sweeps across each equation once, as it enters view.
+  reveal(".equation", { threshold: 0.6 });
+
+  for (const el of document.querySelectorAll<HTMLElement>(".eq-body")) {
+    focusableWhenOverflowing(el, el.dataset.scrollLabel);
+  }
+</script>

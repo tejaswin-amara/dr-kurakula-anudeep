@@ -1,0 +1,58 @@
+---
+interface Props {
+  number: string;
+  title: string;
+  svg: string;
+  /** Narrow (phone) rendering of the same chart; shown below 40rem. */
+  svgNarrow?: string;
+  alt: string;
+  source: string;
+  legend?: readonly { label: string; series: 1 | 2 | 3 }[];
+  table?: { head: string[]; rows: (string | number)[][] };
+}
+const { number, title, svg, svgNarrow, alt, source, legend, table } = Astro.props;
+---
+
+<figure class="figure">
+  <figcaption><strong>Figure {number}.</strong> {title}</figcaption>
+  <div class="chart-group" role="img" aria-label={alt}>
+    <div class:list={["chart", svgNarrow && "chart-wide"]} set:html={svg} />
+    {svgNarrow && <div class="chart chart-narrow" set:html={svgNarrow} />}
+  </div>
+  {legend && (
+    <ul class="legend" aria-label="Legend">
+      {legend.map((item) => (
+        <li><span class={`swatch swatch-${item.series}`}></span>{item.label}</li>
+      ))}
+    </ul>
+  )}
+  {table && (
+    <details>
+      <summary>View data as a table</summary>
+      <div class="table-wrap" data-scroll-label={`Data for figure ${number}, scrollable`}>
+      <table>
+        <caption class="sr-only">Data for figure {number}</caption>
+        <thead><tr>{table.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>
+          {table.rows.map((r) => (
+            <tr>{r.map((c, i) => (i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>))}</tr>
+          ))}
+        </tbody>
+      </table>
+      </div>
+    </details>
+  )}
+  <p class="meta source">Source: {source}</p>
+</figure>
+
+<script>
+  import { reveal } from "../lib/inview";
+  import { focusableWhenOverflowing } from "../lib/scrollable";
+
+  // Marks grow and pop in sequence the first time a figure enters view.
+  reveal(".figure", { threshold: 0.25 });
+
+  for (const el of document.querySelectorAll<HTMLElement>(".table-wrap[data-scroll-label]")) {
+    focusableWhenOverflowing(el, el.dataset.scrollLabel);
+  }
+</script>

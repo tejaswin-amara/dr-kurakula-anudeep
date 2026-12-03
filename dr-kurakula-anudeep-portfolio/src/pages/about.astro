@@ -1,0 +1,117 @@
+---
+import { getCollection } from "astro:content";
+import Monogram from "../components/Monogram.astro";
+import profile from "../data/profile.json";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { byStartDesc, cvPdfPath } from "../lib/site";
+
+const experience = byStartDesc((await getCollection("experience")).map((entry) => entry.data));
+---
+
+<BaseLayout
+  title="About"
+  description="Biography, appointments, education and technical skills of Dr. Kurakula Anudeep."
+>
+  <header class="scope-panel page-head" slot="hero">
+    <div class="wrap">
+      <p class="kicker">About</p>
+      <h1>Researcher in energy storage, control and Digital Twins</h1>
+      <p class="lead">{profile.role}, {profile.institution}.</p>
+    </div>
+  </header>
+
+  <div class="wrap page">
+    <div class="traced">
+      <section class="node" aria-labelledby="bio-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="about-head">
+          <Monogram />
+          <div>
+            <h2 id="bio-heading">Biography</h2>
+            {profile.biography.split("\n\n").map((para) => <p class="measure">{para}</p>)}
+            <h3>Research interests</h3>
+            <ul class="tag-list">
+              {profile.researchInterests.map((r) => <li class="tag">{r}</li>)}
+            </ul>
+            <div class="button-row after-grid">
+              <a class="btn btn-primary" href={cvPdfPath} download>Download CV (PDF)</a>
+              <a class="btn" href="/cv">View CV</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="node" aria-labelledby="appointments-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head"><h2 id="appointments-heading">Appointments</h2></div>
+        <ol class="timeline">
+          {experience.map((item) => (
+            <li>
+              <p class="when">{item.period}</p>
+              <div>
+                <h3>{item.role}</h3>
+                <p class="meta">{item.institution}, {item.department}, {item.location}</p>
+                <ul>
+                  {item.highlights.map((h) => <li>{h}</li>)}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="node" aria-labelledby="education-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head"><h2 id="education-heading">Education</h2></div>
+        <ol class="timeline">
+          {profile.education.map((edu) => (
+            <li>
+              <p class="when">{edu.period}</p>
+              <div>
+                <h3>{edu.degree}</h3>
+                <p class="meta">{edu.institution}, {edu.grade}</p>
+                {edu.thesis && <p>Thesis: <em>{edu.thesis}</em></p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="node" id="courses" aria-labelledby="courses-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="courses-heading">Courses and certifications</h2>
+          <p>Online courses completed alongside teaching and research.</p>
+        </div>
+        <ul class="course-list">
+          {profile.courses.map((c) => (
+            <li>
+              <span class="course-title">{c.title}</span>
+              <span class="meta">{c.provider}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="node" aria-labelledby="stack-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head"><h2 id="stack-heading">Laboratory and technical skills</h2></div>
+        <dl class="stack">
+          {profile.technicalStack.map((g) => (
+            <>
+              <dt>{g.group}</dt>
+              <dd>{g.items.join(", ")}</dd>
+            </>
+          ))}
+        </dl>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import { reveal } from "../lib/inview";
+
+    // Research-interest chips light in sequence once.
+    reveal(".about-head .tag-list", { stagger: ".tag", threshold: 0.6 });
+  </script>
+</BaseLayout>

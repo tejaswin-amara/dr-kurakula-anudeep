@@ -1,0 +1,11 @@
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      glob: "*.{js,mjs,ts,astro,json,jsonc,css}"
+      run: npx biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+    tests:
+      run: npx vitest run
+    gitleaks:
+      # CI always runs gitleaks; locally the hook runs it when the binary is installed.
+      run: if command -v gitleaks >/dev/null 2>&1; then gitleaks protect --staged --config .gitleaks.toml; else echo "gitleaks not installed, skipped (CI runs it)"; fi

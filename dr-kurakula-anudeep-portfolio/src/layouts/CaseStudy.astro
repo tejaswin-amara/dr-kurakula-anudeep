@@ -1,0 +1,102 @@
+---
+// Research case study: instrument-panel header with probe readouts, then a sticky chapter rail
+// beside the chapters. The rail's current chapter is tracked by a small script (CSP-hashed).
+import SchematicSymbol from "../components/SchematicSymbol.astro";
+import StatTile from "../components/StatTile.astro";
+import { researchThreads } from "../lib/site";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  /** Short thread title (the h1). */
+  title: string;
+  /** Full thesis or paper title, shown smaller under the h1. */
+  subtitle?: string;
+  pageTitle: string;
+  description: string;
+  kicker: string;
+  lead: string;
+  stats: { value: string; label: string; detail?: string }[];
+  chapters: { id: string; label: string }[];
+  next?: { href: string; title: string };
+  /** View-transition name shared with this thread's title on the home and research pages. */
+  vt?: string;
+}
+const { title, subtitle, pageTitle, description, kicker, lead, stats, chapters, next, vt } =
+  Astro.props;
+const thread = researchThreads.find((t) => t.vt === vt);
+---
+
+<BaseLayout title={pageTitle} description={description}>
+  <header class="scope-panel page-head case-head" slot="hero">
+    <div class="wrap head-split">
+      <div class="case-head-text">
+        <p class="kicker">{kicker}</p>
+        <h1 class={vt}>{title}</h1>
+        {subtitle && <p class="case-sub">{subtitle}</p>}
+        <p class="lead">{lead}</p>
+      </div>
+      {thread && (
+        <div class="head-fig" aria-hidden="true">
+          <SchematicSymbol kind={thread.symbol} size={176} />
+        </div>
+      )}
+    </div>
+    <div class="wrap">
+      <ul class="stat-list" aria-label="Key results">
+        {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
+      </ul>
+    </div>
+  </header>
+
+  <div class="wrap study">
+    <nav class="rail" aria-label="Sections on this page">
+      <p>On this page</p>
+      <ol>
+        {chapters.map((c) => (
+          <li><a href={`#${c.id}`}>{c.label}</a></li>
+        ))}
+      </ol>
+    </nav>
+    <div class="study-body">
+      <slot />
+      {next && (
+        <a class="next-study" href={next.href}>
+          <span>Next research thread</span>
+          <strong>{next.title}</strong>
+        </a>
+      )}
+    </div>
+  </div>
+
+  <script>
+    import { reveal } from '../lib/inview';
+
+    // Validation and data tables: rows reveal with a very short stagger the first time the table is seen.
+    reveal('.chapter > .table-wrap', { stagger: 'tbody tr', threshold: 0.15 });
+
+    // Chapter rail: mark the last chapter whose heading is above the reading line (none above the first).
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.rail a'));
+    const chapters = links.map((a) => document.getElementById(a.getAttribute('href')?.slice(1) ?? ''));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.3;
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let current = -1;
+      chapters.forEach((el, i) => {
+        if (el && el.getBoundingClientRect().top <= line) current = i;
+      });
+      if (atEnd) current = chapters.length - 1;
+      links.forEach((a, i) => {
+        if (i === current) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    update();
+  </script>
+</BaseLayout>
