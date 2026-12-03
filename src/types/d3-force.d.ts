@@ -62,11 +62,7 @@ declare module "d3-force" {
     radius: number | ((node: NodeDatum) => number),
   ): ForceCollide<NodeDatum>;
 
-  export function forceX<NodeDatum extends SimulationNodeDatum>(
-    x: number,
-  ): ForceAxis<NodeDatum>;
+  export function forceX<NodeDatum extends SimulationNodeDatum>(x: number): ForceAxis<NodeDatum>;
 
-  export function forceY<NodeDatum extends SimulationNodeDatum>(
-    y: number,
-  ): ForceAxis<NodeDatum>;
+  export function forceY<NodeDatum extends SimulationNodeDatum>(y: number): ForceAxis<NodeDatum>;
 }
