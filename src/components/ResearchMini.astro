@@ -4,7 +4,8 @@ import "../styles/diagrams-mini.css";
 // paper in a few seconds: labelled parts, arrows, real numbers from results.json and patents.json.
 // Each figure is a small picture (icons, a gauge, bars), not a table. Two build-time layouts per figure (wide, and a vertical re-flow below 40rem) so SVG text never
 // drops under 12 px. The `mini-*` mark classes are the hooks for the triggered reveal in
-// diagrams-mini.css (the .circuit-item gets rv-in from inview.ts).
+// diagrams-mini.css (the .circuit-item gets rv-in from inview.ts). Each arrow has a `mini-pulse` twin: a
+// short bright dash that travels it once, in order, as the stages light up.
 import patents from "../data/patents.json";
 import results from "../data/results.json";
 import HealthGauge from "./diagrams/HealthGauge.astro";
@@ -90,6 +91,7 @@ const marker = (k: string) => `url(#${k}-a)`;
           <text class="md-t" x="10" y="106">supercapacitor</text>
         </g>
         <path class="md-arrow mini-link i-1" d="M132 58 H148" marker-end={marker(`${id}-w`)} />
+        <path class="mini-pulse i-1" d="M132 58 H148" pathLength="1" />
         <g class="md-block i-2">
           <rect class="md-box md-key" x="150" y="2" width="86" height="112" rx="3" />
           <MiniIcon name="chip" x={179} y={12} size={30} accent />
@@ -97,6 +99,7 @@ const marker = (k: string) => `url(#${k}-a)`;
           <text class="md-t md-b" x="193" y="83" text-anchor="middle">controller</text>
         </g>
         <path class="md-arrow mini-link i-3" d="M238 58 H254" marker-end={marker(`${id}-w`)} />
+        <path class="mini-pulse i-3" d="M238 58 H254" pathLength="1" />
         <g class="md-block i-4">
           <rect class="md-box" x="256" y="2" width="82" height="112" rx="3" />
           <MiniIcon name="car" x={261} y={14} size={22} />
@@ -132,12 +135,14 @@ const marker = (k: string) => `url(#${k}-a)`;
           <MiniIcon name="supercap" x={266} y={20} size={28} />
         </g>
         <path class="md-arrow mini-link i-1" d="M150 72 V88" marker-end={marker(`${id}-n`)} />
+        <path class="mini-pulse i-1" d="M150 72 V88" pathLength="1" />
         <g class="md-block i-2">
           <rect class="md-box md-key" x="2" y="90" width="296" height="36" rx="3" />
           <MiniIcon name="chip" x={12} y={94} size={28} accent />
           <text class="md-t md-b" x="50" y="113">Fuzzy-RL controller</text>
         </g>
         <path class="md-arrow mini-link i-3" d="M150 128 V144" marker-end={marker(`${id}-n`)} />
+        <path class="mini-pulse i-3" d="M150 128 V144" pathLength="1" />
         <g class="md-block i-4">
           <rect class="md-box" x="2" y="146" width="296" height="36" rx="3" />
           <text class="md-t" x="12" y="169">Load, grid and PV</text>
@@ -177,6 +182,7 @@ const marker = (k: string) => `url(#${k}-a)`;
           <text class="md-t" x="10" y="92">100{DEG} (DMA)</text>
         </g>
         <path class="md-arrow mini-link i-1" d="M108 56 H122" marker-end={marker(`${id}-w`)} />
+        <path class="mini-pulse i-1" d="M108 56 H122" pathLength="1" />
         <g class="md-block i-2">
           <rect class="md-box" x="124" y="2" width="92" height="108" rx="3" />
           <MiniIcon name="network" x={155} y={14} size={30} />
@@ -184,6 +190,7 @@ const marker = (k: string) => `url(#${k}-a)`;
           <text class="md-t md-b" x="170" y="83" text-anchor="middle">compared</text>
         </g>
         <path class="md-arrow mini-link i-3" d="M218 56 H232" marker-end={marker(`${id}-w`)} />
+        <path class="mini-pulse i-3" d="M218 56 H232" pathLength="1" />
         <g class="md-block i-4">
           <rect class="md-box md-key" x="234" y="2" width="104" height="108" rx="3" />
           <HealthGauge cx={286} cy={46} r={28} />
@@ -232,12 +239,14 @@ const marker = (k: string) => `url(#${k}-a)`;
           <text class="md-t" x="70" y="39">{MINUS}140 to 100{DEG} (DMA)</text>
         </g>
         <path class="md-arrow mini-link i-1" d="M150 50 V62" marker-end={marker(`${id}-n`)} />
+        <path class="mini-pulse i-1" d="M150 50 V62" pathLength="1" />
         <g class="md-block i-2">
           <rect class="md-box" x="2" y="64" width="296" height="34" rx="3" />
           <MiniIcon name="network" x={10} y={68} size={26} />
           <text class="md-t md-b" x="46" y="86">8 models compared</text>
         </g>
         <path class="md-arrow mini-link i-3" d="M150 100 V112" marker-end={marker(`${id}-n`)} />
+        <path class="mini-pulse i-3" d="M150 100 V112" pathLength="1" />
         <g class="md-block i-4">
           <rect class="md-box md-key" x="2" y="114" width="296" height="56" rx="3" />
           <HealthGauge cx={44} cy={152} r={22} />
@@ -297,6 +306,7 @@ const marker = (k: string) => `url(#${k}-a)`;
               ))}
             </g>
             <path class="md-arrow mini-link i-1" d={`M${w / 2} 32 V46`} marker-end={marker(k)} />
+            <path class="mini-pulse i-1" d={`M${w / 2} 32 V46`} pathLength="1" />
             <text class="md-t md-g md-late" x="2" y="62">Four boards, programmed in Embedded C</text>
             {boards.map((b, n) => {
               const bx = n % 2 === 0 ? 2 : x2;
@@ -310,6 +320,7 @@ const marker = (k: string) => `url(#${k}-a)`;
               );
             })}
             <path class="md-arrow mini-link i-6" d={`M${w / 2} 164 V178`} marker-end={marker(k)} />
+            <path class="mini-pulse i-6" d={`M${w / 2} 164 V178`} pathLength="1" />
             <g class="md-block i-7">
               <rect class="md-box" x="2" y="180" width={modelsW} height="44" rx="3" />
               <text class="md-t md-b" x="12" y="199">8 regression</text>
@@ -317,6 +328,7 @@ const marker = (k: string) => `url(#${k}-a)`;
               {v === "wide" && <MiniIcon name="network" x={modelsW - 30} y={190} size={24} />}
             </g>
             <path class="md-arrow mini-link i-8" d={`M${modelsW + 4} 202 H${modelsW + 20}`} marker-end={marker(k)} />
+            <path class="mini-pulse i-8" d={`M${modelsW + 4} 202 H${modelsW + 20}`} pathLength="1" />
             <g class="md-block i-9">
               <rect class="md-box md-key" x={modelsW + 22} y="180" width={w - modelsW - 24} height="44" rx="3" />
               <text class="md-t md-b" x={modelsW + 32} y="199">Health of stored</text>

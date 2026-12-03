@@ -227,3 +227,94 @@ test("one-shot reveal: waits below the fold, then plays once and ends finished",
   expect(state).toMatch(/^1\|(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
   await ctx.close();
 });
+
+// Stage lighting and travelling signals (the flow reads upstream to downstream, once, then rests).
+test.describe("mini diagrams: signal flow", () => {
+  test("every connector has a pulse that sits inside the viewBox and is invisible at rest", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const bad = await page.evaluate(() => {
+      const out: string[] = [];
+      for (const svg of document.querySelectorAll<SVGSVGElement>(".mini svg.mini-svg")) {
+        const links = svg.querySelectorAll(".mini-link");
+        const pulses = svg.querySelectorAll<SVGGeometryElement>(".mini-pulse");
+        if (links.length === 0 || links.length !== pulses.length)
+          out.push(`${links.length} links, ${pulses.length} pulses`);
+        const vb = svg.viewBox.baseVal;
+        for (const p of pulses) {
+          const b = p.getBBox();
+          if (b.x < vb.x - 1 || b.y < vb.y - 1 || b.x + b.width > vb.width + 1)
+            out.push(`pulse outside viewBox: ${p.getAttribute("d")}`);
+          if (getComputedStyle(p).opacity !== "0") out.push("pulse visible at rest");
+        }
+      }
+      return out;
+    });
+    expect(bad).toEqual([]);
+  });
+
+  test("reduced motion: no pulse, stage or needle animation", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const bad = await page.evaluate(() =>
+      Array.from(document.querySelectorAll(".mini .mini-pulse, .mini .md-box, .mini .md-needle"))
+        .filter((el) => {
+          const cs = getComputedStyle(el);
+          return cs.animationName !== "none" || cs.transform !== "none";
+        })
+        .map((el) => el.getAttribute("class")),
+    );
+    expect(bad).toEqual([]);
+    await ctx.close();
+  });
+
+  test("on reveal the stages light and the pulses travel, all within 5 s and never looping", async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 700 } });
+    const page = await ctx.newPage();
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, "webdriver", { get: () => false }),
+    );
+    await page.goto("/");
+    const last = page.locator(".circuit-item").last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toHaveClass(/rv-in/);
+    const seen = await last.evaluate((el) => {
+      const name = (s: string) => {
+        const e = el.querySelector(s);
+        return e ? getComputedStyle(e).animationName : "missing";
+      };
+      const long = el
+        .getAnimations({ subtree: true })
+        .map((a) => a.effect?.getComputedTiming())
+        .filter(
+          (t) => t && (t.iterations === Number.POSITIVE_INFINITY || Number(t.endTime) > 5000),
+        );
+      return { pulse: name(".mini-pulse"), stage: name(".md-box"), long: long.length };
+    });
+    expect(seen.pulse).toBe("mv-travel");
+    expect(seen.stage).toBe("mv-stage");
+    expect(seen.long).toBe(0);
+    await ctx.close();
+  });
+
+  test("pointing at a figure replays the flow", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, "webdriver", { get: () => false }),
+    );
+    await page.goto("/");
+    const first = page.locator(".circuit-item").first();
+    await first.scrollIntoViewIfNeeded();
+    await first.hover();
+    const name = await first.evaluate(
+      (el) => getComputedStyle(el.querySelector(".mini-pulse") as Element).animationName,
+    );
+    expect(name).toBe("mv-travel-hover");
+    await ctx.close();
+  });
+});
