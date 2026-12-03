@@ -217,8 +217,7 @@ test("one-shot reveal: waits below the fold, then plays once and ends finished",
   await expect(last).toHaveClass(/rv-wait/);
   await last.scrollIntoViewIfNeeded();
   await expect(last).toHaveClass(/rv-in/);
-  await page.waitForTimeout(1800);
-  await page.locator("[data-loop-toggle]").click(); // the entrance ends finished; the loop has its own test
+  await page.waitForTimeout(5600); // the flow has played and rested
   const state = await last.evaluate((el) => {
     const bar = el.querySelector(".mini-link, .mini-dot, .mini-node");
     if (!bar) return "none";
@@ -264,7 +263,6 @@ test.describe("mini diagrams: signal flow", () => {
       Object.defineProperty(navigator, "webdriver", { get: () => false }),
     );
     await page.goto("/");
-    await expect(page.locator("[data-loop-toggle]")).toBeHidden();
     const bad = await page.evaluate(() =>
       Array.from(document.querySelectorAll(".mini .mini-pulse, .mini .md-box, .mini .md-needle"))
         .filter((el) => {
@@ -292,7 +290,7 @@ async function loopPage(
   await page.goto("/");
   const first = page.locator(".circuit-item").first();
   await first.scrollIntoViewIfNeeded();
-  return { ctx, page, first, toggle: page.locator("[data-loop-toggle]") };
+  return { ctx, page, first };
 }
 
 /** What moves in a figure right now: stage glow, signal opacity, bar and needle transforms. */
@@ -332,50 +330,54 @@ const watch = (first: import("@playwright/test").Locator, ms: number) =>
     ms,
   );
 
-test.describe("mini diagrams: looping flow with Pause / Play", () => {
-  test("the loop runs: stages light and signals travel along the arrows", async ({ browser }) => {
-    const { ctx, first, toggle } = await loopPage(browser);
-    await expect(toggle).toBeVisible();
-    await expect(toggle).toHaveText("Pause figure animation");
+// The flow starts ENTRANCE (1 s) after the figure is seen and must end well inside WCAG 2.2.2's 5 s.
+const DONE = 5600;
+
+test.describe("mini diagrams: the flow plays once and never loops", () => {
+  test("stages light and signals travel along the arrows", async ({ browser }) => {
+    const { ctx, first } = await loopPage(browser);
     await expect(first.locator(".mini")).toHaveClass(/ml-on/);
-    const peak = await watch(first, 7000);
+    const peak = await watch(first, 5000);
     expect(peak.pulse).toBeGreaterThan(0.5);
     expect(peak.lit).toBeGreaterThan(0.5);
     await ctx.close();
   });
 
-  test("Pause stops it on the finished picture, Play starts it again", async ({ browser }) => {
-    const { ctx, page, first, toggle } = await loopPage(browser);
-    await page.waitForTimeout(1600);
-    await toggle.click();
-    await expect(toggle).toHaveText("Play figure animation");
+  test("it ends on the finished picture within 5 s and stays there", async ({ browser }) => {
+    const { ctx, page, first } = await loopPage(browser);
+    await page.waitForTimeout(DONE);
     const a = await frame(first);
-    await page.waitForTimeout(900);
-    expect(await frame(first)).toEqual(a);
     // finished picture: nothing lit, no signal showing, bars and needle at full size
     expect(a.lit.every((v) => Number(v || 0) === 0)).toBe(true);
     expect(a.pulse.every((o) => Number(o) === 0)).toBe(true);
     expect(a.move.every((t) => t === "none" || t === "matrix(1, 0, 0, 1, 0, 0)")).toBe(true);
-    await toggle.click();
-    await expect(toggle).toHaveText("Pause figure animation");
-    expect((await watch(first, 7000)).pulse).toBeGreaterThan(0.5);
+    // no second pass: still the same picture, and nothing moved, 4 s later
+    const peak = await watch(first, 4000);
+    expect(peak.pulse).toBe(0);
+    expect(peak.lit).toBe(0);
+    expect(await frame(first)).toEqual(a);
     await ctx.close();
   });
 
-  test("the button is a real, keyboard-operable control", async ({ browser }) => {
-    const { ctx, toggle } = await loopPage(browser);
-    await toggle.focus();
-    await toggle.press("Enter");
-    await expect(toggle).toHaveText("Play figure animation");
-    const box = await toggle.boundingBox();
-    expect(box?.height).toBeGreaterThanOrEqual(24);
+  test("pointing at a figure plays the flow again", async ({ browser }) => {
+    const { ctx, page, first } = await loopPage(browser);
+    await page.waitForTimeout(DONE);
+    await first.hover();
+    expect((await watch(first, 3000)).pulse).toBeGreaterThan(0.5);
+    await ctx.close();
+  });
+
+  test("there is no pause button, because there is nothing to pause", async ({ browser }) => {
+    const { ctx, page } = await loopPage(browser);
+    await expect(page.locator("[data-loop-toggle]")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /pause|play/i })).toHaveCount(0);
     await ctx.close();
   });
 
   for (const scheme of ["light", "dark"] as const) {
-    test(`axe passes with the loop paused, ${scheme} mode`, async ({ browser }) => {
-      const { ctx, page, toggle } = await loopPage(browser, { colorScheme: scheme });
-      await toggle.click();
+    test(`axe passes once the flow has finished, ${scheme} mode`, async ({ browser }) => {
+      const { ctx, page } = await loopPage(browser, { colorScheme: scheme });
+      await page.waitForTimeout(DONE);
       const out = await new AxeBuilder({ page }).include(".circuit-list").analyze();
       expect(out.violations.map((v) => v.id)).toEqual([]);
       await ctx.close();

@@ -247,7 +247,7 @@
     .circuit-item.rv-in .mini .md-late {
       animation: mv-fade 0.3s var(--ease-out) 0.55s backwards;
     }
-    /* the looping flow (src/lib/miniloop.ts) drives --lit on each block: 0 is the resting look, 1 the lit
+    /* the flow (src/lib/miniflow.ts) drives --lit on each block: 0 is the resting look, 1 the lit
        stage. The gauge needle swings about its hub. Both only exist once the script has taken over. */
     .mini .md-needle {
       transform-box: fill-box;
@@ -322,26 +322,5 @@
   .mini-svg .md-gain {
     fill: var(--signal);
     font-weight: 650;
-  }
-}
-
-/* the Pause / Play button for the looping figures */
-@layer components {
-  .loop-bar {
-    margin: 0 0 var(--space-3, 0.75rem);
-  }
-  .loop-toggle {
-    font: inherit;
-    font-size: 0.875rem;
-    min-height: 2rem;
-    padding: 0 0.75rem;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--rule-strong);
-    border-radius: 3px;
-    cursor: pointer;
-  }
-  .loop-toggle[hidden] {
-    display: none;
   }
 }
