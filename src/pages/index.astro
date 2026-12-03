@@ -91,6 +91,9 @@ const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
       <div class="hero-text">
         <h1 id="hero-heading" translate="no">{profile.name}</h1>
         <p class="kicker">Assistant Professor, {profile.institution}</p>
+        <p class="hero-former">
+          Former Research Associate BITS Pilani Hyderabad Campus and Former Junior Research Fellow (JRF) DRDO CAS
+        </p>
         <p class="lead">{noBreak(profile.headline)}</p>
         <div class="button-row no-print">
           <a class="btn btn-primary" href="/research">See the research</a>
