@@ -1,0 +1,99 @@
+---
+import "../styles/fonts.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "../styles/global.css";
+import serifUrl from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
+import profile from "../data/profile.json";
+import { nav } from "../lib/site";
+
+interface Props {
+  title: string;
+  description?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Keep the page out of search results (404). */
+  noindex?: boolean;
+}
+
+const { title, description = profile.headline, jsonLd, noindex = false } = Astro.props;
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const canonical = new URL(currentPath, Astro.site).href;
+const fullTitle = `${title} | ${profile.name}`;
+const ogImage = new URL("/og.png", Astro.site).href;
+const ogAlt = `${profile.name}: research on hybrid energy storage, intelligent control and digital twins`;
+const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : null;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <title>{fullTitle}</title>
+    {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/" translate="no">{profile.name}</a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          {nav.map((item) => (
+            <a
+              href={item.href}
+              aria-current={
+                currentPath === item.href ||
+                (item.href !== "/" && currentPath.startsWith(`${item.href}/`))
+                  ? "page"
+                  : undefined
+              }
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <slot name="hero" />
+      <div class="container">
+        <slot />
+      </div>
+      <slot name="end" />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>
+          <strong translate="no">{profile.name}</strong>, {profile.role}, {profile.institution}
+        </p>
+        <ul class="footer-links">
+          <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+          <li><a href={profile.orcidUrl}>ORCID {profile.orcid}</a></li>
+          <li><a href={profile.linkedinUrl}>LinkedIn</a></li>
+          <li><a href="/accessibility">Accessibility</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

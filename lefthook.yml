@@ -1,0 +1,9 @@
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      run: npm run lint
+    tests:
+      run: npm test
+    gitleaks:
+      run: gitleaks protect --staged --config .gitleaks.toml

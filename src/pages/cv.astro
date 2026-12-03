@@ -1,0 +1,105 @@
+---
+import { getCollection } from "astro:content";
+import profile from "../data/profile.json";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { sortPublicationsDesc } from "../lib/bibtex";
+import { listedPublications } from "../lib/publications";
+import { byStartDesc } from "../lib/site";
+
+const experience = byStartDesc((await getCollection("experience")).map((entry) => entry.data));
+const patents = (await getCollection("patents")).map((entry) => entry.data);
+const publications = sortPublicationsDesc(await listedPublications());
+---
+
+<BaseLayout
+  title="Curriculum vitae"
+  description="Public academic curriculum vitae of Dr. Kurakula Anudeep."
+>
+  <header class="cv-header">
+    <h1>{profile.name}</h1>
+    <p><strong>{profile.role}</strong>, {profile.institution}</p>
+    <ul class="cv-contact meta">
+      <li>{profile.location}</li>
+      <li>{profile.email}</li>
+      <li>ORCID {profile.orcid}</li>
+      <li>linkedin.com/in/anudeepkurakula</li>
+    </ul>
+  </header>
+
+  <div class="button-row no-print">
+    <button class="btn btn-primary" type="button" data-print-cv>Print / Save as PDF</button>
+    <a class="btn" href="/publications">BibTeX and DOIs</a>
+  </div>
+
+  <section>
+    <h2>Biography</h2>
+    <p>{profile.biography}</p>
+  </section>
+
+  <section>
+    <h2>Education</h2>
+    <ul>
+      {profile.education.map((edu) => (
+        <li>
+          <strong>{edu.degree}</strong>, {edu.institution} ({edu.period}), {edu.grade}.
+          {edu.thesis && <> Thesis: <em>{edu.thesis}</em>.</>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Academic and research experience</h2>
+    {experience.map((item) => (
+      <div class="cv-entry">
+        <p><strong>{item.role}</strong>, {item.institution} ({item.period})</p>
+        <ul>
+          {item.highlights.map((bullet) => (
+            <li>{bullet}</li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <section>
+    <h2>Patents</h2>
+    <ul>
+      {patents.map((p) => (
+        <li>
+          <strong>[{p.status === 'granted' ? 'Granted' : 'Filed'}]</strong> {p.title}.
+          Application No. {p.applicationNo}{p.grantNo ? `; Grant No. ${p.grantNo}` : ''} ({p.year}).
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Publications</h2>
+    <ol>
+      {publications.map((pub) => (
+        <li>
+          {pub.authors}, &ldquo;{pub.title},&rdquo; <em>{pub.venue}</em> ({pub.publisher}, {pub.year})
+          {pub.doi ? `, DOI: ${pub.doi}` : ''}
+          {pub.award ? `, ${pub.award}` : ''}
+          {pub.status !== 'published' ? ` (${pub.status.replace('-', ' ')})` : ''}.
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section>
+    <h2>Grants and awards</h2>
+    <ul>
+      {profile.recognition.map((r) => (
+        <li><strong>{r.amount ? `${r.title} (${r.amount})` : r.title}:</strong> {r.detail}.</li>
+      ))}
+    </ul>
+  </section>
+
+</BaseLayout>
+
+<script>
+  const printButton = document.querySelector<HTMLButtonElement>("[data-print-cv]");
+  printButton?.addEventListener("click", () => window.print());
+</script>

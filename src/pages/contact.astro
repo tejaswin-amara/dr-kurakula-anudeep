@@ -1,0 +1,43 @@
+---
+import profile from "../data/profile.json";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Contact"
+  description="Academic and research contact details for Dr. Kurakula Anudeep."
+>
+  <h1>Contact</h1>
+  <p class="lead">
+    For research collaborations, invited talks, journal peer-review invitations, or student
+    supervision inquiries, please reach out via email or academic profiles below.
+  </p>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h2>Affiliation</h2>
+      <p><strong>{profile.name}</strong></p>
+      <p>{profile.role}</p>
+      <p>{profile.institution}</p>
+      <p class="meta">{profile.location}</p>
+    </div>
+
+    <div class="card">
+      <h2>Email and profiles</h2>
+      <ul>
+        <li>
+          <strong>Email:</strong>{' '}
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </li>
+        <li>
+          <strong>ORCID:</strong>{' '}
+          <a href={profile.orcidUrl}>{profile.orcid}</a>
+        </li>
+        <li>
+          <strong>LinkedIn:</strong>{' '}
+          <a href={profile.linkedinUrl}>linkedin.com/in/anudeepkurakula</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</BaseLayout>

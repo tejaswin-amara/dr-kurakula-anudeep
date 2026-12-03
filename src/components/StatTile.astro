@@ -1,0 +1,14 @@
+---
+interface Props {
+  value: string;
+  label: string;
+  detail?: string;
+}
+const { value, label, detail } = Astro.props;
+---
+
+<li class="card stat">
+  <div class="stat-value">{value}</div>
+  <div class="stat-label">{label}</div>
+  {detail && <div class="meta">{detail}</div>}
+</li>

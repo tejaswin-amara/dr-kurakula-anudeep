@@ -1,0 +1,16 @@
+---
+import katex from "katex";
+
+interface Props {
+  tex: string;
+  label: string;
+}
+const { tex, label } = Astro.props;
+// MathML output: no KaTeX CSS or fonts are shipped to the browser.
+const html = katex.renderToString(tex, { output: "mathml", displayMode: true, throwOnError: true });
+---
+
+<div class="equation" role="group" aria-label={`Equation ${label}`}>
+  <div class="eq-body" tabindex="0" set:html={html} />
+  <span class="eq-label">({label})</span>
+</div>

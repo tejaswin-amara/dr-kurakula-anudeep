@@ -1,0 +1,165 @@
+---
+import { getCollection } from "astro:content";
+import HeroScope from "../components/HeroScope.astro";
+import ResearchMini from "../components/ResearchMini.astro";
+import StatTile from "../components/StatTile.astro";
+import profile from "../data/profile.json";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatDoiUrl, sortPublicationsDesc } from "../lib/bibtex";
+import { listedPublications } from "../lib/publications";
+
+const allPubs = await listedPublications();
+const published = sortPublicationsDesc(allPubs.filter((p) => p.status === "published"));
+const featuredPubs = published.slice(0, 4);
+const accepted = allPubs.filter((p) => p.status === "accepted");
+const patents = (await getCollection("patents")).map((entry) => entry.data);
+const underReview = allPubs.filter((p) => p.status === "under-review");
+const granted = patents.filter((p) => p.status === "granted");
+const awards = profile.recognition.filter((r) => r.kind === "award");
+const grant = profile.recognition.find((r) => r.kind === "grant");
+if (!grant) throw new Error("profile.json: recognition needs a grant entry");
+
+// Key figures are derived from the data files, so they cannot drift from the lists.
+const stats = [
+  {
+    value: String(published.length),
+    label: "Published papers",
+    detail: `Plus ${[
+      accepted.length && `${accepted.length} accepted`,
+      underReview.length && `${underReview.length} under review`,
+    ]
+      .filter(Boolean)
+      .join(" and ")}`,
+  },
+  {
+    value: String(patents.length),
+    label: "Indian patents",
+    detail: `${granted.length} granted (No. ${granted.map((p) => p.grantNo).join(", ")}), ${patents.length - granted.length} filed`,
+  },
+  {
+    value: String(awards.length),
+    label: "Best paper awards",
+    detail: awards.map((a) => a.title.replace("Best Paper Award, ", "")).join(" and "),
+  },
+  { value: grant.amount ?? "", label: "Research seed grant", detail: grant.short },
+];
+
+const research = [
+  {
+    href: "/research/hess-protection",
+    kind: "efficiency" as const,
+    note: "Ph.D. thesis, BITS Pilani, 2026",
+    title: "Protecting battery–supercapacitor storage in electric vehicles",
+    text: "Doctoral work on power coordination, charging and bidirectional control of a passive hybrid storage system, validated in simulation and on hardware.",
+  },
+  {
+    href: "/research/component-digital-twin",
+    kind: "twin" as const,
+    note: "DRDO-CARS project, granted patent",
+    title: "A component Digital Twin for a protective casing",
+    text: "Health monitoring of ROCASIN rubber from dynamic mechanical analysis, with a Random Forest model and a Safe, Caution and Danger index.",
+  },
+  {
+    href: "/research/embedded-iot",
+    kind: "iot" as const,
+    note: "KL University research group",
+    title: "Embedded systems, IoT and defence health monitoring",
+    text: "Multi-sensor acquisition platforms, edge intelligence and energy harvesting, including the student research group at KL University.",
+  },
+];
+
+const personLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: "Assistant Professor",
+  affiliation: { "@type": "CollegeOrUniversity", name: profile.institution },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "BITS Pilani, Hyderabad Campus" },
+  sameAs: [profile.orcidUrl, profile.linkedinUrl],
+  knowsAbout: profile.researchInterests,
+};
+---
+
+<BaseLayout
+  title="Hybrid energy storage, Digital Twins and EV protection"
+  description={profile.headline}
+  jsonLd={personLd}
+>
+  <section class="hero" slot="hero" aria-labelledby="hero-heading">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <p class="hero-role">{profile.role}, {profile.institution}</p>
+        <h1 id="hero-heading" translate="no">{profile.name}</h1>
+        <p class="hero-lead">{profile.headline}</p>
+        <div class="button-row no-print">
+          <a class="btn btn-scope" href="/research">See the research</a>
+          <a class="btn btn-ghost" href="/publications">Publications</a>
+          <a class="btn btn-ghost" href="/cv">CV</a>
+        </div>
+      </div>
+      <HeroScope />
+    </div>
+  </section>
+
+  <section aria-label="Key figures" class="key-figures">
+    <ul class="grid grid-4 stat-list">
+      {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="research-heading">
+    <h2 id="research-heading">Research</h2>
+    <div class="showcase">
+      {research.map((r) => (
+        <article class="showcase-item">
+          <div class="showcase-text">
+            <p class="meta">{r.note}</p>
+            <h3><a href={r.href}>{r.title}</a></h3>
+            <p>{r.text}</p>
+          </div>
+          <ResearchMini kind={r.kind} />
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="bio-heading">
+    <h2 id="bio-heading">Biography</h2>
+    <div class="prose"><p>{profile.biography}</p></div>
+  </section>
+
+  <section aria-labelledby="selected-pubs-heading">
+    <h2 id="selected-pubs-heading">Selected publications</h2>
+    <div class="grid">
+      {featuredPubs.map((pub) => {
+        const doiUrl = formatDoiUrl(pub.doi);
+        return (
+          <article class="card">
+            <h3>
+              {pub.title}
+              {pub.award && <span class="badge-award"><span class="sr-only">award: </span>{pub.award}</span>}
+            </h3>
+            <p class="meta">
+              {pub.venue} ({pub.publisher}, {pub.year})
+              {doiUrl && (<>. <a href={doiUrl}>DOI {pub.doi}</a></>)}
+            </p>
+          </article>
+        );
+      })}
+    </div>
+    <p class="after-grid">
+      <a href="/publications">All publications and patents</a>
+    </p>
+  </section>
+
+  <section class="contact-band" slot="end" aria-labelledby="contact-heading">
+    <div class="container">
+      <h2 id="contact-heading">Working on storage, control or Digital Twins?</h2>
+      <p>Collaborations, invited talks, peer-review requests and student projects are welcome.</p>
+      <div class="button-row">
+        <a class="btn btn-scope" href={`mailto:${profile.email}`}>Email {profile.email}</a>
+        <a class="btn btn-ghost" href={profile.orcidUrl}>ORCID profile</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
