@@ -294,3 +294,141 @@ describe("local admin server", () => {
     expect((await up("public/img/x.svg", png)).status).toBe(422);
   });
 });
+
+describe("validate: PII, types and enums", () => {
+  const profile = () => structuredClone(load("profile.json"));
+  const pubs = () => structuredClone(load("publications.json"));
+  it.each([
+    ["PAN", "ABCDE1234F"],
+    ["IFSC", "SBIN0001234"],
+    ["12-digit ID", "2345 6789 0123"],
+    ["mobile", "+91 98765 43210"],
+    ["mobile plain", "9876543210"],
+  ])("refuses %s anywhere in a saved file", (_n, value) => {
+    const p = profile();
+    p.biography = `Contact ${value} for details.`;
+    expect(validate("profile.json", p).join()).toMatch(/personal|PII|identifier/i);
+  });
+  it("does not mistake an ORCID, DOI or patent number for PII", () => {
+    const p = profile();
+    p.biography += " ORCID 0000-0002-1825-0097.";
+    expect(validate("profile.json", p)).toEqual([]);
+    const list = pubs();
+    list[0].doi = "10.1109/5.771073";
+    expect(validate("publications.json", list)).toEqual([]);
+  });
+  it("types the optional fields instead of accepting anything", () => {
+    const e = structuredClone(load("experience.json"));
+    e[0].featured = "yes";
+    e[0].people = "me";
+    expect(validate("experience.json", e).length).toBeGreaterThanOrEqual(2);
+    const p = profile();
+    p.recognition[0].amount = 5;
+    expect(validate("profile.json", p).join()).toContain("amount");
+    const list = pubs();
+    list[0].award = 7;
+    expect(validate("publications.json", list).join()).toContain("award");
+  });
+  it("checks enums", () => {
+    const list = pubs();
+    list[0].type = "blog";
+    list[1].status = "maybe";
+    expect(validate("publications.json", list).join()).toMatch(/type[\s\S]*status/);
+    const pat = structuredClone(load("patents.json"));
+    pat[0].status = "pending";
+    expect(validate("patents.json", pat).join()).toContain("status");
+    const e = structuredClone(load("experience.json"));
+    e[0].category = "hobby";
+    expect(validate("experience.json", e).join()).toContain("category");
+    const p = profile();
+    p.recognition[0].kind = "medal";
+    expect(validate("profile.json", p).join()).toContain("kind");
+  });
+  it("needs rows where the site draws a chart or list", () => {
+    const r = structuredClone(load("results.json"));
+    for (const k of ["efficiencyProgression", "regression", "charging", "modeEfficiency"]) {
+      const c = structuredClone(r);
+      c[k] = [];
+      expect(validate("results.json", c).join(), k).toContain(k);
+    }
+    expect(validate("patents.json", []).join()).toContain("patents");
+  });
+});
+
+describe("local store", () => {
+  const root = mkdtempSync(join(tmpdir(), "admin-store-"));
+  const backupDir = mkdtempSync(join(tmpdir(), "admin-store-bak-"));
+  const { server, token } = createAdminServer({ root, backupDir });
+  let base = "";
+  const h = (extra: Record<string, string> = {}) => ({
+    "x-admin-token": token,
+    "content-type": "application/json",
+    origin: base,
+    ...extra,
+  });
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0, 0, 0]);
+  beforeAll(async () => {
+    cpSync("src/data", join(root, "src/data"), { recursive: true });
+    mkdirSync(join(root, "public/img"), { recursive: true });
+    writeFileSync(join(root, "public/img/me.png"), png);
+    writeFileSync(join(root, "public/robots.txt"), "User-agent: *\n");
+    await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+  afterAll(() => server.close());
+
+  it("lists each file once, with a version", async () => {
+    const files: { path: string; version?: string }[] = (
+      await (await fetch(`${base}/api/admin/tree`, { headers: h() })).json()
+    ).files;
+    expect(files.filter((f) => f.path === "public/robots.txt")).toHaveLength(1);
+    expect(files.find((f) => f.path === "public/img/me.png")?.version).toMatch(/^[0-9a-f]{40}$/);
+  });
+  it("deletes an image using the listed version", async () => {
+    const files: { path: string; version?: string }[] = (
+      await (await fetch(`${base}/api/admin/tree`, { headers: h() })).json()
+    ).files;
+    const v = files.find((f) => f.path === "public/img/me.png")?.version;
+    const res = await fetch(`${base}/api/admin/file?path=public/img/me.png&version=${v}`, {
+      method: "DELETE",
+      headers: h(),
+    });
+    expect(res.status).toBe(200);
+    writeFileSync(join(root, "public/img/me.png"), png);
+  });
+  it("serves allowlisted images for the preview, and nothing else under /img", async () => {
+    const ok = await fetch(`${base}/img/me.png`);
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get("content-type")).toBe("image/png");
+    expect(ok.headers.get("x-content-type-options")).toBe("nosniff");
+    expect((await fetch(`${base}/img/missing.png`)).status).toBe(404);
+    expect((await fetch(`${base}/img/..%2f..%2fpackage.json`)).status).toBe(404);
+    expect((await fetch(`${base}/img/me.svg`)).status).toBe(404);
+  });
+  it("writes through a temporary file and leaves none behind", async () => {
+    const r = await fetch(`${base}/api/admin/upload`, {
+      method: "POST",
+      headers: h(),
+      body: JSON.stringify({ path: "public/img/new.png", base64: png.toString("base64") }),
+    });
+    expect(r.status).toBe(200);
+    expect(readdirSync(join(root, "public/img")).filter((n) => n.includes(".tmp"))).toEqual([]);
+  });
+});
+
+describe("deploy files", () => {
+  it("keeps the admin assets private and out of search", () => {
+    const headers = readFileSync("public/_headers", "utf8");
+    expect(headers).toMatch(
+      /\/_admin\/\*\n\s+Cache-Control: no-store\n\s+X-Robots-Tag: noindex, nofollow/,
+    );
+    const robots = readFileSync("public/robots.txt", "utf8");
+    expect(robots).toContain("Disallow: /admin");
+    expect(robots).toContain("Disallow: /_admin/");
+  });
+  it("turns on Worker observability", () => {
+    expect(readFileSync("wrangler.jsonc", "utf8")).toMatch(
+      /"observability":\s*\{\s*"enabled":\s*true/,
+    );
+  });
+});

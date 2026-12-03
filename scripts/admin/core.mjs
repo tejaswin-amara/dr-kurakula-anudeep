@@ -1,7 +1,7 @@
 // The admin API, shared by the local server and the hosted Worker. It decides what is allowed
 // (policy.mjs), validates and formats data files, and hands the result to a "store" (disk or GitHub).
 //
-// A store has: list() -> [{ path }], read(path) -> { text, version },
+// A store has: list() -> [{ path, version }], read(path) -> { text, version },
 // write(path, content, { version, message, base64 }) -> { message, version },
 // remove(path, { version, message }) -> { message }.
 import { formatJson } from "./format.mjs";
@@ -13,20 +13,20 @@ export const fail = (status, message) => Object.assign(new Error(message), { sta
 
 const label = { data: "data", source: "page", image: "image" };
 
-function treeFrom(paths) {
-  const out = [];
-  for (const path of paths) {
+function treeFrom(files) {
+  const out = new Map();
+  for (const { path, version } of files) {
     const kind = classify(path);
-    if (kind) out.push({ path, kind });
+    if (kind && !out.has(path)) out.set(path, { path, kind, version });
   }
-  return out.sort((a, b) => a.path.localeCompare(b.path));
+  return [...out.values()].sort((a, b) => a.path.localeCompare(b.path));
 }
 
 /** Returns [status, jsonBody]. `route` is the part after /api/admin, e.g. "/file". */
 export async function handleApi({ method, route, query, bodyText, store }) {
   try {
     if (method === "GET" && route === "/tree") {
-      return [200, { files: treeFrom((await store.list()).map((f) => f.path)) }];
+      return [200, { files: treeFrom(await store.list()) }];
     }
 
     if (route === "/file" && method === "GET") {

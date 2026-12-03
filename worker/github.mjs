@@ -37,12 +37,16 @@ export function createGithubStore(env, fetchImpl = fetch) {
     if (!res.ok) throw fail(502, `GitHub returned ${res.status}`);
     return res.json();
   };
-  const note = "Committed to main. The site rebuilds in about a minute.";
+  const note = `Committed to ${branch}. The site rebuilds in about a minute.`;
 
   return {
     list: async () => {
       const tree = await call(`git/trees/${encodeURIComponent(branch)}?recursive=1`);
-      return tree.tree.filter((e) => e.type === "blob").map((e) => ({ path: e.path }));
+      if (tree.truncated)
+        throw fail(502, "The repository is too large for GitHub to list in one go");
+      return tree.tree
+        .filter((e) => e.type === "blob")
+        .map((e) => ({ path: e.path, version: e.sha }));
     },
     read: async (path) => {
       const f = await call(`contents/${encodePath(path)}?ref=${encodeURIComponent(branch)}`);
@@ -61,7 +65,7 @@ export function createGithubStore(env, fetchImpl = fetch) {
         }),
       });
       return {
-        message: note.replace("main", branch),
+        message: note,
         version: out.content?.sha,
         commit: out.commit?.html_url,
       };
@@ -72,7 +76,7 @@ export function createGithubStore(env, fetchImpl = fetch) {
         method: "DELETE",
         body: JSON.stringify({ message, branch, sha: version }),
       });
-      return { message: note.replace("main", branch), commit: out.commit?.html_url };
+      return { message: note, commit: out.commit?.html_url };
     },
   };
 }

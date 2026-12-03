@@ -1,12 +1,13 @@
 // Local admin dashboard. Run: npm run admin. Listens on 127.0.0.1 only and needs the one-time token
 // printed at start-up. Edits files on disk; it never runs git. The hosted version is worker/index.mjs.
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleApi, MAX_BODY } from "./core.mjs";
 import { panelHtml } from "./pages.mjs";
+import { classify } from "./policy.mjs";
 import { createFsStore } from "./store-fs.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -16,6 +17,8 @@ const assets = {
   "/_admin/app.js": ["app.js", "text/javascript; charset=utf-8"],
   "/_admin/app.css": ["app.css", "text/css; charset=utf-8"],
 };
+
+const imageTypes = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
 
 const sameToken = (a, b) => {
   const x = Buffer.from(String(a ?? ""));
@@ -71,6 +74,11 @@ export function createAdminServer({
       if (req.method === "GET" && assets[url.pathname]) {
         const [file, type] = assets[url.pathname];
         return send(res, 200, readFileSync(join(root, "public/_admin", file)), type);
+      }
+      if (req.method === "GET" && classify(`public${url.pathname}`) === "image") {
+        const file = join(root, "public", url.pathname);
+        if (!existsSync(file)) return json(res, 404, { error: "Not found" });
+        return send(res, 200, readFileSync(file), imageTypes[url.pathname.split(".").pop()]);
       }
       if (!url.pathname.startsWith("/api/admin/")) return json(res, 404, { error: "Not found" });
 

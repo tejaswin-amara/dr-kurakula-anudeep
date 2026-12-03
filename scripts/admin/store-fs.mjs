@@ -1,6 +1,14 @@
 // Store on the local disk, used by `npm run admin`. Keeps a timestamped backup of every file it changes.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { fail } from "./core.mjs";
 
@@ -18,12 +26,14 @@ export function createFsStore(root, backupDir) {
     existsSync(abs(dir))
       ? readdirSync(abs(dir), { withFileTypes: true }).flatMap((e) => {
           const rel = `${dir}/${e.name}`;
-          return e.isDirectory() ? walk(rel) : [{ path: rel }];
+          return e.isDirectory()
+            ? walk(rel)
+            : [{ path: rel, version: sha(readFileSync(abs(rel))) }];
         })
       : [];
 
   return {
-    list: async () => [...walk("src"), ...walk("public"), { path: "public/robots.txt" }],
+    list: async () => [...walk("src"), ...walk("public")],
     read: async (p) => {
       if (!existsSync(abs(p))) throw fail(404, "File not found");
       const buf = readFileSync(abs(p));
@@ -38,7 +48,10 @@ export function createFsStore(root, backupDir) {
       backup(p);
       mkdirSync(dirname(abs(p)), { recursive: true });
       const buf = base64 ? Buffer.from(content, "base64") : Buffer.from(content, "utf8");
-      writeFileSync(abs(p), buf);
+      // Write beside the file and rename, so a crash never leaves half a file.
+      const tmp = `${abs(p)}.tmp-${process.pid}`;
+      writeFileSync(tmp, buf);
+      renameSync(tmp, abs(p));
       return { message: "Saved to disk. Review with git diff, then commit.", version: sha(buf) };
     },
     remove: async (p, { version } = {}) => {
