@@ -43,8 +43,14 @@ jobs:
       - name: Typecheck Astro and TypeScript
         run: npm run check
 
+      # Moderate or worse blocks for what ships; high or critical blocks anywhere in the tree.
       - name: Audit dependencies
-        run: npm audit --audit-level=moderate
+        run: |
+          npm audit --omit=dev --audit-level=moderate
+          npm audit --audit-level=high
+
+      - name: Dead file and unused export check
+        run: npm run knip
 
       - name: Run unit and PII-guard tests
         run: npm test
@@ -107,6 +113,12 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Install Chromium for the PDF export
         run: npx playwright install --with-deps chromium
