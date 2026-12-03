@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  citationParts,
   filterPublications,
   formatDoiUrl,
+  searchText,
   type PublicationItem,
   sortPublicationsDesc,
 } from "../src/lib/bibtex";
@@ -36,6 +38,17 @@ describe("BibTeX and publication helpers", () => {
     const sorted = sortPublicationsDesc(publications);
     expect(publications.map((p) => p.id)).toEqual(snapshot);
     expect(sorted[0].year).toBeGreaterThanOrEqual(sorted[sorted.length - 1].year);
+  });
+
+  it("builds consistent citation metadata and searchable publication text", () => {
+    const item = publications.find((p) => p.id === "wiley-est-2026-ddpg");
+    expect(item).toBeDefined();
+    const citation = citationParts(item as PublicationItem);
+    expect(citation.venue).toContain("Energy Storage");
+    expect(citation.publisher).toBe("Wiley");
+    expect(citation.status).toBeNull();
+    expect(searchText(item as PublicationItem)).toContain("Muzaffar Naveed");
+    expect(searchText(item as PublicationItem)).toContain("DDPG");
   });
 
   it("normalizes DOI URLs cleanly", () => {
