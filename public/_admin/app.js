@@ -8,10 +8,13 @@ const statusEl = $("status");
 const errorsEl = $("errors");
 const editor = $("editor");
 const saveBtn = $("save");
-let file = null;
-let data = null;
+let file = null; // { path, kind }
+let data = null; // parsed JSON for data files
+let text = ""; // text for page files
+let version = null;
 let saved = "";
 let mode = "form";
+let hosted = false;
 
 const say = (text) => {
   statusEl.textContent = text;
@@ -25,7 +28,8 @@ const showErrors = (list) => {
     }),
   );
 };
-const dirty = () => JSON.stringify(data) !== saved;
+const current = () => (file?.kind === "source" ? text : JSON.stringify(data));
+const dirty = () => file !== null && file.kind !== "image" && current() !== saved;
 const refresh = () => {
   saveBtn.disabled = !dirty();
   say(dirty() ? "Unsaved changes." : "No changes.");
@@ -34,7 +38,7 @@ const refresh = () => {
 async function api(path, opts = {}) {
   const res = await fetch(path, {
     ...opts,
-    headers: { "x-admin-token": token, "content-type": "application/json" },
+    headers: { ...(token ? { "x-admin-token": token } : {}), "content-type": "application/json" },
   });
   const body = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, body };
@@ -255,14 +259,42 @@ function renderArray(parent, key, name, id) {
   return box;
 }
 
+const sendJson = (method, path, body) => api(path, { method, body: JSON.stringify(body) });
+const fileUrl = (path) => `/api/admin/file?path=${encodeURIComponent(path)}`;
+const nameOf = (path) => path.replace(/^src\/data\//, "").replace(/^src\//, "");
+
 function draw() {
   const open = [...editor.querySelectorAll("details.item")].map((d) => d.open);
   editor.replaceChildren();
-  if (mode === "raw") {
-    const ta = el("textarea", { className: "raw", value: JSON.stringify(data, null, 2) });
-    ta.setAttribute("aria-label", "Raw JSON");
+  const isData = file?.kind === "data";
+  $("mode-form").hidden = $("mode-raw").hidden = !isData;
+  $("save").hidden = file?.kind === "image";
+  $("delete").hidden = isData || !file;
+  if (!file) return;
+  if (file.kind === "image") {
+    const img = el("img", { src: `/${file.path.slice("public/".length)}`, alt: "" });
+    img.className = "preview";
+    editor.append(
+      el("p", {
+        textContent: `${file.path}. Use it in a page as /${file.path.slice("public/".length)}.`,
+      }),
+      img,
+    );
+    return;
+  }
+  if (file.kind === "source" || mode === "raw") {
+    const source = file.kind === "source";
+    const ta = el("textarea", {
+      className: "raw",
+      value: source ? text : JSON.stringify(data, null, 2),
+    });
+    ta.setAttribute("aria-label", source ? `Source of ${file.path}` : "Raw JSON");
     ta.spellcheck = false;
     ta.addEventListener("input", () => {
+      if (source) {
+        text = ta.value;
+        return refresh();
+      }
       try {
         data = JSON.parse(ta.value);
         showErrors([]);
@@ -275,39 +307,85 @@ function draw() {
     return;
   }
   uid = 0;
-  if (Array.isArray(data))
-    editor.append(renderArray({ data }, "data", file.replace(/\.json$/, ""), "root"));
-  else editor.append(renderObject(data, file.replace(/\.json$/, "")));
+  const title = nameOf(file.path).replace(/\.json$/, "");
+  if (Array.isArray(data)) editor.append(renderArray({ data }, "data", title, "root"));
+  else editor.append(renderObject(data, title));
   [...editor.querySelectorAll("details.item")].forEach((d, i) => {
     d.open = open[i] ?? false;
   });
 }
 
-async function load(name) {
-  if (file && dirty() && !confirm("Discard unsaved changes?")) return;
-  const r = await api(`/api/data/${name}`);
-  if (!r.ok) return say(`Could not load ${name}: ${r.body.error ?? r.status}`);
-  file = name;
-  data = r.body.data;
-  saved = JSON.stringify(data);
+async function load(path, kind) {
+  if (dirty() && !confirm("Discard unsaved changes?")) {
+    $("file").value = file.path;
+    return;
+  }
+  file = { path, kind };
+  data = null;
+  text = "";
+  version = null;
+  if (kind !== "image") {
+    const r = await api(fileUrl(path));
+    if (!r.ok) return say(`Could not load ${path}: ${r.body.error ?? r.status}`);
+    version = r.body.version;
+    if (kind === "source") text = r.body.text;
+    else data = r.body.data;
+  }
+  saved = kind === "image" ? "" : current();
   showErrors([]);
-  for (const b of $("files").children)
-    b.setAttribute("aria-current", String(b.dataset.name === name));
+  $("file").value = path;
   draw();
   refresh();
+  if (kind === "image") say("Image.");
 }
+
+async function loadTree(selectPath) {
+  hosted = !token; // the local dashboard always has a token in its link
+  $("logout").hidden = !hosted;
+  const r = await api("/api/admin/tree");
+  if (!r.ok) {
+    if (r.status === 401)
+      say(
+        hosted
+          ? "Your session ended. Reload the page to sign in again."
+          : "Not authorised. Open the full link printed by `npm run admin`.",
+      );
+    else say(`Could not load the file list: ${r.body.error ?? r.status}`);
+    return false;
+  }
+  const groups = { data: "Data (forms)", source: "Pages, layouts and styles", image: "Images" };
+  const sel = $("file");
+  sel.replaceChildren();
+  for (const [kind, name] of Object.entries(groups)) {
+    const og = el("optgroup", { label: name });
+    for (const f of r.body.files.filter((x) => x.kind === kind))
+      og.append(el("option", { value: f.path, textContent: f.path.replace(/^src\/data\//, "") }));
+    if (og.children.length) sel.append(og);
+  }
+  kinds = Object.fromEntries(r.body.files.map((f) => [f.path, f.kind]));
+  const first =
+    selectPath ?? (r.body.files.find((f) => f.kind === "data") ?? r.body.files[0])?.path;
+  if (first && kinds[first]) await load(first, kinds[first]);
+  return true;
+}
+let kinds = {};
+
+$("file").addEventListener("change", (e) => load(e.target.value, kinds[e.target.value]));
 
 saveBtn.addEventListener("click", async () => {
   saveBtn.disabled = true;
   say("Saving...");
-  const r = await api(`/api/data/${file}`, { method: "PUT", body: JSON.stringify({ data }) });
+  const body =
+    file.kind === "source"
+      ? { path: file.path, text, version }
+      : { path: file.path, data, version };
+  const r = await sendJson("PUT", "/api/admin/file", body);
   if (r.ok) {
-    saved = JSON.stringify(data);
+    saved = current();
+    version = r.body.version ?? version;
     showErrors([]);
     refresh();
-    say(
-      `Saved ${file}. Previous version kept in ${r.body.backup ? "the .admin-backups folder" : "backups"}. Review with git diff, then commit.`,
-    );
+    say(r.body.message ?? "Saved.");
   } else {
     showErrors(r.body.errors ?? [r.body.error ?? `Error ${r.status}`]);
     say("Not saved. Fix the problems listed above.");
@@ -315,26 +393,66 @@ saveBtn.addEventListener("click", async () => {
   }
 });
 
+$("new-file").addEventListener("click", async () => {
+  const path = prompt("Path of the new file, for example src/pages/news.astro");
+  if (!path) return;
+  const r = await sendJson("POST", "/api/admin/file", { path: path.trim(), text: "" });
+  if (!r.ok) return showErrors(r.body.errors ?? [r.body.error ?? `Error ${r.status}`]);
+  say(r.body.message ?? "Created.");
+  await loadTree(path.trim());
+});
+
+$("delete").addEventListener("click", async () => {
+  if (!file || !confirm(`Delete ${file.path}? This cannot be undone from here.`)) return;
+  const r = await api(`${fileUrl(file.path)}&version=${encodeURIComponent(version ?? "")}`, {
+    method: "DELETE",
+  });
+  if (!r.ok) return showErrors(r.body.errors ?? [r.body.error ?? `Error ${r.status}`]);
+  file = null;
+  saved = "";
+  say(r.body.message ?? "Deleted.");
+  await loadTree();
+});
+
+$("upload-btn").addEventListener("click", () => $("upload").click());
+$("upload").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  const ext = f.name.split(".").pop().toLowerCase().replace("jpeg", "jpg");
+  const base = f.name
+    .replace(/\.[^.]+$/, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-|-$/g, "");
+  const path = prompt("Save as", `public/img/${base || "image"}.${ext}`);
+  if (!path) return;
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000)
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const r = await sendJson("POST", "/api/admin/upload", { path: path.trim(), base64: btoa(bin) });
+  if (!r.ok) return showErrors(r.body.errors ?? [r.body.error ?? `Error ${r.status}`]);
+  showErrors([]);
+  say(r.body.message ?? "Uploaded.");
+  await loadTree(path.trim());
+});
+
+$("logout").addEventListener("click", async () => {
+  await sendJson("POST", "/api/admin/logout", {});
+  location.reload();
+});
+
 for (const m of ["form", "raw"])
   $(`mode-${m}`).addEventListener("click", () => {
     mode = m;
     $("mode-form").setAttribute("aria-pressed", String(m === "form"));
     $("mode-raw").setAttribute("aria-pressed", String(m === "raw"));
-    if (data) draw();
+    if (file) draw();
   });
 
 window.addEventListener("beforeunload", (e) => {
-  if (data && dirty()) e.preventDefault();
+  if (dirty()) e.preventDefault();
 });
 
-(async () => {
-  const r = await api("/api/files");
-  if (!r.ok) return say("Not authorised. Open the full link printed by `npm run admin`.");
-  for (const name of r.body.files) {
-    const b = el("button", { type: "button", textContent: name.replace(/\.json$/, "") });
-    b.dataset.name = name;
-    b.addEventListener("click", () => load(name));
-    $("files").append(b);
-  }
-  load(r.body.files[0]);
-})();
+loadTree();

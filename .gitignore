@@ -26,3 +26,5 @@ test-results/
 playwright-report/
 .lighthouseci/
 .admin-backups/
+.dev.vars
+.dev.vars.*

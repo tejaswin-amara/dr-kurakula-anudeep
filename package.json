@@ -13,6 +13,7 @@
     "test": "vitest run",
     "og": "node scripts/make-og.mjs",
     "admin": "node scripts/admin/server.mjs",
+    "admin:hash": "node scripts/admin/hash-password.mjs",
     "knip": "knip",
     "verify": "npm run lint && npm run check && npm test && npm run build",
     "build:pdf": "node scripts/export-cv-pdf.mjs",
