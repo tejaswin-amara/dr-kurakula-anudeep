@@ -12,7 +12,7 @@
   .circuit-item .mini .mini-title {
     margin: 0;
     max-width: none;
-    color: var(--ink);
+    color: var(--text);
     font-size: 0.8125rem;
     font-weight: 650;
     line-height: 1.35;
@@ -244,83 +244,18 @@
     .circuit-item.rv-in .mini .md-late {
       animation: mv-fade 0.3s var(--ease-out) 0.55s backwards;
     }
-    /* the flow: each stage lights in turn along the pipeline and a signal travels the arrow out of it,
-       once, ending by about 4.3 s (WCAG 2.2.2). The delay follows the build-time index --i. */
-    .circuit-item.rv-in .mini .md-block .md-box {
-      animation: mv-stage 0.7s var(--ease-out) calc(0.6s + var(--i, 0) * 0.3s) 1;
-    }
-    .circuit-item.rv-in .mini .mini-pulse {
-      animation: mv-travel 0.6s linear calc(0.7s + var(--i, 0) * 0.3s) 1 both;
-    }
-    /* the gauge needle swings from Danger and settles in Safe */
+    /* the looping flow (src/lib/miniloop.ts) drives --lit on each block: 0 is the resting look, 1 the lit
+       stage. The gauge needle swings about its hub. Both only exist once the script has taken over. */
     .mini .md-needle {
       transform-box: fill-box;
       transform-origin: 0% 100%;
     }
-    .circuit-item.rv-in .mini .md-needle {
-      animation: mv-needle 0.9s var(--ease-out) 0.7s backwards;
+    .mini.ml-on .md-block .md-box:not(.md-key) {
+      stroke: color-mix(in srgb, var(--signal) calc(var(--lit, 0) * 100%), var(--rule-strong));
+      stroke-width: calc(1.5px + var(--lit, 0) * 1.1px);
     }
-    /* pointing at a figure, or tabbing into it, plays the flow again (a new name restarts it) */
-    .circuit-item:focus-within .mini .mini-pulse {
-      animation: mv-travel-again 0.6s linear calc(var(--i, 0) * 0.25s) 1 both;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .circuit-item:hover .mini .mini-pulse {
-        animation: mv-travel-hover 0.6s linear calc(var(--i, 0) * 0.25s) 1 both;
-      }
-    }
-    @keyframes mv-stage {
-      35% {
-        stroke: var(--signal);
-        stroke-width: 2.6;
-      }
-    }
-    @keyframes mv-needle {
-      from {
-        transform: rotate(-120deg);
-      }
-    }
-    @keyframes mv-travel {
-      0% {
-        stroke-dashoffset: 0.18;
-        opacity: 0;
-      }
-      15%,
-      85% {
-        opacity: 1;
-      }
-      100% {
-        stroke-dashoffset: -1;
-        opacity: 0;
-      }
-    }
-    @keyframes mv-travel-hover {
-      0% {
-        stroke-dashoffset: 0.18;
-        opacity: 0;
-      }
-      15%,
-      85% {
-        opacity: 1;
-      }
-      100% {
-        stroke-dashoffset: -1;
-        opacity: 0;
-      }
-    }
-    @keyframes mv-travel-again {
-      0% {
-        stroke-dashoffset: 0.18;
-        opacity: 0;
-      }
-      15%,
-      85% {
-        opacity: 1;
-      }
-      100% {
-        stroke-dashoffset: -1;
-        opacity: 0;
-      }
+    .mini.ml-on .md-block .md-box.md-key {
+      stroke-width: calc(2px + var(--lit, 0) * 1.1px);
     }
     /* the best model's mark lands last, with one ring */
     .circuit-item.rv-in .mini .md-best {
@@ -384,5 +319,26 @@
   .mini-svg .md-gain {
     fill: var(--signal);
     font-weight: 650;
+  }
+}
+
+/* the Pause / Play button for the looping figures */
+@layer components {
+  .loop-bar {
+    margin: 0 0 var(--space-3, 0.75rem);
+  }
+  .loop-toggle {
+    font: inherit;
+    font-size: 0.875rem;
+    min-height: 2rem;
+    padding: 0 0.75rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .loop-toggle[hidden] {
+    display: none;
   }
 }
