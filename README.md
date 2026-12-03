@@ -3,6 +3,7 @@
 Static academic portfolio built with **Astro** and deployed on **Cloudflare Workers Static Assets**.
 
 - **Live URL:** https://dr-kurakula-anudeep.tejaswinamara.workers.dev
+- **Live URL:** https://dr-kurakula-anudeep.vercel.app
 
 ## Quick Start
 
