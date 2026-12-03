@@ -6,7 +6,6 @@ import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { byStartDesc } from "../lib/site";
 
-// Read the raw file: the content collection schema drops the `featured` fields.
 const experience = byStartDesc((await getCollection("experience")).map((e) => e.data));
 ---
 

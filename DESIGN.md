@@ -27,7 +27,7 @@ The whole site is drawn as one circuit. A signal trace runs down the left of the
 
 ## 4. Components
 
-SiteTrace (`.traced`, `.node`, `.node-mark`; it runs into the footer's ground symbol), SchematicSymbol (battery, capacitor, chip, ground), ScopePanel (`.scope-panel`), WorkGraph (home hero, `.wm-*`), probe readouts (StatTile, `.stat-list`: 4 columns from 48rem, 2 below), ResearchCircuit (short thread title as link, one result line; small figures hidden below 52rem), RefList, CaseStudy layout (short thread title as h1, full thesis title as `.case-sub`, the thread's symbol on the right, chapter rail), Figure, Equation, certificates (`.cert`, `.stamp`), Timeline, Monogram (until a photo is supplied), the 404 open-circuit schematic. Thread titles, headline numbers and the patent number are read from `src/lib/site.ts` and `src/data/*.json`, never typed twice.
+SiteTrace (`.traced`, `.node`, `.node-mark`; it runs into the footer's ground symbol), SchematicSymbol (battery, capacitor, chip, ground), ScopePanel (`.scope-panel`), WorkGraph (home hero, `.wm-*`), probe readouts (StatTile, `.stat-list`: 4 columns from 48rem, 2 below), ResearchCircuit (short thread title as link, one result line, and a ResearchMini figure beside it; the figure stays at every width and swaps to a narrow build below 40rem), ValidationPicture and BenchmarkPicture (result tables drawn as cards and ranked bars from `results.json`, no data tables), RefList, CaseStudy layout (short thread title as h1, full thesis title as `.case-sub`, the thread's symbol on the right, chapter rail), Figure, Equation, certificates (`.cert`, `.stamp`), Timeline, Monogram (until a photo is supplied), the 404 open-circuit schematic. Thread titles, headline numbers and the patent number are read from `src/lib/site.ts` and `src/data/*.json`, never typed twice.
 
 ## 5. Layout
 
@@ -37,16 +37,16 @@ SiteTrace (`.traced`, `.node`, `.node-mark`; it runs into the footer's ground sy
 
 One choreographed moment per page plus the trace:
 
-- Home: the work map assembles as signal propagation: nodes switch on ring by ring (graph distance from the three thread nodes, computed at build time in `workgraph.ts`, emitted as `data-ring`), each with a short ring flash; each wire draws outward from its nearer end; then two finite pulse runs. About 1.8 s in all. The name settles (Fraunces SOFT 100 to 50, weight 380 to 600).
-- Work map hover and focus: lit and dimmed items ease over 180 ms; a bright dash travels each connected wire toward the node, the node's ring breathes once, and the three thread halos glow slowly for three cycles after assembly, then stop. The pause button shows the finished map and stills every pulse; reduced motion shows the same finished map with no pause button.
-- Research circuit (home and /research): triggered one-shot reveal per row (`rv-wait` then `rv-in`, final state by default). The symbol draws then lights, and the labelled at-a-glance diagram (`ResearchMini.astro`: system strip plus efficiency bars, MAE dot strip, or board pipeline) fades in with its arrows drawing once.
+- Home: the work map assembles as signal propagation: nodes switch on ring by ring (graph distance from the three thread nodes, computed at build time in `workgraph.ts`, emitted as `data-ring`), each with a short ring flash; each wire draws outward from its nearer end; then one pulse pass and one glow on the three threads. All of it ends within 5 s, so there is no pause button (WCAG 2.2.2). The name settles (Fraunces SOFT 100 to 50, weight 380 to 600).
+- Work map hover and focus: lit and dimmed items ease over 180 ms; a bright dash travels each connected wire toward the node and the node's ring breathes once. That motion starts only when the visitor points at or focuses a node. Under reduced motion nothing moves and the finished map shows.
+- Research circuit (home and /research): triggered one-shot reveal per row (`rv-wait` then `rv-in`, final state by default). The symbol draws then lights, and the labelled at-a-glance figure (`ResearchMini.astro`: line icons for each block, `HealthGauge` for the health index, and the efficiency gain between the passive pack and the Fuzzy-RL controller) fades in with its arrows drawing once.
 - Contact band: the open terminal pings once when the band first comes into view (one IntersectionObserver). The rest of the home page stays still.
 - Every traced page: the trace head follows scroll (`entry 10% exit 0%`); nodes light once as they reach the reading line.
 - Paper diagrams (`src/components/diagrams/`, one per case study): one entrance, then a pulse travels each arrow once. Wide and vertical (phone) variants, text equivalent in a details element, no motion under reduced motion or without JS.
 - Figures: on first entering view (one IntersectionObserver, `src/lib/inview.ts`), bars grow from the baseline and dots pop in sequence (`i-N` classes numbered at build time in `charts.ts`), stems and links draw, then value labels and the legend fade in.
 - Case-study hero symbol assembles once on load (plates, pins and body slide into place) and charges from dim to bright stroke; the h1 stays static.
 - Chapter rail: a progress wire fills with scroll (CSS scroll timeline, wide screens); the dot of the chapter that becomes current rings once.
-- Equations: a soft highlight sweeps across each equation once. Validation, course and recognition tables: rows reveal with a 45 ms stagger (opacity and 4 px).
+- Equations: a soft highlight sweeps across each equation once. Validation pictures, course and recognition tables: rows reveal with a 45 ms stagger (opacity and 4 px).
 - Publications: removed items collapse and new ones fade in during filter view transitions; year headings draw a short rule on the hairline; the granted stamp lands (scale 1.15 to 1, rotate settle, ring); the BibTeX button pops and draws a check when copied.
 - About: timeline wires draw with scroll and each dot pops as it is reached; research-interest chips light in sequence once. Teaching: the two recognition items draw an accent bar.
 - 404: the open switch swings toward the contact three times, sparks once and settles open.
@@ -61,6 +61,8 @@ One choreographed moment per page plus the trace:
 - Header: a hairline glow fades in after about 200 px of scroll (scroll-driven, no height change).
 - Contact: the copy button draws a check mark on success; the address pings once on hover and focus. CV: the download icon nudges. Monogram: the wire draws, then the node pops.
   All CSS except the rail (CSP-hashed). Everything sits behind `prefers-reduced-motion: no-preference`.
+
+Stylesheets are scoped to the code that uses them. `global.css` holds the tokens, base, layout and shared components and declares the layer order; `workmap.css` is loaded by `WorkGraph.astro`, `pictures.css` by the two picture components, `diagrams.css` by the paper diagrams, `diagrams-mini.css` by `ResearchMini`, `MiniIcon` and `HealthGauge`, `tables.css` by the Teaching page and `highlights.css` by Home, About and CV. A page therefore ships only the CSS it needs.
 
 ## 7. Do and don't
 

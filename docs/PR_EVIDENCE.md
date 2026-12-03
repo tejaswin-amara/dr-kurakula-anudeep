@@ -15,5 +15,29 @@
   - `10.1109/IC363308.2025.10956600` — IEEE IC3 2025
 - **Content & PII Hygiene:** Reconciled against official JNTUA/JNTUH/BITS/DRDO certificates and revised Ph.D. thesis; `.gitignore`, `.gitleaks.toml`, and `tests/bibtex.test.ts` block sensitive identifiers.
 - **Sanitized Public CV Export:** Printable `/cv` route (`src/pages/cv.astro`) + automated Playwright PDF export script (`scripts/export-cv-pdf.mjs`, run by `npm run build:pdf` in CI).
-- **Supply Chain:** `.github/workflows/ci.yml` pins `actions/checkout` (`3d3c42e5aac5ba805825da76410c181273ba90b1` / v7.0.1) and `actions/setup-node` (`8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` / v7.2.0).
-- **Cloudflare Workers Deployment:** Active Worker `dr-kurakula-anudeep` (100% traffic, `workers.dev` subdomain enabled, 12 static assets, strict CSP/security `_headers`).
+- **Supply Chain:** every `uses:` in `.github/workflows/ci.yml` is pinned to a 40-character commit SHA (`actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, `actions/cache` v5.1.0, `actions/upload-artifact` v4.6.2, `gitleaks/gitleaks-action` v2.3.9). `renovate.json` keeps npm packages and those digests current. CI runs `npm audit --omit=dev --audit-level=moderate` and `npm audit --audit-level=high`, then `npm run knip`.
+- **Cloudflare Workers Deployment:** Worker `dr-kurakula-anudeep` (`workers.dev`, strict CSP and security `_headers`). CI can deploy it after the checks pass (`deploy` job, off until `CF_CI_DEPLOY=true`; see README).
+- **Hosted admin hardening:** password hash floor of 100,000 PBKDF2 iterations, login rate limit, streamed body caps, `Sec-Fetch-Site` check, PII and enum validation, `no-store` and `noindex` on `/admin` and `/_admin/*`, Workers Observability on. Threat model: `docs/STRIDE.md`.
+
+## Verification (phases 1 to 4, run on the Phase 4 branch)
+
+| Check                                                                                       | Result                                                      |
+| :------------------------------------------------------------------------------------------ | :---------------------------------------------------------- |
+| `npm run verify` (Biome, `astro check`, Vitest, build)                                      | 0 errors; 124 Vitest tests passed (7 files); 12 pages built |
+| `npm run knip`                                                                              | no unused files or exports                                  |
+| `npm run size`                                                                              | 12 pages within the 15 KB inline JavaScript budget          |
+| Playwright (axe light and dark, admin axe, placement, motion, quality, responsive, figures) | 220 passed                                                  |
+| `tests/audit.test.ts`, `tests/seo.test.ts`                                                  | 20 passed                                                   |
+
+## Build output
+
+`dist/` holds 39 files (868 KB) and 12 HTML pages. CSS is scoped to the routes that use it. Bytes of CSS a page loads, linked and inlined, before and after the split:
+
+| Route                       | Before |  After |
+| :-------------------------- | -----: | -----: |
+| `/`                         | 63,677 | 55,243 |
+| `/contact`                  | 63,677 | 43,938 |
+| `/publications`             | 63,677 | 43,938 |
+| `/cv`                       | 63,677 | 46,191 |
+| `/teaching`                 | 63,677 | 46,120 |
+| `/research/hess-protection` | 63,677 | 54,271 |

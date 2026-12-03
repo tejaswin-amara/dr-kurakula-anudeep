@@ -23,7 +23,7 @@ npm run admin       # Local admin editor (127.0.0.1 only). Hosted version at /ad
 npm run admin:hash  # Make the password hash and session secret for the hosted /admin
 ```
 
-Node 22.23.4 or later is required (see `.nvmrc` and `engines`). `npm install` also installs lefthook, whose pre-commit hook runs Biome on staged files, Vitest and gitleaks.
+Node 22 or later is required (`.nvmrc` says 22; `engines` says `>=22`). `npm install` also installs lefthook, whose pre-commit hook runs Biome on staged files, Vitest and gitleaks.
 
 ## Deployment (Cloudflare Workers Static Assets)
 
