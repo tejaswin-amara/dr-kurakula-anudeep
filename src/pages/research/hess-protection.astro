@@ -22,6 +22,8 @@ const relatedPapers = sortPublicationsDesc(
   (await listedPublications()).filter((p) => hessPaperIds.includes(p.id)),
 );
 
+const effAlt =
+  "Horizontal bar chart. Passive topology 77.69 percent, standalone fuzzy 88.586 percent, Fuzzy-RL 100 percent in simulation and 97.34 percent in hardware-in-the-loop.";
 const eff = results.efficiencyProgression;
 const legendEff = [
   { label: "Simulation", series: 1 },
@@ -257,14 +259,24 @@ const chapters = [
       title="Energy-management efficiency from the passive topology to Fuzzy-RL control."
       svg={efficiencyChart()}
       svgNarrow={efficiencyChart(true)}
-      alt="Horizontal bar chart. Passive topology 77.69 percent, standalone fuzzy 88.586 percent, Fuzzy-RL 100 percent in simulation and 97.34 percent in hardware-in-the-loop."
+      alt={effAlt}
       source="Thesis Chapter 4. Simulation reaches 100% under ideal conditions; 97.34% is the average on dSPACE hardware."
       legend={legendEff}
       table={{
         head: ["Configuration", "Platform", "Efficiency (%)"],
         rows: eff.map((d) => [d.label, d.platform, d.value]),
       }}
-    />
+    >
+      <div
+        slot="live"
+        data-live-chart="efficiency"
+        data-alt={effAlt}
+        data-points={JSON.stringify(
+          eff.map((d) => ({ label: `${d.label}${d.platform === "Simulation" ? "" : " (HIL)"}`, value: d.value })),
+        )}
+      >
+      </div>
+    </Figure>
     <p>
       The controller also lowers the battery's share of the transient current from 41.23% to 31.09%,
       which reduces battery stress.
@@ -349,3 +361,10 @@ const chapters = [
     <p><a href="/publications">Full list with DOIs and BibTeX</a></p>
   </section>
 </CaseStudy>
+
+<script>
+  // The interactive chart (React and bklit-ui) loads only once its figure scrolls near the viewport.
+  import { loadLiveCharts } from "../../lib/live-charts";
+
+  loadLiveCharts();
+</script>

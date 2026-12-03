@@ -859,6 +859,11 @@
   .table-wrap {
     overflow-x: auto;
   }
+  /* an interactive chart (bklit-ui island) replaces the static SVG once it has loaded */
+  .figure:has([data-live]) > .chart-group,
+  .figure:has([data-live]) > .legend {
+    display: none;
+  }
   .equation {
     display: flex;
     align-items: center;
@@ -1794,6 +1799,26 @@
     }
     .circuit-item.rv-in > .symbol .pip {
       animation: mv-fade 0.2s var(--ease-out) 0.3s backwards;
+    }
+
+    /* Without CSS scroll-driven animations, scroll.ts scrubs --fill with GSAP ScrollTrigger and marks the wire .gs-trace */
+    .traced.gs-trace {
+      --trace-head: #0a5560;
+    }
+    @media (prefers-color-scheme: dark) {
+      .traced.gs-trace {
+        --trace-head: #d4f8fd;
+      }
+    }
+    .traced.gs-trace::after {
+      transform: none;
+      background: linear-gradient(
+        to bottom,
+        var(--signal-trace) 0,
+        var(--signal-trace) calc(var(--fill) - 20px),
+        var(--trace-head) var(--fill),
+        transparent var(--fill)
+      );
     }
 
     @supports (animation-timeline: view()) {
