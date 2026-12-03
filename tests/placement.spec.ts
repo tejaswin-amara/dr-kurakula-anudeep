@@ -75,7 +75,7 @@ test("hero actions are visible without scrolling at 1440x900", async ({ page }) 
   }
 });
 
-test("hero map, legend and pause button share one column", async ({ page }) => {
+test("hero map and legend share one column", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const svg = await page.locator("svg.wm-wide").boundingBox();

@@ -230,15 +230,6 @@ test("work map: one tab stop, arrow keys move, Escape clears, pointer leave rest
     .locator("a.wm-node")
     .evaluateAll((els) => els.filter((e) => (e as unknown as SVGAElement).tabIndex === 0).length);
   expect(stops).toBe(1);
-  // The pause button sits in the caption, after the map
-  const order = await page.evaluate(() => {
-    const pause = document.getElementById("wm-pause");
-    const node = document.querySelector(".wm-wide a.wm-node");
-    return pause && node
-      ? pause.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING
-      : 0;
-  });
-  expect(order).toBeTruthy();
   const hess = wide.locator('.wm-node[data-id="thread:hess"]');
   await hess.focus();
   await page.keyboard.press("ArrowRight");
@@ -255,16 +246,10 @@ test("work map: one tab stop, arrow keys move, Escape clears, pointer leave rest
   await expect(wide).toHaveAttribute("data-focus", kept as string);
 });
 
-test("work map: the pause button names its state and the figure has a short name", async ({
-  page,
-}) => {
+test("work map: the figure has a short name and no pause control", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("figure.workmap")).toHaveAttribute("aria-label", "Map of work");
-  const btn = page.locator("#wm-pause");
-  await expect(btn).toHaveText("Pause animation");
-  await btn.click();
-  await expect(btn).toHaveText("Play animation");
-  await expect(btn).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#wm-pause")).toHaveCount(0);
 });
 
 test("work map: pulses stay invisible until their run starts", async ({ page }) => {
@@ -311,14 +296,14 @@ test("work map: on a phone the simple map shows, with legible labels and a two-t
   await ctx.close();
 });
 
-test("work map: signal pulses can be paused (WCAG 2.2.2)", async ({ page }) => {
+test("work map: pulses and the thread glow loop", async ({ page }) => {
   await page.goto("/");
-  const btn = page.locator("#wm-pause");
-  await expect(btn).toHaveAttribute("aria-pressed", "false");
-  await btn.click();
-  await expect(btn).toHaveAttribute("aria-pressed", "true");
-  const state = await page.$eval(".wm-pulse", (e) => getComputedStyle(e).animationPlayState);
-  expect(state).toBe("paused");
+  const counts = await page.evaluate(() => [
+    getComputedStyle(document.querySelector(".wm-pulse") as Element).animationIterationCount,
+    getComputedStyle(document.querySelector(".k-thread .wm-halo") as Element)
+      .animationIterationCount,
+  ]);
+  expect(counts).toEqual(["infinite", "infinite"]);
 });
 
 test("motion stops when reduced motion is requested", async ({ page }) => {
@@ -328,7 +313,6 @@ test("motion stops when reduced motion is requested", async ({ page }) => {
   expect(pulse).toBe("none");
   const edge = await page.$eval(".wm-edge", (e) => getComputedStyle(e).strokeDashoffset);
   expect(Number.parseFloat(edge)).toBe(0);
-  await expect(page.locator("#wm-pause")).toBeHidden();
   // nothing new moves either: ring flash, node switch-on, thread glow, circuit sweep and figures, contact ping
   const names = await page.evaluate(() => {
     const name = (sel: string, pseudo?: string) => {
@@ -349,9 +333,7 @@ test("motion stops when reduced motion is requested", async ({ page }) => {
   expect(names).toEqual(names.map(() => "none"));
 });
 
-test("work map: nodes switch on in rings from the threads, and pausing shows the finished map", async ({
-  page,
-}) => {
+test("work map: nodes switch on in rings from the threads", async ({ page }) => {
   await page.goto("/");
   const wide = page.locator(".workmap .wm-wide");
   const rings = await wide
@@ -363,11 +345,6 @@ test("work map: nodes switch on in rings from the threads, and pausing shows the
     else expect(ring, String(id)).not.toBe("0");
   }
   expect(await wide.locator(".wm-edge[data-ring]").count()).toBeGreaterThanOrEqual(20);
-  await page.locator("#wm-pause").click();
-  const states = await page.$$eval(".wm-wide .wm-node, .wm-wide .wm-edge", (els) =>
-    els.map((e) => getComputedStyle(e).animationName),
-  );
-  expect(new Set(states)).toEqual(new Set(["none"]));
 });
 
 test("screen-reader structure: figures, lists and buttons", async ({ page }) => {

@@ -104,8 +104,8 @@ const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
   <section class="scope-panel hero" slot="hero" aria-labelledby="hero-heading">
     <div class="wrap hero-inner">
       <div class="hero-text">
-        <p class="kicker">Assistant Professor, {profile.institution}</p>
         <h1 id="hero-heading" translate="no">{profile.name}</h1>
+        <p class="kicker">Assistant Professor, {profile.institution}</p>
         <p class="lead">{noBreak(profile.headline)}</p>
         <div class="button-row no-print">
           <a class="btn btn-primary" href="/research">See the research</a>

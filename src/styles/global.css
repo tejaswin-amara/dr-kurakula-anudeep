@@ -737,26 +737,6 @@
     margin: 0;
     max-width: 62ch;
   }
-  .wm-pause {
-    padding: 0.15rem 0.7rem;
-    min-height: 32px;
-    border: 1px solid rgb(234 244 244 / 0.35);
-    border-radius: 2px;
-    background: transparent;
-    color: var(--scope-ink);
-    font: inherit;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-  .wm-pause[aria-pressed="true"] {
-    background: var(--scope-ink);
-    color: var(--scope);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .wm-pause {
-      display: none;
-    }
-  }
   .wm-narrow .wm-label {
     font-size: 14px;
   }
@@ -848,6 +828,9 @@
     font-weight: 500;
     color: var(--graphite);
     margin: 0 0 var(--s2);
+  }
+  .hero h1 + .kicker {
+    margin: var(--s2) 0 var(--s3);
   }
   .scope-panel .kicker,
   .scope-panel .lead {
@@ -2002,10 +1985,10 @@
       animation-delay: calc(0.45s + var(--ring, 0) * var(--wm-step));
     }
     /* Signals travel the wires after the map has assembled, outward ring by ring.
-       Invisible until a run starts (the keyframes carry the opacity); two runs, then only lit wires pulse */
+       Invisible until a run starts (the keyframes carry the opacity); then they repeat in a loop */
     .wm-pulse {
       stroke-dasharray: 0.045 0.955;
-      animation: signal 2.6s linear calc(1.9s + var(--ring, 0) * 0.18s) 2 both;
+      animation: signal 2.6s linear calc(1.9s + var(--ring, 0) * 0.18s) infinite both;
     }
     .wm-pulse.wm-same {
       animation-delay: calc(2.2s + var(--ring, 0) * 0.18s);
@@ -2045,22 +2028,12 @@
     .workmap svg[data-focus] .wm-pulse.on.to-a {
       animation-name: signal-out;
     }
-    /* One slow glow on the three threads once the map is built; three cycles, then still */
+    /* One slow glow on the three threads once the map is built, repeating */
     .k-thread .wm-halo {
       transform-origin: 0 0;
-      animation: halo-glow 6s ease-in-out 2.4s 2 both;
+      animation: halo-glow 6s ease-in-out 2.4s infinite both;
     }
     .workmap svg[data-focus] .wm-halo {
-      animation: none;
-    }
-    /* Paused: the finished map, and every pulse stilled. Nothing new starts. */
-    .workmap.is-paused :is(.wm-node, .wm-dot, .wm-edge, .wm-flash, .wm-halo, .wm-ring) {
-      animation: none;
-    }
-    .workmap.is-paused .wm-pulse {
-      animation-play-state: paused;
-    }
-    .workmap.is-paused svg[data-focus] .wm-pulse.on {
       animation: none;
     }
     .hero h1 {
