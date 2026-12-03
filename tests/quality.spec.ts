@@ -319,6 +319,34 @@ test("no animation that starts by itself loops or runs past 5 s (WCAG 2.2.2)", a
   await expect(page.locator("#wm-pause")).toHaveCount(0);
 });
 
+test("figure signal flow plays once, finishes within 5 s and never loops (WCAG 2.2.2)", async ({
+  page,
+}) => {
+  // webdriver disables the reveal; hide that so the circuit figures actually animate
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "webdriver", { get: () => false }),
+  );
+  await page.goto("/research");
+  const items = page.locator(".circuit-item");
+  const n = await items.count();
+  for (let i = 0; i < n; i++) await items.nth(i).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const anims = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => (a as CSSAnimation).animationName?.startsWith("mv-"))
+      .map((a) => {
+        const t = a.effect?.getComputedTiming();
+        return { iterations: t?.iterations, end: Number(t?.endTime) };
+      }),
+  );
+  expect(anims.length).toBeGreaterThan(0);
+  for (const a of anims) {
+    expect(a.iterations).not.toBe(Number.POSITIVE_INFINITY);
+    expect(a.end).toBeLessThanOrEqual(5000);
+  }
+});
+
 test("motion stops when reduced motion is requested", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
