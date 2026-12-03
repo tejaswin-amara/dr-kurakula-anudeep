@@ -35,18 +35,15 @@ declare module "d3-force" {
     strength(value: number): this;
   }
 
-  export interface ForceManyBody<NodeDatum extends SimulationNodeDatum>
-    extends Force<NodeDatum> {
+  export interface ForceManyBody<NodeDatum extends SimulationNodeDatum> extends Force<NodeDatum> {
     strength(accessor: number | ((node: NodeDatum) => number)): this;
   }
 
-  export interface ForceCollide<NodeDatum extends SimulationNodeDatum>
-    extends Force<NodeDatum> {
+  export interface ForceCollide<NodeDatum extends SimulationNodeDatum> extends Force<NodeDatum> {
     iterations(value: number): this;
   }
 
-  export interface ForceAxis<NodeDatum extends SimulationNodeDatum>
-    extends Force<NodeDatum> {
+  export interface ForceAxis<NodeDatum extends SimulationNodeDatum> extends Force<NodeDatum> {
     strength(value: number): this;
   }
 
