@@ -6,7 +6,7 @@ Static academic and research portfolio for Dr. Kurakula Anudeep, built with Astr
 
 ## Engineering Guardrails
 
-1. **YAGNI First**: Do not introduce client frameworks (React/Vue), headless CMSs, databases, or runtime APIs unless explicitly requested.
+1. **YAGNI First**: Do not introduce client frameworks (React/Vue), headless CMSs, databases, or runtime APIs unless explicitly requested. The one exception is the local admin dashboard (`npm run admin`, see docs/ADMIN.md): it runs on the author's machine only and is never part of the build or deploy.
 2. **Strict PII Boundary**: Never commit government IDs, bank details, home addresses, dates of birth, phone numbers, or unredacted transcripts/certificates. Only public academic contact details (email, ORCID, LinkedIn, institutional affiliation) belong in this repository.
 3. **Verified Facts Only**: Keep all dates, grades, DOIs, patent numbers, and experimental metrics strictly aligned with official certificates and the revised doctoral thesis.
 4. **Plain Academic Voice**: Avoid promotional buzzwords, inflated claims, and AI writing clichés.

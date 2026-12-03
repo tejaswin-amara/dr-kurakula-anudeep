@@ -7,7 +7,7 @@ import results from "../../data/results.json";
 import Arrow from "./Arrow.astro";
 import Defs from "./Defs.astro";
 import DiagramFigure from "./DiagramFigure.astro";
-import { LH, numberWord, wrap } from "./layout";
+import { numberWord, wrap } from "./layout";
 import SvgText from "./SvgText.astro";
 
 interface Props {
@@ -29,7 +29,6 @@ const short: Record<string, string> = {
 };
 const models = results.regression.map((r) => short[r.model] ?? r.model);
 const modelsFull = results.regression.map((r) => r.model.replace(" (selected)", ""));
-const patentTitle = `Granted patent No. ${patent.grantNo}`;
 const patentHead = `Co-invented granted patent, No. ${patent.grantNo}`;
 const patentLines = wrap(patent.title, 58);
 const projectLine = "Multi-sensor health monitoring of defence stored articles";
@@ -52,7 +51,6 @@ const swX = 266;
 const swW = 266;
 const outX = 570;
 const outW = 148;
-const colLines = wrap("Readings from the sensors", 26);
 const collection = {
   title: wrap("Data collection", 26),
   inn: wrap("In: Sensor readings", 26),
