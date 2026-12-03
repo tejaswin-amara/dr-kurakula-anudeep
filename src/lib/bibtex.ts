@@ -49,7 +49,6 @@ export function formatDoiUrl(doi?: string): string | null {
   return cleaned ? `https://doi.org/${cleaned}` : null;
 }
 
-
 /** Fields used by the compact reference-list renderer. */
 export function citationParts(item: PublicationItem): {
   venue: string;
@@ -74,5 +73,7 @@ export function searchText(item: PublicationItem): string {
     ...item.tags,
     item.award ?? "",
     item.status,
-  ].join(" ").toLowerCase();
+  ]
+    .join(" ")
+    .toLowerCase();
 }
