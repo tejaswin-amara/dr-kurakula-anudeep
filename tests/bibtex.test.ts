@@ -47,8 +47,8 @@ describe("BibTeX and publication helpers", () => {
     expect(citation.venue).toContain("Energy Storage");
     expect(citation.publisher).toBe("Wiley");
     expect(citation.status).toBeNull();
-    expect(searchText(item as PublicationItem)).toContain("Muzaffar Naveed");
-    expect(searchText(item as PublicationItem)).toContain("DDPG");
+    expect(searchText(item as PublicationItem)).toContain("muzaffar naveed");
+    expect(searchText(item as PublicationItem)).toContain("ddpg");
   });
 
   it("normalizes DOI URLs cleanly", () => {
