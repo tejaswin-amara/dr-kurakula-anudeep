@@ -11,6 +11,42 @@
       max-width: 44rem;
     }
   }
+  /* Home hero on laptops and desktops: it fills the screen below the header, centres its two columns
+     and sizes the map to the height that is left, so the legend stays in view. The map is an SVG with a
+     viewBox, so it scales as a whole; stacked layouts below 70rem scroll naturally. */
+  @media (min-width: 70.01rem) {
+    .hero {
+      --hero-pad: clamp(1rem, 3vh, 2.5rem);
+      --wm-reserve: 7.5rem; /* legend row, hint and the list toggle under the map */
+      display: grid;
+      align-content: center;
+      min-height: calc(100dvh - var(--header-h) - 1px);
+      padding-block: var(--hero-pad);
+    }
+    .hero-inner {
+      width: 100%;
+      gap: clamp(1.5rem, 3vw, 3.5rem);
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 1rem + 3vw + 1vh, 3.9rem);
+      margin-bottom: clamp(0.5rem, 1.5vh, 1rem);
+    }
+    .hero h1 + .kicker {
+      margin-block: 0 clamp(0.75rem, 2vh, 1.5rem);
+    }
+    .hero .lead {
+      margin-bottom: clamp(1rem, 3vh, 2rem);
+    }
+    .hero .workmap {
+      min-height: 0;
+    }
+    .hero .workmap svg.wm-wide {
+      max-height: max(
+        24rem,
+        calc(100dvh - var(--header-h) - 2 * var(--hero-pad) - var(--wm-reserve))
+      );
+    }
+  }
   .hero h1 {
     max-width: 12ch;
   }

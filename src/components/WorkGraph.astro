@@ -4,8 +4,7 @@
 // The map assembles as a signal spreading from the three threads: nodes switch on ring by ring (graph
 // distance, computed at build time), wires draw outward from their nearer end, then a few pulses run.
 // Pointing at or focusing a node lights its connections, and a bright dash travels them toward it.
-// A button pauses the animation (WCAG 2.2.2): it shows the finished map and stills every pulse.
-// Nothing moves under reduced motion.
+// After the build-up the pulses and the thread glow loop. Nothing moves under reduced motion.
 // Below 40rem a simpler map (threads and methods) replaces the full one; a text list has every connection.
 import { getCollection } from "astro:content";
 import {
@@ -124,7 +123,6 @@ const descId = (id: string) => `wm-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
       <li class="wm-wide-only"><span class="wm-key k-paper"></span>Paper</li>
       <li class="wm-wide-only"><span class="wm-key k-patent"></span>Patent</li>
     </ul>
-    <button type="button" class="wm-pause" id="wm-pause" aria-pressed="false">Pause animation</button>
     </div>
     <p class="wm-hint">
       Everything connected so far. Point at an item, or move between items with the arrow keys, to trace its links;
@@ -274,13 +272,5 @@ const descId = (id: string) => `wm-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
         }
       });
     }
-
-    const pause = document.getElementById('wm-pause');
-    pause?.addEventListener('click', () => {
-      const paused = pause.getAttribute('aria-pressed') !== 'true';
-      pause.setAttribute('aria-pressed', String(paused));
-      pause.textContent = paused ? 'Play animation' : 'Pause animation';
-      fig.classList.toggle('is-paused', paused);
-    });
   }
 </script>
