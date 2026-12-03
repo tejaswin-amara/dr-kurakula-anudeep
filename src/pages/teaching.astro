@@ -1,7 +1,9 @@
 ---
 import profile from "../data/profile.json";
+import experience from "../data/experience.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
+const facultyAppointments = experience.filter((item) => item.category === "faculty");
 const kadapaRecognition = profile.recognition.filter(
   (r) => r.kind === "grant" || r.kind === "student",
 );
@@ -58,17 +60,17 @@ const kadapaRecognition = profile.recognition.filter(
       <section class="node" id="faculty" aria-labelledby="faculty-heading">
         <span class="node-mark" aria-hidden="true"></span>
         <div class="section-head">
-          <h2 id="faculty-heading">Earlier faculty teaching, Kadapa</h2>
-          <p>Assistant Professor in Electronics and Communication Engineering, 2020 to 2021.</p>
+          <h2 id="faculty-heading">Earlier faculty appointments</h2>
+          <p>Verified faculty roles recorded in the professional experience history.</p>
         </div>
         <div class="table-wrap" role="region" aria-label="Courses taught as faculty" tabindex="0">
           <table>
             <thead>
-              <tr><th scope="col">Course</th><th scope="col">Institution</th><th scope="col">Year</th></tr>
+              <tr><th scope="col">Appointment</th><th scope="col">Institution</th><th scope="col">Period</th></tr>
             </thead>
             <tbody>
-              {profile.facultyCourses.map((c) => (
-                <tr><td>{c.course}</td><td>{c.institution}</td><td>{c.period}</td></tr>
+              {facultyAppointments.map((item) => (
+                <tr><td>{item.role}</td><td>{item.institution}</td><td>{item.period}</td></tr>
               ))}
             </tbody>
           </table>
