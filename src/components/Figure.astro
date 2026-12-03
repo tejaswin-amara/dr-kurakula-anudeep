@@ -20,6 +20,7 @@ const { number, title, svg, svgNarrow, alt, source, legend, table } = Astro.prop
     <div class:list={["chart", svgNarrow && "chart-wide"]} set:html={svg} />
     {svgNarrow && <div class="chart chart-narrow" set:html={svgNarrow} />}
   </div>
+  {Astro.slots.has("live") && <div class="chart-live"><slot name="live" /></div>}
   {legend && (
     <ul class="legend" aria-label="Legend">
       {legend.map((item) => (

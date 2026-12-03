@@ -859,6 +859,11 @@
   .table-wrap {
     overflow-x: auto;
   }
+  /* an interactive chart (bklit-ui island) replaces the static SVG once it has loaded */
+  .figure:has([data-live]) > .chart-group,
+  .figure:has([data-live]) > .legend {
+    display: none;
+  }
   .equation {
     display: flex;
     align-items: center;

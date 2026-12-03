@@ -1,8 +1,10 @@
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
   site: "https://dr-kurakula-anudeep.tejaswinamara.workers.dev",
   output: "static",
+  vite: { plugins: [tailwindcss()] },
   trailingSlash: "ignore",
   // No Markdown code blocks on this site; Shiki's inline styles would conflict with the CSP.
   markdown: { syntaxHighlight: false },
