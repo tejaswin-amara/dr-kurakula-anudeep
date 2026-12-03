@@ -2,7 +2,7 @@
 
 Static academic portfolio built with **Astro** and deployed on **Cloudflare Workers Static Assets**.
 
-- **Live URL:** https://dr-kurakula-anudeep-portfolio.tejaswinamara.workers.dev
+- **Live URL:** https://dr-kurakula-anudeep.tejaswinamara.workers.dev
 
 ## Quick Start
 
@@ -29,7 +29,7 @@ One-time setup on your machine:
 
 ```bash
 npm ci
-npx playwright install chromium   # the build renders the CV PDF with it
+npx playwright install chromium   # only for browser tests and the optional CV PDF
 npx wrangler login                # opens Cloudflare in your browser
 ```
 
@@ -38,8 +38,10 @@ Each release:
 ```bash
 npm run verify && npm run test:e2e   # all checks must pass
 npm run deploy                       # builds, then publishes dist/ to
-                                     # https://dr-kurakula-anudeep-portfolio.tejaswinamara.workers.dev
+                                     # https://dr-kurakula-anudeep.tejaswinamara.workers.dev
 ```
+
+Cloudflare Workers Builds runs only the static build (`npm run build`: Astro plus CSP hashes). Its image has no Chromium libraries, so the CV PDF is not built there: the CV page offers "Print or save as PDF", and GitHub CI produces the PDF with `npm run build:pdf` and uploads it as the `cv-pdf` artifact. The Worker name in `wrangler.jsonc` (`dr-kurakula-anudeep`) must match the Worker connected in Cloudflare.
 
 ## Content switches
 

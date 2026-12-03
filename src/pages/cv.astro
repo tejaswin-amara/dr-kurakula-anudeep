@@ -4,7 +4,7 @@ import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { sortPublicationsDesc } from "../lib/bibtex";
 import { citationDetail, listedPublications } from "../lib/publications";
-import { byStartDesc, cvPdfPath as pdfPath } from "../lib/site";
+import { byStartDesc } from "../lib/site";
 
 const experience = byStartDesc((await getCollection("experience")).map((entry) => entry.data));
 const patents = (await getCollection("patents")).map((entry) => entry.data);
@@ -36,10 +36,10 @@ const publications = sortPublicationsDesc(await listedPublications());
         <div class="section-head"><h2 id="cv-bio">Biography</h2></div>
         {profile.biography.split("\n\n").map((para) => <p class="measure">{para}</p>)}
         <div class="button-row no-print">
-          <a class="btn btn-primary" href={pdfPath} download>
+          <button class="btn btn-primary" type="button" data-print-cv>
             <svg class="dl-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            Download CV (PDF)
-          </a>
+            Print or save as PDF
+          </button>
           <a class="btn" href="/publications">BibTeX and DOIs</a>
         </div>
       </section>
@@ -132,3 +132,7 @@ const publications = sortPublicationsDesc(await listedPublications());
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  document.querySelector<HTMLButtonElement>("[data-print-cv]")?.addEventListener("click", () => window.print());
+</script>

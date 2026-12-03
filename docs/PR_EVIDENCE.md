@@ -2,7 +2,7 @@
 
 - **Project:** Dr. Kurakula Anudeep — Academic & Research Portfolio
 - **Linear Project:** `P-CAM-4` (`CAM-44`–`CAM-49`)
-- **Live Edge Deployment:** https://dr-kurakula-anudeep-portfolio.tejaswinamara.workers.dev
+- **Live Edge Deployment:** https://dr-kurakula-anudeep.tejaswinamara.workers.dev
 
 ## Completed Gates & Verified Metadata
 
@@ -14,6 +14,6 @@
   - `10.1007/978-3-032-10753-4_30` — _Data Science and Applications_ / ICDSA (Springer Nature Switzerland, 2026 — Best Paper Award)
   - `10.1109/IC363308.2025.10956600` — IEEE IC3 2025
 - **Content & PII Hygiene:** Reconciled against official JNTUA/JNTUH/BITS/DRDO certificates and revised Ph.D. thesis; `.gitignore`, `.gitleaks.toml`, and `tests/bibtex.test.ts` block sensitive identifiers.
-- **Sanitized Public CV Export:** Printable `/cv` route (`src/pages/cv.astro`) + automated Playwright PDF export script (`scripts/export-cv-pdf.mjs`, run by `npm run build`).
+- **Sanitized Public CV Export:** Printable `/cv` route (`src/pages/cv.astro`) + automated Playwright PDF export script (`scripts/export-cv-pdf.mjs`, run by `npm run build:pdf` in CI).
 - **Supply Chain:** `.github/workflows/ci.yml` pins `actions/checkout` (`3d3c42e5aac5ba805825da76410c181273ba90b1` / v7.0.1) and `actions/setup-node` (`8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` / v7.2.0).
-- **Cloudflare Workers Deployment:** Active Worker `dr-kurakula-anudeep-portfolio` (100% traffic, `workers.dev` subdomain enabled, 12 static assets, strict CSP/security `_headers`).
+- **Cloudflare Workers Deployment:** Active Worker `dr-kurakula-anudeep` (100% traffic, `workers.dev` subdomain enabled, 12 static assets, strict CSP/security `_headers`).

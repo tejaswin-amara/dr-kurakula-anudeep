@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dr-kurakula-anudeep-portfolio.tejaswinamara.workers.dev/sitemap.xml
+Sitemap: https://dr-kurakula-anudeep.tejaswinamara.workers.dev/sitemap.xml

@@ -80,13 +80,22 @@ test("schematic-page motion hooks leave nothing hidden under reduced motion", as
   expect(arm).toBe("none");
 });
 
-test("#13 CV PDF is linked and served", async ({ page, request }) => {
+test("#13 CV print button opens the print dialog and no page links a missing PDF", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    (window as unknown as { printed: number }).printed = 0;
+    window.print = () => {
+      (window as unknown as { printed: number }).printed += 1;
+    };
+  });
   await page.goto("/cv");
-  const href = await page.locator('a[href$=".pdf"]').first().getAttribute("href");
-  expect(href).toBeTruthy();
-  const res = await request.get(href as string);
-  expect(res.status()).toBe(200);
-  expect(res.headers()["content-type"]).toContain("pdf");
+  await page.getByRole("button", { name: /print or save as pdf/i }).click();
+  expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
+  for (const path of ["/cv", "/about"]) {
+    await page.goto(path);
+    await expect(page.locator('a[href$=".pdf"]')).toHaveCount(0);
+  }
 });
 
 test("#14 404 page is not indexed", async ({ page }) => {

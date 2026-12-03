@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import Monogram from "../components/Monogram.astro";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { byStartDesc, cvPdfPath } from "../lib/site";
+import { byStartDesc } from "../lib/site";
 
 const experience = byStartDesc((await getCollection("experience")).map((entry) => entry.data));
 ---
@@ -34,8 +34,8 @@ const experience = byStartDesc((await getCollection("experience")).map((entry) =
               {profile.researchInterests.map((r) => <li class="tag">{r}</li>)}
             </ul>
             <div class="button-row after-grid">
-              <a class="btn btn-primary" href={cvPdfPath} download>Download CV (PDF)</a>
-              <a class="btn" href="/cv">View CV</a>
+              <a class="btn btn-primary" href="/cv">View CV</a>
+              <a class="btn" href="/publications">Publications</a>
             </div>
           </div>
         </div>

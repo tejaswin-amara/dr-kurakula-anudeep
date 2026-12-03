@@ -58,8 +58,19 @@ jobs:
       - name: Install Chromium for PDF export and browser tests
         run: npx playwright install --with-deps chromium
 
-      - name: Build static bundle and CV PDF
+      - name: Build static bundle
         run: npm run build
+
+      # The Cloudflare build image has no Chromium libraries, so the PDF is made here only.
+      - name: Generate CV PDF
+        run: npm run build:pdf
+
+      - name: Upload CV PDF
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cv-pdf
+          path: dist/cv/Kurakula_Anudeep_CV.pdf
+          if-no-files-found: error
 
       - name: Inline JavaScript budget (15 KB per page)
         run: npm run size

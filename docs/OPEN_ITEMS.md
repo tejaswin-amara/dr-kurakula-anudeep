@@ -25,7 +25,7 @@ Per-mode HIL efficiencies: the thesis text gives simulation values only, so the 
 
 ## CV corrections (outside this repository)
 
-The CV PDF built by `npm run build` (`/cv/Kurakula_Anudeep_CV.pdf`) already uses the certificate values below; it can replace the old PDF.
+The CV PDF built by `npm run build:pdf` (CI artifact `cv-pdf`) already uses the certificate values below; it can replace the old PDF.
 
 - M.Tech CGPA: CV 8.29, memo 8.24.
 - GCET end: CV 02/2021, certificate 13 Mar 2021.
