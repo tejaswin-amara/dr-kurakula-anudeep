@@ -48,3 +48,32 @@ export function formatDoiUrl(doi?: string): string | null {
   const cleaned = doi.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, "");
   return cleaned ? `https://doi.org/${cleaned}` : null;
 }
+
+/** Fields used by the compact reference-list renderer. */
+export function citationParts(item: PublicationItem): {
+  venue: string;
+  publisher: string;
+  status: string | null;
+} {
+  return {
+    venue: item.venue,
+    publisher: item.publisher,
+    status: item.status === "published" ? null : item.status.replace("-", " "),
+  };
+}
+
+/** Plain-text index for client-side publication filtering. */
+export function searchText(item: PublicationItem): string {
+  return [
+    item.title,
+    item.authors,
+    item.venue,
+    item.publisher,
+    item.year,
+    ...item.tags,
+    item.award ?? "",
+    item.status,
+  ]
+    .join(" ")
+    .toLowerCase();
+}

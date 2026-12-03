@@ -77,22 +77,6 @@ const experience = byStartDesc((await getCollection("experience")).map((entry) =
         </ol>
       </section>
 
-      <section class="node" id="courses" aria-labelledby="courses-heading">
-        <span class="node-mark" aria-hidden="true"></span>
-        <div class="section-head">
-          <h2 id="courses-heading">Courses and certifications</h2>
-          <p>Online courses completed alongside teaching and research.</p>
-        </div>
-        <ul class="course-list">
-          {profile.courses.map((c) => (
-            <li>
-              <span class="course-title">{c.title}</span>
-              <span class="meta">{c.provider}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section class="node" aria-labelledby="stack-heading">
         <span class="node-mark" aria-hidden="true"></span>
         <div class="section-head"><h2 id="stack-heading">Laboratory and technical skills</h2></div>
