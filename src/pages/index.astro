@@ -1,10 +1,10 @@
 ---
+import "../styles/highlights.css";
 import { getCollection } from "astro:content";
 import RefList from "../components/RefList.astro";
 import ResearchCircuit from "../components/ResearchCircuit.astro";
 import StatTile from "../components/StatTile.astro";
 import WorkGraph from "../components/WorkGraph.astro";
-import experienceData from "../data/experience.json";
 import profile from "../data/profile.json";
 import results from "../data/results.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -13,24 +13,9 @@ import { personLd as buildPersonLd } from "../lib/jsonld";
 import { listedPublications } from "../lib/publications";
 import { byStartDesc } from "../lib/site";
 
-interface Role {
-  id: string;
-  role: string;
-  department: string;
-  institution: string;
-  location: string;
-  period: string;
-  highlights: string[];
-  featured?: boolean;
-  href?: string;
-  highlight?: string;
-  project?: string;
-  sponsor?: string;
-  people?: { name: string; role: string }[];
-}
-
 // Featured appointments come from experience.json (`featured: true`); the HIL figure from results.json.
-const featuredRoles = byStartDesc((experienceData as Role[]).filter((r) => r.featured));
+const experienceData = (await getCollection("experience")).map((e) => e.data);
+const featuredRoles = byStartDesc(experienceData.filter((r) => r.featured));
 const hilEfficiency = results.efficiencyProgression.find((d) =>
   d.platform.startsWith("HIL"),
 )?.value;

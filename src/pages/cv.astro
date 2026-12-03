@@ -1,29 +1,15 @@
 ---
+import "../styles/highlights.css";
 import { getCollection } from "astro:content";
-import experienceData from "../data/experience.json";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { sortPublicationsDesc } from "../lib/bibtex";
 import { citationDetail, listedPublications } from "../lib/publications";
-import { byStartDesc } from "../lib/site";
+import { byStartDesc, cvPdfPath } from "../lib/site";
 
-interface Role {
-  id: string;
-  role: string;
-  department: string;
-  institution: string;
-  location: string;
-  period: string;
-  highlights: string[];
-  featured?: boolean;
-  href?: string;
-  highlight?: string;
-  project?: string;
-  sponsor?: string;
-  people?: { name: string; role: string }[];
-}
-
-const experience = byStartDesc(experienceData as Role[]);
+// The PDF exists only in CI builds that run `npm run build:pdf`, so a normal build offers print only.
+const withPdf = process.env.INCLUDE_CV_PDF === "1";
+const experience = byStartDesc((await getCollection("experience")).map((e) => e.data));
 const patents = (await getCollection("patents")).map((entry) => entry.data);
 const publications = sortPublicationsDesc(await listedPublications());
 ---
@@ -57,6 +43,7 @@ const publications = sortPublicationsDesc(await listedPublications());
             <svg class="dl-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
             Print or save as PDF
           </button>
+          {withPdf && <a class="btn" href={cvPdfPath} download>Download PDF</a>}
           <a class="btn" href="/publications">BibTeX and DOIs</a>
         </div>
       </section>

@@ -45,6 +45,14 @@ npm run deploy                       # builds, then publishes dist/ to
 
 Cloudflare Workers Builds runs only the static build (`npm run build`: Astro plus CSP hashes). Its image has no Chromium libraries, so the CV PDF is not built there: the CV page offers "Print or save as PDF", and GitHub CI produces the PDF with `npm run build:pdf` and uploads it as the `cv-pdf` artifact. The Worker name in `wrangler.jsonc` (`dr-kurakula-anudeep`) must match the Worker connected in Cloudflare.
 
+**Switching to CI deploys (one time, makes the CV PDF download live).** The `deploy` job in `.github/workflows/ci.yml` runs after the checks on every push to `main`, builds the PDF, and runs `wrangler deploy`. It stays off until you:
+
+1. Add the GitHub secrets `CLOUDFLARE_API_TOKEN` (Workers edit permission) and `CLOUDFLARE_ACCOUNT_ID`.
+2. Set the repository variable `CF_CI_DEPLOY` to `true`.
+3. Turn off auto-deploy in Cloudflare Workers Builds, so the two do not both publish.
+
+The CV page shows "Download PDF" only for builds made with `INCLUDE_CV_PDF=1`, which the deploy job sets.
+
 ## Content switches
 
 - Student papers awaiting consent: `"listed": false` in `src/data/publications.json`. Set it to `true` (or delete the line) once the students agree; the group section on the Teaching page, which mentions the four 2026 papers, can then become a list again.

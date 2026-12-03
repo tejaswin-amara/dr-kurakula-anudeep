@@ -9,7 +9,8 @@ export const nav = [
   { href: "/contact", label: "Contact" },
 ] as const;
 
-/** Built by scripts/export-cv-pdf.mjs after astro build. */
+/** Where the CV PDF is published. Only CI builds it (needs Chromium), so the link is opt-in: INCLUDE_CV_PDF=1. */
+export const cvPdfPath = "/cv/Kurakula_Anudeep_CV.pdf";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** Sorts roles newest first by the start of `period` ("Jul 2026 – Present"). */
