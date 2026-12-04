@@ -3,6 +3,7 @@
 // Usage: node scripts/csp-headers.mjs [distDir]   (or CV_DIST / DIST env var). Run after export-cv-pdf.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { parseHTML } from "linkedom";
 
 const dist = resolve(process.argv[2] ?? process.env.DIST ?? process.env.CV_DIST ?? "dist");
 
@@ -15,11 +16,11 @@ function* htmlFiles(dir) {
 }
 
 const hashes = { "script-src": new Set(), "style-src": new Set() };
-const metaRe = /<meta[^>]+http-equiv=["']content-security-policy["'][^>]*>/gi;
 for (const file of htmlFiles(dist)) {
-  for (const tag of readFileSync(file, "utf8").match(metaRe) ?? []) {
-    const content = /content="([^"]*)"/i.exec(tag)?.[1] ?? "";
-    for (const directive of content.split(";")) {
+  const { document } = parseHTML(readFileSync(file, "utf8"));
+  for (const tag of document.querySelectorAll("meta")) {
+    if (tag.getAttribute("http-equiv")?.toLowerCase() !== "content-security-policy") continue;
+    for (const directive of (tag.getAttribute("content") ?? "").split(";")) {
       const [name, ...values] = directive.trim().split(/\s+/);
       if (name in hashes)
         for (const v of values) if (/^'sha(256|384|512)-/.test(v)) hashes[name].add(v);
