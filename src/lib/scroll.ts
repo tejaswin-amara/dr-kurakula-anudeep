@@ -8,7 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 
-/** Regions that scroll on their own: wheel events there must reach the element, not the page. */
+/** Regions that can scroll on their own: when they overflow, wheel events there must reach the element. */
 const OWN_SCROLL = ".table-wrap, .eq-body, [data-lenis-prevent]";
 
 export function initScroll(): void {
@@ -22,7 +22,12 @@ export function initScroll(): void {
       autoRaf: false,
       anchors: true,
       stopInertiaOnNavigate: true,
-      prevent: (node) => node.closest(OWN_SCROLL) !== null,
+      // Only a region that really overflows keeps its wheel. A table that fits is not a scroller, and
+      // handing it the wheel made the page jump there instead of gliding.
+      prevent: (node) => {
+        const region = node.closest(OWN_SCROLL);
+        return region !== null && region.scrollWidth > region.clientWidth;
+      },
     });
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000); // GSAP gives seconds, Lenis wants ms
