@@ -145,3 +145,27 @@ describe("deploy credentials are scoped to the deploy step", () => {
     expect(deploy.slice(step)).toContain("CLOUDFLARE_API_TOKEN");
   });
 });
+
+describe("canonical deployment URL", () => {
+  const site = /site:\s*"([^"]+)"/.exec(read("astro.config.mjs"))?.[1] ?? "";
+  const files = [
+    "README.md",
+    "SECURITY.md",
+    "astro.config.mjs",
+    ...["docs", "src", "public", "scripts"].flatMap(walk),
+  ].filter((f) => /\.(md|mjs|ts|tsx|astro|json|txt|yml|css|js)$/.test(f));
+
+  it("reads the site from astro.config.mjs", () => {
+    expect(site).toMatch(/^https:\/\/[^/]+\.workers\.dev$/);
+  });
+  it("has no vercel.app reference anywhere", () => {
+    expect(files.filter((f) => /vercel\.app/i.test(read(f)))).toEqual([]);
+  });
+  it("uses only the canonical workers.dev host in README and SECURITY", () => {
+    for (const f of ["README.md", "SECURITY.md"]) {
+      const hosts = read(f).match(/https:\/\/[\w.-]+\.workers\.dev/g) ?? [];
+      expect(hosts.length).toBeGreaterThan(0);
+      for (const h of hosts) expect(h).toBe(site);
+    }
+  });
+});

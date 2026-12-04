@@ -3,7 +3,6 @@
 Static academic portfolio built with **Astro** and deployed on **Cloudflare Workers Static Assets**.
 
 - **Live URL:** https://dr-kurakula-anudeep.tejaswinamara.workers.dev
-- **Live URL:** https://dr-kurakula-anudeep.vercel.app
 
 ## Quick Start
 
@@ -43,6 +42,8 @@ npm run verify && npm run test:e2e   # all checks must pass
 npm run deploy                       # builds, then publishes dist/ to
                                      # https://dr-kurakula-anudeep.tejaswinamara.workers.dev
 ```
+
+If visitors on networks that filter `*.workers.dev` need another hostname, attach a Custom Domain under the Worker's Settings > Domains & Routes in Cloudflare, then update `site` in `astro.config.mjs` (the single source for canonical URLs) and the hostname in `README.md`, `SECURITY.md`, `public/robots.txt`, `public/.well-known/security.txt` and `docs/`.
 
 Cloudflare Workers Builds runs only the static build (`npm run build`: Astro plus CSP hashes). Its image has no Chromium libraries, so the CV PDF is not built there: the CV page offers "Print or save as PDF", and GitHub CI produces the PDF with `npm run build:pdf` and uploads it as the `cv-pdf` artifact. The Worker name in `wrangler.jsonc` (`dr-kurakula-anudeep`) must match the Worker connected in Cloudflare.
 
