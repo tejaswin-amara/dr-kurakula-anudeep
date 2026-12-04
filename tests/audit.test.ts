@@ -158,8 +158,33 @@ describe("canonical deployment URL", () => {
   it("reads the site from astro.config.mjs", () => {
     expect(site).toMatch(/^https:\/\/[^/]+\.workers\.dev$/);
   });
-  it("has no vercel.app reference anywhere", () => {
-    expect(files.filter((f) => /vercel\.app/i.test(read(f)))).toEqual([]);
+  // A Vercel mirror is allowed only when README.md documents it on a line like
+  // "- **Vercel mirror:** https://<project>.vercel.app". Any other vercel.app host fails.
+  const mirror = /^- \*\*Vercel mirror:\*\* (https:\/\/[\w-]+\.vercel\.app)\s*$/m.exec(
+    read("README.md"),
+  )?.[1];
+  it("allows only the documented Vercel mirror host", () => {
+    const allowed = mirror ? new URL(mirror).host : null;
+    const stray = files.flatMap((f) =>
+      (read(f).match(/[\w-]+\.vercel\.app/gi) ?? [])
+        .filter((h) => h.toLowerCase() !== allowed)
+        .map((h) => `${f}: ${h}`),
+    );
+    expect(stray).toEqual([]);
+  });
+  it("keeps canonical URLs on the primary origin even with a Vercel mirror", () => {
+    expect(read("astro.config.mjs")).not.toMatch(/vercel\.app/i);
+    expect(read("public/robots.txt")).not.toMatch(/vercel\.app/i);
+  });
+  it("configures vercel.json for dist and noindex admin headers", () => {
+    const v = JSON.parse(read("vercel.json"));
+    expect(v.outputDirectory).toBe("dist");
+    for (const source of ["/admin(.*)", "/_admin/(.*)"]) {
+      const h = v.headers.find((x: { source: string }) => x.source === source)?.headers ?? [];
+      const get = (k: string) => h.find((x: { key: string }) => x.key === k)?.value;
+      expect(get("X-Robots-Tag")).toContain("noindex");
+      expect(get("Cache-Control")).toBe("no-store");
+    }
   });
   it("uses only the canonical workers.dev host in README and SECURITY", () => {
     for (const f of ["README.md", "SECURITY.md"]) {
