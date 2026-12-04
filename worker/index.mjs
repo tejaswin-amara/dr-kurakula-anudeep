@@ -73,7 +73,9 @@ const json = (body, status = 200) =>
   });
 
 const configured = (env) =>
-  Boolean(env.ADMIN_PASSWORD_HASH && env.SESSION_SECRET && env.GITHUB_TOKEN) &&
+  Boolean(env.ADMIN_PASSWORD_HASH && env.GITHUB_TOKEN) &&
+  typeof env.SESSION_SECRET === "string" &&
+  env.SESSION_SECRET.length >= 32 &&
   /^[\w.-]+\/[\w.-]+$/.test(env.GITHUB_REPO ?? "") &&
   /^[\w./-]+$/.test(env.GITHUB_BRANCH ?? "main");
 
@@ -158,6 +160,7 @@ export async function handle(request, env, fetchImpl) {
     query: url.searchParams,
     bodyText,
     store: createGithubStore(env, fetchImpl),
+    hosted: true,
   });
   if (path === "/api/admin/tree" && status === 200) body.mode = "hosted";
   return json(body, status);

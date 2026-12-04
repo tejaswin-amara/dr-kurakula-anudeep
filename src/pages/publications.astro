@@ -148,7 +148,15 @@ const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profi
     apply(false);
 
     // A link to one paper (#pub-<id>) or to the patents (#patents): make sure it is in view once the list is built.
-    const hashTarget = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    // A malformed %-sequence in the hash (#%E0%A4%A) makes decodeURIComponent throw; treat it as no target.
+    const hashId = (() => {
+      try {
+        return decodeURIComponent(location.hash.slice(1));
+      } catch {
+        return '';
+      }
+    })();
+    const hashTarget = hashId ? document.getElementById(hashId) : null;
     if (hashTarget) {
       const reveal = () => {
         const r = hashTarget.getBoundingClientRect();

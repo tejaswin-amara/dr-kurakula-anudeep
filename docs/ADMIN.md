@@ -11,12 +11,13 @@ Two ways to use the same editor.
 ## What you can edit
 
 - **Data (forms):** `profile`, `experience`, `patents`, `publications`, `results`, `paper-facts`. Add, edit, reorder and delete items. A raw JSON view is also there. Every save is checked first (types, required fields, unique ids, DOI and ORCID shape, the "Dr." title, at least one granted patent) and written in the repo's Biome format.
-- **Pages, layouts, components and styles:** any `.astro`, `.css` or `.md` file under `src/pages`, `src/layouts`, `src/components`, `src/styles`, plus `src/lib/site.ts` and `public/robots.txt`. Edit as text. **New page** creates a file (for example `src/pages/news.astro` becomes `/news`); **Delete** removes one.
+- **Styles and robots (hosted and local):** any `.css` file under `src/styles` and `public/robots.txt`. Edit as text; **Delete** removes a stylesheet.
+- **Pages, layouts, components and `src/lib/site.ts` (local dashboard only):** `.astro` and `.md` files under `src/pages`, `src/layouts` and `src/components`, plus `src/lib/site.ts`. `.astro` files and `site.ts` run as code when the site is built, and Markdown pages are kept local with them, so the hosted `/admin` refuses all of these (HTTP 403) and does not list them. **New page** creates a file (for example `src/pages/news.astro` becomes `/news`) and shows only in the local dashboard.
 - **Images:** upload `.png`, `.jpg` or `.webp` (max 1.5 MB, checked to be a real image) to `public/img/`. Use one in a page as `/img/name.webp`.
 
 ## What it cannot touch
 
-The Worker itself (`worker/`), `scripts/`, `tests/`, CI (`.github/`), `wrangler.jsonc`, `package.json`, the lockfile, Astro config and the security headers. This is a fixed allowlist in `scripts/admin/policy.mjs`, so a stolen password cannot change the login, the deploy or the dependencies.
+The Worker itself (`worker/`), `scripts/`, `tests/`, CI (`.github/`), `wrangler.jsonc`, `package.json`, the lockfile, Astro config and the security headers. This is a fixed allowlist in `scripts/admin/policy.mjs`. The hosted `/admin` also cannot write anything that executes at build time (`.astro` files, `src/lib/site.ts`), so a stolen password cannot change the login, the deploy or the dependencies.
 
 ## One-time setup for hosted /admin
 
@@ -48,7 +49,9 @@ To change the password, repeat steps 2 and 3. Changing `SESSION_SECRET` signs ev
 
 - **Login:** the password is stored only as a salted PBKDF2 hash. The session is a signed `HttpOnly`, `Secure`, `SameSite=Strict` cookie. Login attempts are limited to 5 a minute per location by a Cloudflare rate-limit binding. Writes also require a matching `Origin`.
 - **Saves go straight to `main`** with no pull request and without the CI checks. Cloudflare builds only `npm run build`: a page edit that breaks the build means the new version is not deployed and the old site stays up. A change that builds but reads wrongly goes live, so check the site after saving. To undo a save, revert the commit on GitHub; every save is one commit named "Edit <path> via admin".
-- **Page files contain code.** An `.astro` file can run code at build time. That is the price of editing pages as text, so use a long password and keep the GitHub token limited as in step 4. If you ever lose control of the password, rotate all three secrets and review recent commits.
+- **Page files contain code, so they are local-only.** An `.astro` file can run code at build time, so the hosted editor does not accept it. Use `npm run admin` on your own computer for pages, then commit. Keep the password long and the GitHub token limited as in step 4. If you ever lose control of the password, rotate all three secrets and review recent commits.
+- **`SESSION_SECRET` must be at least 32 characters** (the `npm run admin:hash` helper makes one). A shorter value makes the Worker answer 503 "Admin is not set up".
+- **If `main` has a ruleset** that requires pull requests or status checks, give the fine-grained token's identity bypass permission on it, or hosted saves are refused with an error from GitHub.
 - If someone else (or you, locally) commits to the same file between loading and saving, the save is refused with "changed on GitHub since you opened it". Reload and apply the edit again.
 - Local mode listens on `127.0.0.1` only, checks Host and Origin, and keeps backups of changed files in `.admin-backups/` (git-ignored).
 
