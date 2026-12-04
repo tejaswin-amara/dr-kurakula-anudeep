@@ -12,9 +12,6 @@ const { headingLevel = 3 } = Astro.props;
 const H = headingLevel === 2 ? "h2" : "h3";
 ---
 
-<p class="loop-bar">
-  <button class="loop-toggle" type="button" data-loop-toggle hidden>Pause figure animation</button>
-</p>
 <ol class="circuit-list">
   {researchThreads.map((r) => (
     <li class="circuit-item">
@@ -30,8 +27,8 @@ const H = headingLevel === 2 ? "h2" : "h3";
 </ol>
 
 <script>
-  // The figures loop, so this adds a Pause / Play button for them (it stays hidden without JavaScript).
-  import { initMiniLoop } from "../lib/miniloop";
+  // The figures play their flow once on reveal, and again on hover or focus.
+  import { initMiniFlow } from "../lib/miniflow";
 
-  initMiniLoop();
+  initMiniFlow();
 </script>

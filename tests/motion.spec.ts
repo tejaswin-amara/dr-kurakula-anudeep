@@ -42,9 +42,8 @@ async function scrollThrough(page: Page) {
 
 /** The finished state of the research circuit: nothing hidden, drawn or scaled away. */
 async function circuitIsFinished(page: Page) {
-  // the figures loop; a paused figure shows its finished picture
-  const loop = page.locator("[data-loop-toggle]");
-  if (await loop.isVisible()) await loop.click();
+  // the figures rest on their finished picture once the flow has played
+  await page.waitForTimeout(5800);
   const bad = await page.evaluate(() => {
     const problems: string[] = [];
     const items = document.querySelectorAll(".circuit-item");

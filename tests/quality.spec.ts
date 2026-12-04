@@ -319,20 +319,18 @@ test("no animation that starts by itself loops or runs past 5 s (WCAG 2.2.2)", a
   await expect(page.locator("#wm-pause")).toHaveCount(0);
 });
 
-test("looping figures offer a pause control that really stops them (WCAG 2.2.2)", async ({
+test("figure flow plays once and finishes inside 5 s, so it needs no pause control (WCAG 2.2.2)", async ({
   page,
 }) => {
-  // webdriver disables the loop; hide that so the figures actually run
+  // webdriver disables the flow; hide that so the figures actually run
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "webdriver", { get: () => false }),
   );
   await page.goto("/research");
-  const toggle = page.locator("[data-loop-toggle]");
-  await expect(toggle).toBeVisible();
+  await expect(page.locator("[data-loop-toggle]")).toHaveCount(0);
   const items = page.locator(".circuit-item");
   for (let i = 0; i < (await items.count()); i++) await items.nth(i).scrollIntoViewIfNeeded();
-  await page.waitForTimeout(1500);
-  await toggle.click();
+  await page.waitForTimeout(5800); // 1 s lead-in plus the flow
   const snap = () =>
     page.evaluate(() =>
       Array.from(document.querySelectorAll(".mini-pulse, .mini .md-block"), (e) => {
@@ -341,10 +339,9 @@ test("looping figures offer a pause control that really stops them (WCAG 2.2.2)"
       }).join(","),
     );
   const a = await snap();
-  await page.waitForTimeout(800);
-  expect(await snap()).toBe(a);
-  // Only the script drives the loop. Beside it, no CSS animation or transition anywhere on the
-  // page may repeat forever or run past 5 s, running or paused.
+  await page.waitForTimeout(3000);
+  expect(await snap()).toBe(a); // finished, and no second pass
+  // No CSS animation or transition anywhere on the page may repeat forever or run past 5 s.
   const strays = await page.evaluate(() =>
     document
       .getAnimations()
