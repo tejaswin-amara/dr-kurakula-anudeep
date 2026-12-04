@@ -777,7 +777,7 @@ function DatePillTrackerInner({
     <m.div
       className="pointer-events-none absolute z-50 w-max"
       style={{
-        left: discreteInteraction ? xWithMargin : animatedX,
+        left: discreteInteraction || reduceMotion ? xWithMargin : animatedX,
         transform: "translateX(-50%)",
         bottom: 4,
       }}

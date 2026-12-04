@@ -1,6 +1,6 @@
 "use client";
 
-import { m, useSpring, useTransform } from "motion/react";
+import { m, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useId } from "react";
 import { type SpringConfig, useChartConfig } from "../chart-config-context";
 import { chartCssVars } from "../chart-context";
@@ -117,8 +117,11 @@ export function TooltipDot({
   variant = "dot",
   cornerRadiusFraction = 0.25,
   springConfig,
-  animate = true,
+  animate: animateProp = true,
 }: TooltipDotProps) {
+  // Reduced motion: the dot snaps to the hovered mark (WCAG 2.3.3).
+  const reduceMotion = useReducedMotion() === true;
+  const animate = animateProp && !reduceMotion;
   const { tooltipSpring } = useChartConfig();
   const effectiveSpring = springConfig ?? tooltipSpring;
   const animatedX = useSpring(x, effectiveSpring);

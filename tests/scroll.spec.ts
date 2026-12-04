@@ -90,3 +90,62 @@ test("the wheel glides over a table that fits, instead of jumping", async ({ pag
   // a glide moves over many frames; a jump moves in one
   expect(steps.length).toBeGreaterThan(8);
 });
+
+// Payload: the motion libraries are only downloaded by visitors who get their motion. Reduced motion
+// and touch screens (on a browser with CSS scroll timelines) load no GSAP, Lenis or Anime.js at all.
+async function jsLoadedOn(page: import("@playwright/test").Page, path = "/") {
+  const bodies: Promise<{ url: string; text: string; bytes: number }>[] = [];
+  page.on("response", (r) => {
+    if (r.url().endsWith(".js")) {
+      bodies.push(
+        r.text().then((text) => ({ url: r.url(), text, bytes: Buffer.byteLength(text) })),
+      );
+    }
+  });
+  await realBrowser(page);
+  await page.goto(path, { waitUntil: "networkidle" });
+  await page.waitForTimeout(500);
+  return Promise.all(bodies);
+}
+const MOTION_LIBS = /lenis-smooth|ScrollTrigger|gsap/i; // library code, wherever it is bundled
+const MOTION_CHUNKS = /anime-lite|scroll-motion/; // the chunks that hold them
+
+test("reduced motion downloads no GSAP, Lenis or Anime.js, and only small scripts", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const js = await jsLoadedOn(await ctx.newPage());
+  expect(
+    js.filter((f) => MOTION_LIBS.test(f.text) || MOTION_CHUNKS.test(f.url)).map((f) => f.url),
+  ).toEqual([]);
+  expect(Math.max(...js.map((f) => f.bytes))).toBeLessThan(10_000);
+  await ctx.close();
+});
+
+test("a touch screen downloads no Lenis or GSAP when CSS scroll timelines exist", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({ hasTouch: true, isMobile: true });
+  const js = await jsLoadedOn(await ctx.newPage());
+  expect(
+    js.filter((f) => /lenis-smooth|ScrollTrigger|gsap/i.test(f.text)).map((f) => f.url),
+  ).toEqual([]);
+  await ctx.close();
+});
+
+test("a fine pointer still downloads the motion libraries", async ({ browser }) => {
+  const ctx = await browser.newContext();
+  const js = await jsLoadedOn(await ctx.newPage());
+  expect(js.some((f) => /lenis-smooth/.test(f.text))).toBe(true);
+  expect(js.some((f) => /anime-lite/.test(f.url))).toBe(true);
+  await ctx.close();
+});
+
+test("switching from reduced to full motion starts Lenis without a reload", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await realBrowser(page);
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveClass(/lenis/);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator("html")).toHaveClass(/lenis/);
+});

@@ -12,3 +12,4 @@ Static academic and research portfolio for Dr. Kurakula Anudeep, built with Astr
 4. **Plain Academic Voice**: Avoid promotional buzzwords, inflated claims, and AI writing clichés.
 5. **Verification Gate**: Before opening or merging any PR, run `npm run lint`, `npm run check`, `npm test`, and `npm run build`.
 6. **Build-Time Figures Only**: Charts (Observable Plot) and equations (KaTeX MathML) render at build time. Do not add client chart or math libraries. Every plotted number lives in `src/data/results.json` and must match the thesis.
+7. **Motion Tests Hide `navigator.webdriver`**: Automated browsers render the static, finished state on purpose (no reveal, Lenis, `miniflow` or live chart). A Playwright test that exercises scroll, reveal, `miniflow` or live-chart motion must set `navigator.webdriver` to `false` with `addInitScript`, as `tests/scroll.spec.ts` does.

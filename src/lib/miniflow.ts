@@ -3,19 +3,22 @@
 // plays once when the figure comes into view (about 3 s, inside WCAG 2.2.2's 5 s) and again when the
 // figure is hovered or focused. It never loops, so it needs no pause control. Reduced motion, no
 // JavaScript and automated captures never start it, and every figure rests on its finished picture.
-import { createTimeline, cubicBezier, stagger, type Timeline } from "animejs";
+import type { Timeline } from "animejs";
+
+type Anime = typeof import("./anime-lite");
 
 const STEP = 450; // ms per stage or arrow, at most
 const BUDGET = 3600; // ms: the whole flow, so lead-in plus flow stays under WCAG 2.2.2's 5 s
 const ENTRANCE = 1000; // ms to leave the one-shot CSS entrance alone
-const ease = cubicBezier(0.2, 0.7, 0.2, 1); // same curve as --ease-out
 
 interface Flow {
   tl: Timeline;
   rest: number;
 }
 
-function build(svg: SVGSVGElement): { tl: Timeline; rest: number } {
+function build(a: Anime, svg: SVGSVGElement): { tl: Timeline; rest: number } {
+  const { createTimeline, cubicBezier, stagger } = a;
+  const ease = cubicBezier(0.2, 0.7, 0.2, 1); // same curve as --ease-out
   const tl = createTimeline({ autoplay: false, defaults: { ease } });
   const seq = svg.querySelectorAll<SVGElement>(".md-block, .mini-pulse");
   // a longer pipeline gets a shorter step; the last stage glows for two steps
@@ -52,8 +55,14 @@ export function initMiniFlow(): void {
   if (started) return; // one set of listeners, however often the script is evaluated
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   if (motion.matches || navigator.webdriver || !("IntersectionObserver" in window)) return;
+  if (!document.querySelector(".circuit-item .mini")) return;
   started = true;
+  // Anime.js (about 48 KB) is fetched only here, for a visitor who will see the flow.
+  void import("./anime-lite").then(run);
+}
 
+function run(anime: Anime): void {
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const byFigure = new Map<HTMLElement, Flow[]>();
   const all: Flow[] = [];
   const rest = (f: Flow) => f.tl.pause().seek(f.rest);
@@ -74,7 +83,9 @@ export function initMiniFlow(): void {
   );
 
   for (const fig of document.querySelectorAll<HTMLElement>(".circuit-item .mini")) {
-    const mine: Flow[] = Array.from(fig.querySelectorAll<SVGSVGElement>(".mini-svg"), build);
+    const mine: Flow[] = Array.from(fig.querySelectorAll<SVGSVGElement>(".mini-svg"), (svg) =>
+      build(anime, svg),
+    );
     byFigure.set(fig, mine);
     all.push(...mine);
     fig.classList.add("ml-on");
