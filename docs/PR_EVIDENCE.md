@@ -19,14 +19,14 @@
 - **Cloudflare Workers Deployment:** Worker `dr-kurakula-anudeep` (`workers.dev`, strict CSP and security `_headers`). CI can deploy it after the checks pass (`deploy` job, off until `CF_CI_DEPLOY=true`; see README).
 - **Hosted admin hardening:** password hash floor of 100,000 PBKDF2 iterations, login rate limit, streamed body caps, `Sec-Fetch-Site` check, PII and enum validation, `no-store` and `noindex` on `/admin` and `/_admin/*`, Workers Observability on. Threat model: `docs/STRIDE.md`.
 
-## Verification (current `main`, `45337d3`)
+## Verification (current `main`, `a00ad12`, includes `28fa2f9`)
 
-| Check                                                                                       | Result                                                      |
-| :------------------------------------------------------------------------------------------ | :---------------------------------------------------------- |
-| `npm run verify` (Biome, `astro check`, Vitest, build)                                      | 0 errors; 124 Vitest tests passed (7 files); 12 pages built |
-| `npm run knip`                                                                              | no unused files or exports                                  |
-| `npm run size`                                                                              | 12 pages within the 15 KB inline JavaScript budget          |
-| Playwright (axe light and dark, admin axe, placement, motion, quality, responsive, figures) | 260 passed                                                  |
+| Check                                                                                       | Result                                             |
+| :------------------------------------------------------------------------------------------ | :------------------------------------------------- |
+| `npm run verify` (Biome, `astro check`, Vitest, build)                                      | 0 errors; 142 Vitest tests passed; 12 pages built  |
+| `npm run knip`                                                                              | no unused files or exports                         |
+| `npm run size`                                                                              | 12 pages within the 15 KB inline JavaScript budget |
+| Playwright (axe light and dark, admin axe, placement, motion, quality, responsive, figures) | 261 passed                                         |
 
 ## Architecture notes (ADR 0006, Accepted)
 
@@ -34,6 +34,9 @@
 - **Figure flow.** `miniflow.ts` plays once (about 3 s, inside WCAG 2.2.2's 5 s) and again on hover or focus. It never loops, so it has no pause control.
 - **Interactive chart.** `EfficiencyBars.tsx` (bklit-ui) is client-only on `/research/hess-protection`, with the static SVG and data table as fallback. Under reduced motion its tooltip, date pill, indicator and dot snap to the hovered bar (WCAG 2.3.3, `tests/live-chart.spec.ts`).
 - **Strict CSP.** No built page carries a `style=""` attribute; `tests/quality.spec.ts` checks all 12 routes.
+- **Hosted admin lockdown.** The hosted `/admin` Worker edits only non-executable content: `src/data/*.json`, `src/styles/*.css`, `public/robots.txt` and `public/img/*`. `.astro`, `src/lib/site.ts` and Markdown pages answer 403 and are not listed. Local `npm run admin` keeps the wider allowlist. `experience[].href` must be a site path or HTTPS, and `SESSION_SECRET` must be at least 32 characters. Image replace now checks the current blob version.
+- **Deploy secrets.** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set on the `Deploy to Cloudflare Workers` step only, not the whole job (`tests/audit.test.ts`).
+- **Hash decoding.** `publications.astro` wraps `decodeURIComponent(location.hash)` in try/catch, so a malformed hash no longer throws (`tests/quality.spec.ts`).
 - **CI hardening.** All four workflows run `harden-runner` (egress audit) and check out with `persist-credentials: false`; the `deploy` job included.
 
 ## Build output
