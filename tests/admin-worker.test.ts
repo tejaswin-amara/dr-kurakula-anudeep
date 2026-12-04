@@ -34,6 +34,12 @@ const fakeGithub = (async (input: string, init: RequestInit = {}) => {
       tree: [
         "src/data/profile.json",
         "src/pages/about.astro",
+        "src/pages/index.astro",
+        "src/layouts/BaseLayout.astro",
+        "src/components/WorkGraph.astro",
+        "src/lib/site.ts",
+        "src/styles/tables.css",
+        "public/robots.txt",
         "worker/index.mjs",
         "package.json",
         "public/img/me.png",
@@ -50,6 +56,10 @@ const fakeGithub = (async (input: string, init: RequestInit = {}) => {
   }
   if (url.includes("contents/src/data/profile.json"))
     return json({ content: b64(profileText), sha: blobSha });
+  if (url.includes("contents/src/styles/tables.css"))
+    return json({ content: b64("a { color: red; }\n"), sha: "css-sha" });
+  if (url.includes("contents/public/robots.txt"))
+    return json({ content: b64("User-agent: *\n"), sha: "robots-sha" });
   if (url.includes("contents/src/pages/about.astro"))
     return json({ content: b64("<p>Hi</p>\n"), sha: "page-sha" });
   return json({ message: "Not Found" }, 404);
@@ -60,7 +70,7 @@ let limiterOk = true;
 beforeAll(async () => {
   env = {
     ADMIN_PASSWORD_HASH: await hashPassword(PASSWORD),
-    SESSION_SECRET: "s3cret-for-tests",
+    SESSION_SECRET: "s3cret-for-tests-0123456789abcdef-ok",
     GITHUB_TOKEN: "gh-token",
     GITHUB_REPO: "owner/repo",
     GITHUB_BRANCH: "main",
@@ -189,8 +199,9 @@ describe("editing through GitHub", () => {
     expect(body.mode).toBe("hosted");
     expect(body.files.map((f: { path: string }) => f.path)).toEqual([
       "public/img/me.png",
+      "public/robots.txt",
       "src/data/profile.json",
-      "src/pages/about.astro",
+      "src/styles/tables.css",
     ]);
   });
 
@@ -249,7 +260,7 @@ describe("editing through GitHub", () => {
       req("/api/admin/file", {
         method: "PUT",
         headers: authed(cookie),
-        body: JSON.stringify({ path: "src/pages/about.astro", text: "<p>x</p>", version: "old" }),
+        body: JSON.stringify({ path: "src/styles/tables.css", text: "a{}", version: "old" }),
       }),
     );
     conflict = false;
@@ -262,7 +273,7 @@ describe("editing through GitHub", () => {
       req("/api/admin/file", {
         method: "PUT",
         headers: authed(cookie),
-        body: JSON.stringify({ path: "src/pages/about.astro", text: "<p>x</p>" }),
+        body: JSON.stringify({ path: "src/styles/tables.css", text: "a{}" }),
       }),
     );
     expect(noVersion.status).toBe(400);
@@ -285,14 +296,14 @@ describe("editing through GitHub", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("creates a page, uploads an image and deletes a page", async () => {
+  it("creates a stylesheet, uploads an image and deletes the stylesheet", async () => {
     const { cookie } = await signIn();
     calls.length = 0;
     const mk = await run(
       req("/api/admin/file", {
         method: "POST",
         headers: authed(cookie),
-        body: JSON.stringify({ path: "src/pages/news.astro", text: "<p>New</p>\n" }),
+        body: JSON.stringify({ path: "src/styles/news.css", text: "a{}\n" }),
       }),
     );
     expect(mk.status).toBe(200);
@@ -308,7 +319,7 @@ describe("editing through GitHub", () => {
     expect(up.status).toBe(200);
     expect(calls.filter((c) => c.method === "PUT").at(-1)?.body?.content).toBe(png);
     const del = await run(
-      req("/api/admin/file?path=src/pages/news.astro&version=abc", {
+      req("/api/admin/file?path=src/styles/news.css&version=abc", {
         method: "DELETE",
         headers: authed(cookie),
       }),
@@ -333,6 +344,101 @@ describe("editing through GitHub", () => {
       }),
     );
     expect(res.status).toBe(403);
+  });
+});
+
+describe("hosted mode is content only (no build-time code)", () => {
+  const CODE = [
+    "src/pages/index.astro",
+    "src/layouts/BaseLayout.astro",
+    "src/components/WorkGraph.astro",
+    "src/lib/site.ts",
+  ];
+  const send = (cookie: string, method: string, path: string, extra: object = {}) =>
+    run(
+      req(
+        method === "GET" || method === "DELETE"
+          ? `/api/admin/file?path=${path}&version=v`
+          : "/api/admin/file",
+        {
+          method,
+          headers: authed(cookie),
+          ...(method === "GET" || method === "DELETE"
+            ? {}
+            : { body: JSON.stringify({ path, text: "x", version: "v", ...extra }) }),
+        },
+      ),
+    );
+
+  it("answers 403 to reading, writing, creating and deleting templates and site.ts", async () => {
+    const { cookie } = await signIn();
+    calls.length = 0;
+    for (const path of CODE)
+      for (const method of ["GET", "PUT", "POST", "DELETE"])
+        expect((await send(cookie, method, path)).status, `${method} ${path}`).toBe(403);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("does not list them in the tree", async () => {
+    const { cookie } = await signIn();
+    const tree = await (await run(req("/api/admin/tree", { headers: authed(cookie) }))).json();
+    const paths = tree.files.map((f: { path: string }) => f.path);
+    for (const path of CODE) expect(paths).not.toContain(path);
+  });
+
+  it("still reads and writes data, styles, robots.txt and images", async () => {
+    const { cookie } = await signIn();
+    for (const path of ["src/data/profile.json", "src/styles/tables.css", "public/robots.txt"])
+      expect((await send(cookie, "GET", path)).status, path).toBe(200);
+    calls.length = 0;
+    expect((await send(cookie, "PUT", "src/styles/tables.css", { text: "a{}\n" })).status).toBe(
+      200,
+    );
+    expect(
+      (await send(cookie, "PUT", "public/robots.txt", { text: "User-agent: *\n" })).status,
+    ).toBe(200);
+    expect(calls.filter((c) => c.method === "PUT")).toHaveLength(2);
+  });
+});
+
+describe("image upload and replace", () => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0]).toString("base64");
+  const upload = (cookie: string, path: string, extra: object = {}) =>
+    run(
+      req("/api/admin/upload", {
+        method: "POST",
+        headers: authed(cookie),
+        body: JSON.stringify({ path, base64: png, ...extra }),
+      }),
+    );
+
+  it("creates a new image without a sha", async () => {
+    const { cookie } = await signIn();
+    calls.length = 0;
+    expect((await upload(cookie, "public/img/new.png")).status).toBe(200);
+    expect(calls.find((c) => c.method === "PUT")?.body).not.toHaveProperty("sha");
+  });
+
+  it("replaces an existing image using its current blob sha", async () => {
+    const { cookie } = await signIn();
+    calls.length = 0;
+    const res = await upload(cookie, "public/img/me.png", { replace: true });
+    expect(res.status).toBe(200);
+    expect(calls.find((c) => c.method === "PUT")?.body?.sha).toBe("sha-of-public/img/me.png");
+  });
+
+  it("refuses to replace an image that does not exist", async () => {
+    const { cookie } = await signIn();
+    expect((await upload(cookie, "public/img/none.png", { replace: true })).status).toBe(404);
+  });
+});
+
+describe("SESSION_SECRET floor", () => {
+  it("answers 503 when the secret is shorter than 32 characters", async () => {
+    const weak = { ...env, SESSION_SECRET: "x".repeat(31) };
+    expect((await run(req("/admin"), weak)).status).toBe(503);
+    expect((await run(req("/api/admin/tree"), weak)).status).toBe(503);
+    expect((await run(req("/admin"), { ...env, SESSION_SECRET: "x".repeat(32) })).status).toBe(200);
   });
 });
 
@@ -457,7 +563,7 @@ describe("hardening", () => {
       req("/api/admin/file", {
         method: "POST",
         headers: authed(cookie),
-        body: JSON.stringify({ path: "src/pages/note.astro", text: "<p>x</p>\n" }),
+        body: JSON.stringify({ path: "src/styles/note.css", text: "a{}\n" }),
       }),
       { ...env, GITHUB_BRANCH: "domain-main" },
     );

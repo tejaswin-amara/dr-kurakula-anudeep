@@ -13,25 +13,33 @@ export const fail = (status, message) => Object.assign(new Error(message), { sta
 
 const label = { data: "data", source: "page", image: "image" };
 
-function treeFrom(files) {
+function treeFrom(files, hosted) {
   const out = new Map();
   for (const { path, version } of files) {
-    const kind = classify(path);
+    const kind = classify(path, { hosted });
     if (kind && !out.has(path)) out.set(path, { path, kind, version });
   }
   return [...out.values()].sort((a, b) => a.path.localeCompare(b.path));
 }
 
 /** Returns [status, jsonBody]. `route` is the part after /api/admin, e.g. "/file". */
-export async function handleApi({ method, route, query, bodyText, store }) {
+export async function handleApi({ method, route, query, bodyText, store, hosted = false }) {
   try {
+    const kindOf = (p) => classify(p, { hosted });
+    // A file the local dashboard may edit but the hosted one may not: say so, instead of "not found".
+    const hostedOnlyBlock = (p) => hosted && classify(p) !== null && kindOf(p) === null;
+    const blocked = [
+      403,
+      { error: "Templates and code can only be edited in the local dashboard (npm run admin)." },
+    ];
     if (method === "GET" && route === "/tree") {
-      return [200, { files: treeFrom(await store.list()) }];
+      return [200, { files: treeFrom(await store.list(), hosted) }];
     }
 
     if (route === "/file" && method === "GET") {
       const path = query.get("path");
-      const kind = classify(path);
+      if (hostedOnlyBlock(path)) return blocked;
+      const kind = kindOf(path);
       if (kind !== "data" && kind !== "source") return [404, { error: "Not an editable file" }];
       const { text, version } = await store.read(path);
       if (kind === "source") return [200, { kind, text, version }];
@@ -50,7 +58,8 @@ export async function handleApi({ method, route, query, bodyText, store }) {
       route === "/file" && method === "DELETE"
         ? query.get("path")
         : (body.path ?? query.get("path"));
-    const kind = classify(path);
+    const kind = kindOf(path);
+    if (route === "/file" && method !== "GET" && hostedOnlyBlock(path)) return blocked;
 
     if (route === "/file" && method === "PUT") {
       if (kind === "data") {
@@ -97,6 +106,12 @@ export async function handleApi({ method, route, query, bodyText, store }) {
       const problem = imageProblem(path, body.base64);
       if (problem) return [422, { errors: [problem] }];
       const message = `Upload ${path} via admin`;
+      // Replacing needs the current version (GitHub wants the blob sha), so look it up.
+      let version;
+      if (body.replace) {
+        version = (await store.list()).find((f) => f.path === path)?.version;
+        if (!version) return [404, { error: "No image to replace at that path" }];
+      }
       return [
         200,
         {
@@ -105,6 +120,7 @@ export async function handleApi({ method, route, query, bodyText, store }) {
             message,
             base64: true,
             create: !body.replace,
+            version,
           })),
         },
       ];

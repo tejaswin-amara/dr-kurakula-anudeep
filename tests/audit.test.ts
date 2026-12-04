@@ -134,3 +134,14 @@ describe("citation details", () => {
     expect(citationDetail({})).toBe("");
   });
 });
+
+describe("deploy credentials are scoped to the deploy step", () => {
+  const ci = readFileSync(".github/workflows/ci.yml", "utf8");
+  const deploy = ci.slice(ci.indexOf("\n  deploy:"));
+  const step = deploy.indexOf("- name: Deploy to Cloudflare Workers");
+  it("keeps CLOUDFLARE_* out of every step before the deploy step", () => {
+    expect(step).toBeGreaterThan(0);
+    expect(deploy.slice(0, step)).not.toContain("CLOUDFLARE_");
+    expect(deploy.slice(step)).toContain("CLOUDFLARE_API_TOKEN");
+  });
+});

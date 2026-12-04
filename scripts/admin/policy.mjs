@@ -18,14 +18,25 @@ const SOURCE_DIR = /^src\/(pages|layouts|components|styles)\/.+\.(astro|css|md)$
 const SOURCE_FILE = new Set(["src/lib/site.ts", "public/robots.txt"]);
 const IMAGE = /^public\/img\/[\w-]+\.(png|jpg|webp)$/;
 
-/** "data" (form + JSON), "source" (text), "image" (upload only) or null (not allowed). */
-export function classify(path) {
+// The hosted /admin edits content only. Templates and src/lib/site.ts run as code when the site is built,
+// so editing them from a password-protected Worker would let that password reach the build, the Worker and
+// the deploy. They stay editable in the local dashboard (npm run admin), where the owner reviews the diff.
+const HOSTED_SOURCE = /^src\/styles\/.+\.css$/;
+
+/**
+ * "data" (form + JSON), "source" (text), "image" (upload only) or null (not allowed).
+ * With `hosted: true`, only non-executable content is allowed.
+ */
+export function classify(path, { hosted = false } = {}) {
   if (!safeShape(path)) return null;
   if (path.startsWith("src/data/")) {
     const name = path.slice("src/data/".length);
     return fileNames.includes(name) ? "data" : null;
   }
-  if (SOURCE_FILE.has(path) || SOURCE_DIR.test(path)) return "source";
+  if (SOURCE_FILE.has(path) || SOURCE_DIR.test(path)) {
+    if (hosted && path !== "public/robots.txt" && !HOSTED_SOURCE.test(path)) return null;
+    return "source";
+  }
   if (IMAGE.test(path)) return "image";
   return null;
 }

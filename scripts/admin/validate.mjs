@@ -178,6 +178,8 @@ const needRows = (list, path, errors) => {
 };
 
 const isHttps = (u) => /^https:\/\/[^\s]+$/.test(u);
+// A link on this site ("/research/x") or an https URL. Not "//host", which is protocol-relative.
+const isSiteOrHttps = (u) => /^\/(?![/\\])[^\s\\]*$/.test(u) || isHttps(u);
 
 /** Returns a list of error strings. An empty list means the data may be saved. */
 export function validate(file, data) {
@@ -220,6 +222,14 @@ export function validate(file, data) {
     if (!data.some((p) => p.status === "granted"))
       errors.push("patents: at least one granted patent is required");
   }
-  if (file === "experience.json") unique(data, "id", "experience", errors);
+  if (file === "experience.json") {
+    unique(data, "id", "experience", errors);
+    data.forEach((e, i) => {
+      if (e.href !== undefined && !isSiteOrHttps(e.href))
+        errors.push(
+          `experience[${i}].href: must be a site path starting with / or an https:// URL`,
+        );
+    });
+  }
   return errors;
 }

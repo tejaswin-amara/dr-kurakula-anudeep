@@ -362,6 +362,7 @@ async function loadTree(selectPath) {
       og.append(el("option", { value: f.path, textContent: f.path.replace(/^src\/data\//, "") }));
     if (og.children.length) sel.append(og);
   }
+  $("new-file").hidden = r.body.mode === "hosted"; // new pages are code: local dashboard only
   kinds = Object.fromEntries(r.body.files.map((f) => [f.path, f.kind]));
   versions = Object.fromEntries(r.body.files.map((f) => [f.path, f.version]));
   const first =

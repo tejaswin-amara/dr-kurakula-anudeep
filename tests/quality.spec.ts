@@ -492,3 +492,12 @@ for (const route of BUILT_ROUTES) {
     expect(violations).toEqual([]);
   });
 }
+
+test("a malformed %-sequence in the URL hash does not throw on /publications", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/publications#%E0%A4%A");
+  await expect(page.locator("#pub-status")).toContainText(/\d+ of \d+/);
+  await page.waitForTimeout(300);
+  expect(errors).toEqual([]);
+});

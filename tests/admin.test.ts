@@ -124,6 +124,27 @@ describe("classify (the allowlist)", () => {
       expect(classify(p as string), String(p)).toBeNull();
   });
 
+  it("hosted mode admits content only: data, styles, robots.txt and images", () => {
+    const hosted = { hosted: true };
+    expect(classify("src/data/profile.json", hosted)).toBe("data");
+    expect(classify("src/styles/tables.css", hosted)).toBe("source");
+    expect(classify("public/robots.txt", hosted)).toBe("source");
+    expect(classify("public/img/headshot.webp", hosted)).toBe("image");
+    for (const p of [
+      "src/pages/about.astro",
+      "src/layouts/BaseLayout.astro",
+      "src/components/WorkGraph.astro",
+      "src/lib/site.ts",
+      "src/pages/notes.md",
+    ])
+      expect(classify(p, hosted), p).toBeNull();
+  });
+
+  it("local mode still admits templates and site.ts", () => {
+    expect(classify("src/pages/about.astro", { hosted: false })).toBe("source");
+    expect(classify("src/lib/site.ts", { hosted: false })).toBe("source");
+  });
+
   it("checks that image bytes match the file type", () => {
     const png = btoa(String.fromCharCode(0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0, 0, 0));
     expect(imageProblem("public/img/a.png", png)).toBe("");
@@ -328,6 +349,27 @@ describe("validate: PII, types and enums", () => {
     const list = pubs();
     list[0].award = 7;
     expect(validate("publications.json", list).join()).toContain("award");
+  });
+  it("accepts only a site path or an https URL for experience.href", () => {
+    const withHref = (href: string) => {
+      const e = structuredClone(load("experience.json"));
+      e[0].href = href;
+      return validate("experience.json", e).join();
+    };
+    expect(withHref("/research/hess-protection")).toBe("");
+    expect(withHref("https://example.org/page")).toBe("");
+    for (const bad of [
+      "javascript:alert(1)",
+      "data:text/html,x",
+      "http://example.org",
+      "//evil.example/x",
+      "/\\evil.example",
+      "mailto:a@b.c",
+      "research/x",
+      "",
+      "/ with space",
+    ])
+      expect(withHref(bad), bad).toContain("href");
   });
   it("checks enums", () => {
     const list = pubs();
