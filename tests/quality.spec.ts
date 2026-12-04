@@ -455,3 +455,40 @@ test("primary buttons keep readable text in light and dark (layer order survives
     await ctx.close();
   }
 });
+
+// Strict CSP: the built HTML has no style="" attribute (the policy allows no inline style), and no page
+// logs a CSP violation when it runs. Runtime element.style writes from the motion libraries are
+// allowed, so this reads the served HTML and not the live DOM.
+const BUILT_ROUTES = [
+  "/",
+  "/research/",
+  "/research/hess-protection",
+  "/research/component-digital-twin",
+  "/research/embedded-iot",
+  "/about",
+  "/teaching",
+  "/publications",
+  "/cv",
+  "/contact",
+  "/accessibility",
+  "/no-such-page",
+];
+for (const route of BUILT_ROUTES) {
+  test(`strict CSP: ${route} has no style attributes and no CSP violations`, async ({
+    page,
+    request,
+  }) => {
+    expect(await (await request.get(route)).text()).not.toMatch(/\sstyle="/);
+    const violations: string[] = [];
+    page.on("console", (m) => {
+      if (/content security policy/i.test(m.text())) violations.push(m.text().slice(0, 140));
+    });
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, "webdriver", { get: () => false }),
+    );
+    await page.goto(route, { waitUntil: "networkidle" });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(500);
+    expect(violations).toEqual([]);
+  });
+}

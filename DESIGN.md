@@ -62,6 +62,12 @@ One choreographed moment per page plus the trace:
 - Contact: the copy button draws a check mark on success; the address pings once on hover and focus. CV: the download icon nudges. Monogram: the wire draws, then the node pops.
   All CSS except the rail (CSP-hashed). Everything sits behind `prefers-reduced-motion: no-preference`.
 
+Script-driven motion (ADR 0006). Each is a progressive enhancement that loads only for the visitors who get it, so reduced-motion visitors download none of it:
+
+- `src/lib/miniflow.ts` (Anime.js): the At a glance figures light their stages in order, send a signal down each arrow, then settle the bars and gauge. It plays once, about 3 s, when the figure comes into view, and again on hover or focus. It never loops, so it needs no pause control (WCAG 2.2.2). Figures rest on their finished picture.
+- `src/lib/scroll.ts`, loading `scroll-motion.ts` (Lenis and GSAP ScrollTrigger): Lenis smooths the wheel for a fine pointer; ScrollTrigger scrubs the signal trace only in browsers without CSS `animation-timeline`. Touch screens and reduced motion keep native scrolling.
+- `src/components/EfficiencyBars.tsx` (bklit-ui): on `/research/hess-protection` the efficiency figure becomes an interactive chart when it nears the viewport. It is client-only (React never renders on the server, because that would emit `style=`), uses `MotionConfig reducedMotion="user"`, and snaps its tooltip under reduced motion. The static SVG and the data table stay as the default and the fallback.
+
 Stylesheets are scoped to the code that uses them. `global.css` holds the tokens, base, layout and shared components and declares the layer order; `workmap.css` is loaded by `WorkGraph.astro`, `pictures.css` by the two picture components, `diagrams.css` by the paper diagrams, `diagrams-mini.css` by `ResearchMini`, `MiniIcon` and `HealthGauge`, `tables.css` by the Teaching page and `highlights.css` by Home, About and CV. A page therefore ships only the CSS it needs.
 
 ## 7. Do and don't

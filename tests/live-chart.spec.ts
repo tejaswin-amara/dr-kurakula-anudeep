@@ -91,3 +91,57 @@ test("reduced motion: the interactive chart mounts and its bars are already at f
   expect(await size()).toBe(early);
   await ctx.close();
 });
+
+// WCAG 2.3.3: with reduced motion the tooltip box, date pill, indicator and dot jump to the hovered bar
+// instead of springing there. Every element of the chart is sampled each frame after the pointer moves;
+// one that is mid-flight shows up at more than two positions (where it was, where it ends up).
+async function elementsInFlight(
+  browser: import("@playwright/test").Browser,
+  reducedMotion: "reduce" | "no-preference",
+) {
+  const ctx = await browser.newContext({ reducedMotion, viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await realBrowser(page);
+  await page.goto(PAGE);
+  const host = page.locator("[data-live-chart=efficiency]");
+  await host.scrollIntoViewIfNeeded();
+  const live = host.locator("[data-live]");
+  await expect(live).toBeVisible({ timeout: 10000 });
+  await page.waitForTimeout(1500);
+  const box = (await live.boundingBox()) as { x: number; y: number; width: number; height: number };
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5, { steps: 5 });
+  // the tooltip's date pill is up, and has settled on the first bar
+  await expect(page.locator(".pointer-events-none.absolute.z-50").first()).toBeVisible();
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    const w = window as unknown as { __f: string[][] };
+    w.__f = [];
+    const watched = () =>
+      document.querySelectorAll("[data-live] *, [data-live] ~ *, body > div:not(:has(main))");
+    const tick = () => {
+      w.__f.push(
+        Array.from(watched(), (e) => {
+          const r = e.getBoundingClientRect();
+          return `${Math.round(r.left * 2)},${Math.round(r.top * 2)},${Math.round(r.width * 2)}`;
+        }),
+      );
+      if (w.__f.length < 40) requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.5);
+  await page.waitForTimeout(900);
+  const frames = await page.evaluate(() => (window as unknown as { __f: string[][] }).__f);
+  await ctx.close();
+  return frames[0].filter((_, i) => new Set(frames.map((f) => f[i])).size > 2).length;
+}
+
+test("reduced motion: the tooltip, pill, indicator and dot snap to the hovered bar", async ({
+  browser,
+}) => {
+  expect(await elementsInFlight(browser, "reduce")).toBe(0);
+});
+
+test("full motion: the same hover does spring (guards the sampling above)", async ({ browser }) => {
+  expect(await elementsInFlight(browser, "no-preference")).toBeGreaterThan(0);
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { m, useSpring } from "motion/react";
+import { m, useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useId } from "react";
 import { type SpringConfig, useChartConfig } from "../chart-config-context";
 import { chartCssVars } from "../chart-context";
@@ -116,13 +116,16 @@ function TooltipIndicatorInner({
   bottom,
   fadeEdges = "both",
   fadeLength = 10,
-  animate = true,
+  animate: animateProp = true,
   gradientId: gradientIdProp,
   springConfig,
   strokeDasharray,
 }: TooltipIndicatorProps) {
   // Per-instance id: a shared id makes every chart on the page resolve
   // `url(#…)` to the first chart's gradient (and its colours).
+  // Reduced motion: the indicator snaps to the hovered mark (WCAG 2.3.3).
+  const reduceMotion = useReducedMotion() === true;
+  const animate = animateProp && !reduceMotion;
   const generatedId = useId();
   const gradientId =
     gradientIdProp ?? `tooltip-indicator-gradient-${generatedId}`;
