@@ -19,15 +19,22 @@
 - **Cloudflare Workers Deployment:** Worker `dr-kurakula-anudeep` (`workers.dev`, strict CSP and security `_headers`). CI can deploy it after the checks pass (`deploy` job, off until `CF_CI_DEPLOY=true`; see README).
 - **Hosted admin hardening:** password hash floor of 100,000 PBKDF2 iterations, login rate limit, streamed body caps, `Sec-Fetch-Site` check, PII and enum validation, `no-store` and `noindex` on `/admin` and `/_admin/*`, Workers Observability on. Threat model: `docs/STRIDE.md`.
 
-## Verification (phases 1 to 4, run on the Phase 4 branch)
+## Verification (current `main`, `45337d3`)
 
 | Check                                                                                       | Result                                                      |
 | :------------------------------------------------------------------------------------------ | :---------------------------------------------------------- |
 | `npm run verify` (Biome, `astro check`, Vitest, build)                                      | 0 errors; 124 Vitest tests passed (7 files); 12 pages built |
 | `npm run knip`                                                                              | no unused files or exports                                  |
 | `npm run size`                                                                              | 12 pages within the 15 KB inline JavaScript budget          |
-| Playwright (axe light and dark, admin axe, placement, motion, quality, responsive, figures) | 220 passed                                                  |
-| `tests/audit.test.ts`, `tests/seo.test.ts`                                                  | 20 passed                                                   |
+| Playwright (axe light and dark, admin axe, placement, motion, quality, responsive, figures) | 260 passed                                                  |
+
+## Architecture notes (ADR 0006, Accepted)
+
+- **Motion loads on demand.** `scroll.ts` loads GSAP, ScrollTrigger and Lenis (`scroll-motion.ts`) and `miniflow.ts` loads Anime.js (`anime-lite.ts`) only for visitors who get the motion. JavaScript downloaded on `/`: 183.1 KB before, 7.0 KB under reduced motion, 52.6 KB on a touch screen (Anime.js only), 185.8 KB on a desktop with a fine pointer. Tests: `tests/scroll.spec.ts`.
+- **Figure flow.** `miniflow.ts` plays once (about 3 s, inside WCAG 2.2.2's 5 s) and again on hover or focus. It never loops, so it has no pause control.
+- **Interactive chart.** `EfficiencyBars.tsx` (bklit-ui) is client-only on `/research/hess-protection`, with the static SVG and data table as fallback. Under reduced motion its tooltip, date pill, indicator and dot snap to the hovered bar (WCAG 2.3.3, `tests/live-chart.spec.ts`).
+- **Strict CSP.** No built page carries a `style=""` attribute; `tests/quality.spec.ts` checks all 12 routes.
+- **CI hardening.** All four workflows run `harden-runner` (egress audit) and check out with `persist-credentials: false`; the `deploy` job included.
 
 ## Build output
 
