@@ -1,4 +1,4 @@
-# DESIGN.md: Research journal with a signal line (v2)
+# DESIGN.md: Research journal, monochrome (v3)
 
 The design contract for the rebuilt site (ADR 0007, `docs/REBUILD_PLAN.md` section 7). Tokens live in `src/styles/tokens.css`, the Tailwind mapping in `src/styles/site.css`, variants in `src/design/recipes.ts`. Pages not yet rebuilt follow `docs/DESIGN-legacy.md` ("The Schematic") until they move.
 
