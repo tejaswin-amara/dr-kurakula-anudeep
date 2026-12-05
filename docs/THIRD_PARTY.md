@@ -21,3 +21,9 @@ Read from their GitHub repositories during the v2 rebuild; the rulings taken fro
 - vercel-labs/agent-skills (`web-design-guidelines`, `writing-guidelines`)
 - thedaviddias/Front-End-Checklist (launch gate, Phase 7)
 - VoltAgent/awesome-design-md (DESIGN.md structure)
+
+## Dev-time tooling (not shipped)
+
+- **Graphify** (`graphifyy`, Apache-2.0, https://github.com/Graphify-Labs/graphify): `npm run graph:build` runs `scripts/graphify/build.py` through `uv` to cluster the work graph (Leiden communities, hub degree) into `src/data/work-graph.json`. `npm run graph:update` regenerates the input first. Needs `uv`; the site build only reads the committed JSON, and `tests/work-graph-sync.test.ts` fails if it drifts from the content.
+- **unslop** by Damir Sokolovsky ([@heydamir](https://x.com/heydamir), CC BY 4.0, https://github.com/heydamir/unslop): its checklist of signs of AI-looking UI was used for a 5 Dec 2026 audit of the site (gradients, glows, emoji, uppercase labels, hype copy, arbitrary spacing, motion). The audit found none of them; no unslop text or code is shipped.
+- **Motion and design resources reviewed, none installed** (5 Dec 2026): Motion, Anime.js, React Spring, React Bits, Magic UI, Motion Primitives, Animate UI, SmoothUI, Animate.css, tsParticles and Remotion were weighed in ADR 0010 (site-wide motion). The platform (CSS, Web Animations API, IntersectionObserver, view transitions) meets the need, so no package, licence or bundle weight is added. Emil Kowalski's motion principles (ease-out, restraint, transform and opacity) were used as guidance only.

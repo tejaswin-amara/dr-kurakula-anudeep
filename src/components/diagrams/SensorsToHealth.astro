@@ -1,5 +1,4 @@
 ---
-import "../../styles/diagrams.css";
 // Figure: from sensors to a health decision. Square corners are hardware, rounded corners are software.
 // Numbers and names come from src/data.
 import facts from "../../data/paper-facts.json";
@@ -121,7 +120,7 @@ const nH = nKeyY + 120;
     <Defs uid="sh-w" />
 
     <g class="nd project">
-      <rect class="frame frame-project" x="6" y="6" width={W - 12} height={wideH - 12} rx="4" />
+      <rect class="boxf frame-project" x="6" y="6" width={W - 12} height={wideH - 12} rx="4" />
       <SvgText x={18} y={32} lines={[`${project} project`]} cls="t-h" />
       <SvgText x={18} y={54} lines={[projectLine]} cls="t-b" />
     </g>
@@ -200,7 +199,7 @@ const nH = nKeyY + 120;
     <Defs uid="sh-n" />
 
     <g class="nd project">
-      <rect class="frame frame-project" x="4" y="4" width={NW - 8} height={nH - 8} rx="4" />
+      <rect class="boxf frame-project" x="4" y="4" width={NW - 8} height={nH - 8} rx="4" />
       <SvgText x={16} y={nHeadY + 18} lines={[`${project} project`]} cls="t-h" />
       <SvgText x={16} y={nHeadY + 40} lines={wrap(projectLine, 40)} cls="t-b" />
     </g>

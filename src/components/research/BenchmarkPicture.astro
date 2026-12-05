@@ -1,0 +1,54 @@
+---
+// The eight-model benchmark as a ranked bar picture: the shortest bar is the most accurate model.
+// Bars use the same log scale as Figure 2. The full numbers are in the figure's "Show data as a table"
+// disclosure.
+interface Model {
+  model: string;
+  split: string;
+  mse: number;
+  mae: number;
+  r2: number;
+}
+interface Props {
+  models: Model[];
+  label: string;
+  /** How to read the picture, one or two plain sentences. */
+  howto: string;
+}
+const { models, label, howto } = Astro.props;
+
+const LO = Math.log10(0.01);
+const HI = Math.log10(2000);
+const ranked = [...models]
+  .sort((a, b) => a.mae - b.mae)
+  .map((m, i) => ({
+    ...m,
+    rank: i + 1,
+    name: m.model.replace(/\s*\(selected\)/i, ""),
+    best: i === 0,
+    bar: Math.round(((Math.log10(m.mae) - LO) / (HI - LO)) * 100),
+    fit: Math.max(0, Math.min(1, m.r2)),
+  }));
+const k = "font-sans text-caption text-muted";
+const v = "min-w-[6.5rem] text-end font-sans text-ui tabular-nums whitespace-nowrap text-ink";
+---
+
+<div class="bp my-8 font-sans">
+  <p class="mb-3 max-w-[44rem] font-sans text-ui text-muted">{howto}</p>
+  <ol class="bp-list grid gap-2" aria-label={label}>
+    {ranked.map((m) => (
+      <li class:list={["bp-item grid items-center gap-x-4 gap-y-2 rounded-card bg-surface px-4 py-3 grid-cols-[1.75rem_1fr] md:grid-cols-[1.75rem_minmax(9rem,12rem)_1fr_minmax(8rem,11rem)]", m.best && "bp-best shadow-[0_0_0_2px_var(--signal)]"]}>
+        <span class="font-sans text-ui font-semibold tabular-nums text-muted"><span class="sr-only">Rank </span>{m.rank}</span>
+        <span class="flex flex-wrap items-center gap-1.5 font-sans text-ui font-semibold text-ink">{m.name}{m.best && <span class="rounded-full bg-signal-soft px-2 text-caption font-semibold text-ink">Best</span>}</span>
+        <span class="bp-mae col-span-2 grid grid-cols-[1fr_auto] items-center gap-2.5 md:col-span-1">
+          <progress class="vp-bar vp-after" value={m.bar} max="100" aria-label={`${m.name}, error on a log scale`}></progress>
+          <span class={v}><span class={k}>MAE</span> {m.mae}</span>
+        </span>
+        <span class="bp-fit col-span-2 grid grid-cols-[1fr_auto] items-center gap-2.5 md:col-span-1">
+          <progress class="vp-bar vp-fit" value={m.fit} max="1" aria-label={`${m.name}, R squared`}></progress>
+          <span class={v}><span class={k}>R²</span> {m.r2.toFixed(4)}</span>
+        </span>
+      </li>
+    ))}
+  </ol>
+</div>

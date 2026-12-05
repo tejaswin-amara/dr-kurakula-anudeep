@@ -1,24 +1,39 @@
 ---
 import { textLink } from "../../design/recipes";
 // One reference: title, authors (his name in bold), venue, year, citation details, award and DOI.
-import { citationParts, formatDoiUrl, type PublicationItem } from "../../lib/bibtex";
+// With `actions` it also carries the data the publications filter reads and a Copy BibTeX button.
+import { citationParts, formatDoiUrl, type PublicationItem, searchText } from "../../lib/bibtex";
 import { citationDetail } from "../../lib/publications";
 import Badge from "./Badge.astro";
+import CopyButton from "./CopyButton.astro";
 
 interface Props {
   pub: PublicationItem;
+  actions?: boolean;
+  /** Heading level of the title: 3 under an h2, 4 under a year heading. */
+  level?: 3 | 4;
 }
-const { pub } = Astro.props;
+const { pub, actions = false, level = 3 } = Astro.props;
+const Heading = `h${level}` as "h3" | "h4";
 const SELF = "Kurakula Anudeep";
 const authorParts = pub.authors ? pub.authors.split(SELF) : [];
 const { venue, publisher, status } = citationParts(pub);
 const detail = citationDetail(pub);
 const doiUrl = formatDoiUrl(pub.doi);
 const meta = [venue, publisher, String(pub.year), detail].filter(Boolean).join(", ");
+const filterData = actions
+  ? {
+      "data-pub": "",
+      "data-type": pub.type,
+      "data-status": pub.status,
+      "data-award": pub.award ? "true" : "false",
+      "data-search": searchText(pub),
+    }
+  : {};
 ---
 
-<article class="grid gap-2 py-6" aria-labelledby={`pub-${pub.id}`}>
-  <h3 id={`pub-${pub.id}`} class="text-title text-ink">{pub.title}</h3>
+<article class="grid gap-2 py-6" aria-labelledby={`pub-${pub.id}`} {...filterData}>
+  <Heading id={`pub-${pub.id}`} class="text-title text-ink">{pub.title}</Heading>
   {
     pub.authors && (
       <p class="text-ui text-muted">
@@ -33,14 +48,24 @@ const meta = [venue, publisher, String(pub.year), detail].filter(Boolean).join("
   }
   <p class="text-ui text-muted">{meta}</p>
   {
-    (pub.award || status || doiUrl) && (
+    (pub.award || status || doiUrl || (actions && pub.bibtex)) && (
       <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-ui">
         {pub.award && <Badge tone="award">{pub.award}</Badge>}
         {status && <Badge>{status[0].toUpperCase() + status.slice(1)}</Badge>}
         {doiUrl && (
-          <a class={textLink} href={doiUrl}>
+          <a class={textLink} href={doiUrl} data-doi>
             DOI {pub.doi}
           </a>
+        )}
+        {actions && pub.bibtex && (
+          <CopyButton
+            class="no-print"
+            text={pub.bibtex}
+            label="Copy BibTeX"
+            ariaLabel={`Copy BibTeX for ${pub.title}`}
+            message="BibTeX copied to the clipboard."
+            status="#pub-status"
+          />
         )}
       </p>
     )

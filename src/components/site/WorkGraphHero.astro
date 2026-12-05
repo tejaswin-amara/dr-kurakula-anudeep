@@ -1,0 +1,270 @@
+---
+// Home hero figure, "work graph v2": one static SVG of the whole body of work as three research threads, with the
+// methods, papers and patents beside the thread they belong to (dots coloured by community, no tinted regions). Layout is computed
+// at build time (src/lib/herograph.ts) from the same data as the work map, so nothing is typed here. Hovering
+// or focusing a dot lights its own wires (src/lib/graph-focus.ts); without script the drawing is complete.
+// Below 40rem of figure width a smaller map (threads and four core methods) replaces the full one.
+import { getCollection } from "astro:content";
+import structure from "../../data/work-graph.json";
+import { HERO_NARROW, HERO_WIDE, layoutHeroGraph } from "../../lib/herograph";
+import { buildWorkGraph, connectionsOf, narrowGraph } from "../../lib/workgraph";
+
+const publications = (await getCollection("publications")).map((e) => e.data);
+const patents = (await getCollection("patents")).map((e) => e.data);
+const full = buildWorkGraph({ publications, patents });
+const connections = connectionsOf(full);
+const variants = [
+  { cls: "hg-wide", frame: HERO_WIDE, narrow: false, graph: full },
+  { cls: "hg-narrow", frame: HERO_NARROW, narrow: true, graph: narrowGraph(full) },
+].map((v) => ({ ...v, ...layoutHeroGraph(v.graph, v.frame, { narrow: v.narrow, structure }) }));
+const descId = (id: string) => `hg-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
+const rel = (v: number, o: number) => Math.round((v - o) * 10) / 10;
+---
+
+<figure class="hg plate" data-hero-figure aria-label="Map of the work">
+  {variants.map((v) => {
+    const neighbours = new Map(v.nodes.map((n) => [n.id, [] as string[]]));
+    for (const e of v.edges) {
+      neighbours.get(e.source)?.push(e.target);
+      neighbours.get(e.target)?.push(e.source);
+    }
+    return (
+      <svg
+        class:list={["hg-svg", v.cls]}
+        viewBox={`0 0 ${v.frame.w} ${v.frame.h}`}
+        role="group"
+        aria-label={`${v.nodes.length} items in three research threads and how they connect`}
+        data-hg
+      >
+        <g aria-hidden="true">
+          {v.edges.map((e) => (
+            <path
+              class:list={["hg-edge", e.cross && "hg-cross"]}
+              d={e.d}
+              data-a={e.source}
+              data-b={e.target}
+            />
+          ))}
+        </g>
+        <g>
+          {v.nodes.map((n) => (
+            <a
+              class={`hg-node k-${n.kind} c-${n.community}`}
+              href={n.href}
+              tabindex={n.kind === "thread" ? undefined : -1}
+              aria-label={`${n.label}. ${n.name}`}
+              aria-describedby={descId(n.id)}
+              data-id={n.id}
+              data-near={neighbours.get(n.id)?.join(" ")}
+            >
+              <g transform={`translate(${n.x} ${n.y})`}>
+                <circle class="hg-hit" r={Math.max(n.r + 10, 16)} />
+                {n.kind === "thread" && <circle class="hg-halo" r={n.r + 8} />}
+                {n.kind === "patent" ? (
+                  <path class="hg-dot" d={`M0 ${-n.r}L${n.r} 0L0 ${n.r}L${-n.r} 0Z`} />
+                ) : (
+                  <circle class="hg-dot" r={n.r} />
+                )}
+                <text
+                  class="hg-label"
+                  x={rel(n.lx, n.x)}
+                  y={rel(n.ly, n.y)}
+                  text-anchor={n.anchor}
+                  font-size={n.fontSize}
+                  aria-hidden="true"
+                >
+                  {n.lines.length === 1
+                    ? n.lines[0]
+                    : n.lines.map((l, k) => <tspan x={rel(n.lx, n.x)} dy={k === 0 ? 0 : `${n.fontSize * 1.18}px`}>{k < n.lines.length - 1 ? `${l} ` : l}</tspan>)}
+                </text>
+              </g>
+            </a>
+          ))}
+        </g>
+      </svg>
+    );
+  })}
+  <figcaption class="mt-3 text-caption text-muted">
+    <ul class="hg-legend mb-2 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0 text-ui text-ink" aria-label="Legend">
+      <li><span class="hg-key k-thread"></span>Research thread</li>
+      <li><span class="hg-key k-method"></span>Method or tool</li>
+      <li class="hg-wide-only"><span class="hg-key k-paper"></span>Paper</li>
+      <li class="hg-wide-only"><span class="hg-key k-patent"></span>Patent</li>
+    </ul>
+    <details class="hg-text">
+      <summary class="cursor-pointer text-ui text-signal">Connections as a list</summary>
+      <ul class="mt-3 grid gap-2 text-ui text-ink">
+        {full.nodes.map((n) => (
+          <li>
+            <a class="underline underline-offset-[0.18em]" href={n.href}>{n.label}</a>
+            <span id={descId(n.id)} class="text-muted"> Connects to {(connections.get(n.id) ?? []).join("; ")}.</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </figcaption>
+</figure>
+
+<style>
+  .hg {
+    container-type: inline-size;
+    --t-0: var(--signal);
+    --t-1: oklch(0.5 0.13 305);
+    --t-2: oklch(0.5 0.12 150);
+    --t-3: var(--battery);
+  }
+  :global(:root[data-theme="dark"]) .hg {
+    --t-1: oklch(0.78 0.11 305);
+    --t-2: oklch(0.8 0.12 150);
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .hg {
+      --t-1: oklch(0.78 0.11 305);
+      --t-2: oklch(0.8 0.12 150);
+    }
+  }
+  .hg-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .hg-narrow,
+  .hg-legend .hg-wide-only {
+    display: none;
+  }
+  @container (max-width: 40rem) {
+    .hg-wide,
+    .hg-legend .hg-wide-only {
+      display: none;
+    }
+    .hg-narrow {
+      display: block;
+    }
+    .hg-legend .hg-wide-only {
+      display: none;
+    }
+  }
+  @container (min-width: 40.01rem) {
+    .hg-legend .hg-wide-only {
+      display: list-item;
+    }
+  }
+  .c-0 {
+    --c: var(--t-0);
+  }
+  .c-1 {
+    --c: var(--t-1);
+  }
+  .c-2 {
+    --c: var(--t-2);
+  }
+  .c-3 {
+    --c: var(--t-3);
+  }
+  .hg-edge {
+    fill: none;
+    stroke: color-mix(in oklch, var(--muted) 55%, transparent);
+    stroke-width: 1.3;
+    transition: opacity 0.18s ease-out, stroke 0.18s ease-out;
+  }
+  .hg-cross {
+    stroke: var(--battery);
+    stroke-dasharray: 5 4;
+    stroke-width: 1.6;
+  }
+  .hg-node {
+    outline: none;
+    cursor: pointer;
+    transition: opacity 0.18s ease-out;
+  }
+  .hg-hit {
+    fill: transparent;
+  }
+  .hg-halo {
+    fill: color-mix(in oklch, var(--c) 16%, transparent);
+  }
+  .hg-dot {
+    fill: var(--c);
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+  .k-method .hg-dot {
+    fill: var(--paper);
+    stroke: var(--c);
+    stroke-width: 2.5;
+  }
+  .hg-label {
+    fill: var(--ink);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+  .k-thread .hg-label {
+    font-family: var(--font-serif);
+    font-weight: 600;
+  }
+  .hg-node:hover .hg-label,
+  .hg-node:focus-visible .hg-label {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .hg-node:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .hg-node:focus-visible .hg-dot {
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  /* Focus: the hovered dot, its neighbours and its wires stay; the rest recedes. */
+  .hg-svg[data-focus] .hg-node:not(.on),
+  .hg-svg[data-focus] .hg-edge:not(.on) {
+    opacity: 0.18;
+  }
+  .hg-svg[data-focus] .hg-edge.on {
+    stroke: var(--ink);
+    stroke-width: 1.8;
+  }
+  .hg-key {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-inline-end: 0.4rem;
+    vertical-align: -0.05rem;
+    background: var(--signal);
+    border-radius: 50%;
+  }
+  .hg-key.k-method {
+    background: var(--paper);
+    border: 2px solid var(--signal);
+  }
+  .hg-key.k-paper {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--ink);
+  }
+  .hg-key.k-patent {
+    background: var(--ink);
+    border-radius: 0;
+    transform: rotate(45deg) scale(0.8);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hg-edge,
+    .hg-node {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { bindGraphFocus } from "../../lib/graph-focus";
+  import { playGraphEntrance } from "../../lib/graph-entrance";
+  for (const svg of document.querySelectorAll<SVGSVGElement>("[data-hg]")) bindGraphFocus(svg);
+  // Threads, methods, wires, papers and patents, labels: once, when the figure is first in view.
+  for (const figure of document.querySelectorAll<HTMLElement>("[data-hero-figure]")) playGraphEntrance(figure);
+</script>

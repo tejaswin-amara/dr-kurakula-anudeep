@@ -2,6 +2,7 @@
 import { Menu } from "@lucide/astro";
 import profile from "../../data/profile.json";
 import { nav } from "../../lib/site";
+import AskButton from "./AskButton.astro";
 import Button from "./Button.astro";
 import SignalMark from "./SignalMark.astro";
 import ThemeMenu from "./ThemeMenu.astro";
@@ -50,7 +51,7 @@ const shortName = profile.name.replace(/^Dr\.\s+/, "");
               <a
                 href={item.href}
                 aria-current={isCurrent(item.href) ? "page" : undefined}
-                class="flex min-h-11 items-center rounded-control px-3 text-ui md:px-2 lg:px-3 font-medium text-muted no-underline transition-[color,background-color] duration-150 ease-out hover:bg-surface hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-signal aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[0.5em]"
+                class="nav-link flex min-h-11 items-center rounded-control px-3 text-ui md:px-2 lg:px-3 font-medium text-muted no-underline transition-[color,background-color] duration-150 ease-out hover:bg-surface hover:text-ink aria-[current=page]:text-ink"
               >
                 {item.label}
               </a>
@@ -61,6 +62,7 @@ const shortName = profile.name.replace(/^Dr\.\s+/, "");
     </nav>
 
     <div class="flex shrink-0 items-center gap-2">
+      {currentPath !== "/ask" && <AskButton />}
       <Button href="/cv" intent="secondary" size="sm" aria-current={isCurrent("/cv") ? "page" : undefined}>
         CV
       </Button>

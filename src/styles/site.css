@@ -2,10 +2,18 @@
    pages keep global.css untouched while the rebuild is in progress. Scanning is limited to v2 sources. */
 @import "tailwindcss" source(none);
 @import "./tokens.css";
+/* research routes: figures, case-study prose, work map, one-shot entrance (appended section, one file) */
+@import "./research.css";
+/* motion language: tokens, entrances, micro-interactions, view transitions (src/lib/motion.ts drives it) */
+@import "./motion.css";
 @source "../layouts/SiteLayout.astro";
 @source "../components/site";
 @source "../pages";
 @source "../design";
+/* research routes (case studies and the index) */
+@source "../layouts/CaseStudy.astro";
+@source "../components/research";
+@source "../components/diagrams";
 
 @theme inline {
   --color-paper: var(--paper);
@@ -155,17 +163,6 @@
     position: fixed;
     inset: 4.25rem clamp(1.25rem, 4vw, 3rem) auto auto;
     margin: 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 160ms;
-    animation-timing-function: ease-out;
   }
 }
 

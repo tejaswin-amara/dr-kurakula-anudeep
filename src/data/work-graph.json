@@ -1,0 +1,163 @@
+{
+  "generator": "graphify",
+  "graphifyVersion": "0.9.126",
+  "communityCount": 4,
+  "nodes": [
+    {
+      "id": "thread:hess",
+      "community": 0,
+      "degree": 6,
+      "hub": true
+    },
+    {
+      "id": "thread:twin",
+      "community": 3,
+      "degree": 5,
+      "hub": true
+    },
+    {
+      "id": "thread:iot",
+      "community": 1,
+      "degree": 5,
+      "hub": true
+    },
+    {
+      "id": "method:ch3",
+      "community": 0,
+      "degree": 3,
+      "hub": false
+    },
+    {
+      "id": "method:ch4",
+      "community": 0,
+      "degree": 4,
+      "hub": true
+    },
+    {
+      "id": "method:ch5",
+      "community": 0,
+      "degree": 3,
+      "hub": false
+    },
+    {
+      "id": "method:ch6",
+      "community": 2,
+      "degree": 5,
+      "hub": true
+    },
+    {
+      "id": "method:hil",
+      "community": 0,
+      "degree": 3,
+      "hub": false
+    },
+    {
+      "id": "method:dma",
+      "community": 3,
+      "degree": 2,
+      "hub": false
+    },
+    {
+      "id": "method:rl",
+      "community": 2,
+      "degree": 3,
+      "hub": false
+    },
+    {
+      "id": "method:esp32",
+      "community": 1,
+      "degree": 2,
+      "hub": false
+    },
+    {
+      "id": "method:health",
+      "community": 3,
+      "degree": 2,
+      "hub": false
+    },
+    {
+      "id": "method:ml",
+      "community": 3,
+      "degree": 4,
+      "hub": false
+    },
+    {
+      "id": "method:sensing",
+      "community": 1,
+      "degree": 2,
+      "hub": false
+    },
+    {
+      "id": "method:rpi",
+      "community": 1,
+      "degree": 2,
+      "hub": false
+    },
+    {
+      "id": "pub:ajse-2026-frl",
+      "community": 0,
+      "degree": 1,
+      "hub": false
+    },
+    {
+      "id": "pub:ieee-ic3-2025-soc",
+      "community": 0,
+      "degree": 1,
+      "hub": false
+    },
+    {
+      "id": "pub:ieee-icefeet-2024-pcc",
+      "community": 0,
+      "degree": 1,
+      "hub": false
+    },
+    {
+      "id": "pub:ijr-2020-irrigation",
+      "community": 1,
+      "degree": 1,
+      "hub": false
+    },
+    {
+      "id": "pub:jes-2019-theft",
+      "community": 1,
+      "degree": 1,
+      "hub": false
+    },
+    {
+      "id": "pub:springer-icdsa-2026-rocasin",
+      "community": 3,
+      "degree": 2,
+      "hub": false
+    },
+    {
+      "id": "pub:surrogate-rl-g2v-v2g-2026",
+      "community": 2,
+      "degree": 1,
+      "hub": false
+    },
+    {
+      "id": "pub:wiley-ente-2026-review",
+      "community": 0,
+      "degree": 1,
+      "hub": false
+    },
+    {
+      "id": "pub:wiley-est-2026-ddpg",
+      "community": 2,
+      "degree": 1,
+      "hub": false
+    },
+    {
+      "id": "patent:patent-digital-twin-2022",
+      "community": 1,
+      "degree": 2,
+      "hub": false
+    },
+    {
+      "id": "patent:patent-pv-hess-2026",
+      "community": 2,
+      "degree": 1,
+      "hub": false
+    }
+  ]
+}
