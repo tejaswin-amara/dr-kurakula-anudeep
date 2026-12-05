@@ -171,7 +171,7 @@ test.describe("paper diagrams", () => {
       await page.goto(route);
       const order = await page.evaluate((figId) => {
         const fig = document.getElementById(figId);
-        const first = document.querySelector(".chapter");
+        const first = document.querySelector(".study-body .chapter");
         if (!fig || !first) return false;
         return Boolean(fig.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING);
       }, id);
@@ -179,7 +179,7 @@ test.describe("paper diagrams", () => {
       // on-this-page links still resolve to headings
       const broken = await page.evaluate(
         () =>
-          Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc] a")).filter(
+          Array.from(document.querySelectorAll<HTMLAnchorElement>(".rail a")).filter(
             (a) => !document.getElementById(a.getAttribute("href")?.slice(1) ?? ""),
           ).length,
       );

@@ -1,0 +1,68 @@
+---
+import {
+  citationParts,
+  formatDoiUrl,
+  type PublicationItem,
+  searchText,
+  sortPublicationsDesc,
+} from "../lib/bibtex";
+// Publications as a typeset reference list, grouped by year (newest first).
+// `actions` adds a DOI link and a Copy BibTeX button plus the data attributes the filter script reads.
+import { citationDetail } from "../lib/publications";
+
+interface Props {
+  pubs: PublicationItem[];
+  actions?: boolean;
+}
+const { pubs, actions = false } = Astro.props;
+const sorted = sortPublicationsDesc(pubs);
+const years = [...new Set(sorted.map((p) => p.year))];
+---
+
+<div class="ref-years">
+  {years.map((year) => (
+    <section class="ref-year" aria-labelledby={`year-${year}`} data-year={year}>
+      <h3 id={`year-${year}`}>{year}</h3>
+      <ol class="ref-list">
+        {sorted
+          .filter((p) => p.year === year)
+          .map((pub) => {
+            const doiUrl = formatDoiUrl(pub.doi);
+            const search = searchText(pub);
+            const cite = citationParts(pub);
+            const detail = citationDetail(pub);
+            return (
+              <li
+                class="pub-card"
+                data-type={pub.type}
+                data-award={pub.award ? "true" : "false"}
+                data-search={search}
+              >
+                <h4 class="ref-title" id={`pub-${pub.id}`}>
+                  {pub.title}
+                  {pub.award && <span class="badge-award"><span class="sr-only">award: </span>{pub.award}</span>}
+                </h4>
+                {actions && pub.authors && <p class="ref-meta">{pub.authors}</p>}
+                <p class="ref-meta">
+                  <em>{cite.venue}</em>{cite.publisher && <>, {cite.publisher}</>}{detail && <>, {detail}</>}{cite.status && <>, {cite.status}</>}
+                  {!actions && doiUrl && <>. <a href={doiUrl}>DOI {pub.doi}</a></>}
+                </p>
+                {actions && (doiUrl || pub.bibtex) && (
+                  <div class="ref-actions no-print">
+                    {doiUrl && (
+                      <a class="ref-link" href={doiUrl} aria-label={`DOI ${pub.doi}`}>DOI</a>
+                    )}
+                    {pub.bibtex && (
+                      <button type="button" class="ref-copy copy-bibtex-btn" data-bibtex={pub.bibtex} aria-label={`Copy BibTeX for ${pub.title}`}>
+                        Copy BibTeX
+                      </button>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+      </ol>
+    </section>
+  ))}
+</div>

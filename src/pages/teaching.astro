@@ -1,99 +1,169 @@
 ---
-// v2 teaching page (docs/REBUILD_PLAN.md section 8.5). Course rows, terms and the semester count come
-// from profile.json through src/lib/teaching.ts.
-import Button from "../components/site/Button.astro";
-import CourseTable from "../components/site/CourseTable.astro";
-import PageHeader from "../components/site/PageHeader.astro";
-import Section from "../components/site/Section.astro";
+import "../styles/tables.css";
 import profile from "../data/profile.json";
-import SiteLayout from "../layouts/SiteLayout.astro";
-import { assistedCourses, semesterCount } from "../lib/teaching";
+import BaseLayout from "../layouts/BaseLayout.astro";
 
-const assistedRows = assistedCourses.map(
-  (c) => [c.course, c.code, c.terms] as [string, string, string],
+// "Sem II (2021–22, 2022–23)" becomes { sem: "Sem II", years: ["2021–22", "2022–23"] } per course,
+// so the table can show one chip per academic year in a year-by-year grid.
+const parseTerms = (terms: string) =>
+  [...terms.matchAll(/(Sem [IV]+) \(([^)]+)\)/g)].map((m) => ({
+    sem: m[1],
+    years: m[2].split(",").map((y) => y.trim()),
+  }));
+const assisted = profile.teachingAssistantCourses.map((c) => ({
+  ...c,
+  terms: parseTerms(c.terms),
+}));
+const years = [...new Set(assisted.flatMap((c) => c.terms.flatMap((t) => t.years)))].sort();
+const semFor = (c: (typeof assisted)[number], year: string) =>
+  c.terms.find((t) => t.years.includes(year))?.sem;
+const semesterCount = assisted.reduce(
+  (n, c) => n + c.terms.reduce((m, t) => m + t.years.length, 0),
+  0,
 );
-const facultyRows = profile.facultyCourses.map(
-  (c) => [c.course, c.institution, c.period] as [string, string, string],
-);
-const teachingRecognition = profile.recognition.filter(
+
+const kadapaRecognition = profile.recognition.filter(
   (r) => r.kind === "grant" || r.kind === "student",
 );
 ---
 
-<SiteLayout
+<BaseLayout
   title="Teaching and mentoring"
   description="Courses taught and assisted, the Embedded Systems and IoT research group at KL University, and student mentoring."
 >
-  <PageHeader
-    title="Teaching and mentoring"
-    standfirst="Faculty teaching in Kadapa, ten semesters as a teaching assistant at BITS Pilani, and now head of the Embedded Systems and IoT research group at KL University, Hyderabad Campus."
-  />
-
-  <div class="frame">
-    <Section
-      id="courses-heading"
-      title="Courses assisted at BITS Pilani, Hyderabad Campus"
-      intro="Teaching assistant during the Ph.D., September 2021 to July 2026."
-    >
-      <CourseTable
-        caption="Courses assisted, with the semesters of each academic year"
-        note={`Sem I is the first semester of the academic year and Sem II the second. ${semesterCount} course semesters in all.`}
-        headers={["Course", "Code", "Semesters"]}
-        rows={assistedRows}
-      />
-    </Section>
-
-    <Section
-      id="group-heading"
-      title="Embedded Systems and IoT research group"
-      intro="Department of Electronics and Communication Engineering, KL University, Hyderabad Campus. The group works on AI-enabled IoT, edge intelligence and energy harvesting."
-      class="scroll-mt-20"
-    >
-      <p id="group" class="max-w-reading font-serif text-body text-ink">
-        Four papers by students in the group were accepted at IEEE and Springer conferences in 2026.
+  <header class="scope-panel page-head" slot="hero">
+    <div class="wrap">
+      <h1>Teaching and mentoring</h1>
+      <p class="lead">
+        Faculty teaching in Kadapa, ten semesters as a teaching assistant at BITS Pilani, and now head
+        of the Embedded Systems and IoT research group at KL University, Hyderabad Campus.
       </p>
-    </Section>
+    </div>
+  </header>
 
-    <Section
-      id="faculty-heading"
-      title="Earlier faculty teaching, Kadapa"
-      intro="Assistant Professor in Electronics and Communication Engineering, 2020 to 2021."
-    >
-      <div id="faculty">
-        <CourseTable
-          caption="Courses taught as faculty in Kadapa"
-          note="One row per course, with the college and the year it was taught."
-          headers={["Course", "Institution", "Year"]}
-          rows={facultyRows}
-        />
-      </div>
-    </Section>
+  <div class="wrap page">
+    <div class="traced">
+      <section class="node" aria-labelledby="courses-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="courses-heading">Courses assisted at BITS Pilani, Hyderabad Campus</h2>
+          <p>Teaching assistant during the Ph.D., September 2021 to July 2026.</p>
+        </div>
+        <div class="table-wrap dt-wrap" data-scroll-label="Courses assisted at BITS Pilani">
+          <table class="dt dt-matrix">
+            <caption>
+              <strong>Semesters assisted, by course and academic year</strong>
+              <span>
+                Each chip marks a semester in which Dr. Anudeep assisted the course (Sem I is the
+                first semester of the academic year, Sem II the second). {semesterCount} course
+                semesters in all.
+              </span>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Course</th>
+                <th scope="col">Code</th>
+                {years.map((y) => <th scope="col" class="dt-year">{y}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {assisted.map((c) => (
+                <tr>
+                  <th scope="row" class="dt-course">{c.course}</th>
+                  <td data-label="Code"><code>{c.code}</code></td>
+                  {years.map((y) => {
+                    const sem = semFor(c, y);
+                    return sem ? (
+                      <td class="dt-cell" data-label={y}><span class="dt-chip">{sem}</span></td>
+                    ) : (
+                      <td class="dt-cell dt-cell-empty" data-label={y}>
+                        <span class="dt-none" aria-hidden="true">&ndash;</span>
+                        <span class="sr-only">Not assisted</span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-    <Section id="recognition-heading" title="Recognition from teaching and mentoring">
-      <ul class="grid gap-6 md:grid-cols-2">
-        {
-          teachingRecognition.map((r) => (
-            <li class="rounded-card bg-surface p-6">
-              <h3 class="text-title text-ink">{r.amount ? `${r.title} (${r.amount})` : r.title}</h3>
-              <p class="mt-2 font-serif text-body text-muted">{r.detail}.</p>
-            </li>
-          ))
-        }
-      </ul>
-    </Section>
+      <section class="node" id="group" aria-labelledby="group-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="group-heading">Embedded Systems and IoT research group</h2>
+          <p>
+            Department of Electronics and Communication Engineering, KL University, Hyderabad Campus.
+            The group works on AI-enabled IoT, edge intelligence and energy harvesting.
+          </p>
+        </div>
+        <p class="measure">Four papers by students in the group were accepted at IEEE and Springer conferences in 2026.</p>
+      </section>
 
-    <Section
-      id="join-heading"
-      title="Prospective students and collaborators"
-      intro="Undergraduate and postgraduate students interested in thesis projects or joint papers are welcome to get in touch about:"
-    >
-      <ul class="max-w-reading list-disc space-y-2 ps-6 font-serif text-body text-ink marker:text-signal">
-        <li>Battery–supercapacitor Hybrid Energy Storage Systems and EV power management</li>
-        <li>Reinforcement learning and adaptive control validated on embedded HIL platforms</li>
-        <li>Component-level Digital Twins and predictive maintenance for industrial or defence hardware</li>
-        <li>Low-power edge AI, multi-sensor IoT, and hybrid energy harvesting</li>
-      </ul>
-      <p class="mt-8"><Button href={`mailto:${profile.email}`}>Email about a project</Button></p>
-    </Section>
+      <section class="node" id="faculty" aria-labelledby="faculty-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="faculty-heading">Earlier faculty teaching, Kadapa</h2>
+          <p>Assistant Professor in Electronics and Communication Engineering, 2020 to 2021.</p>
+        </div>
+        <div class="table-wrap dt-wrap" data-scroll-label="Courses taught as faculty">
+          <table class="dt">
+            <caption>
+              <strong>Courses taught as faculty in Kadapa</strong>
+              <span>One row per course, with the college and the year it was taught.</span>
+            </caption>
+            <thead>
+              <tr><th scope="col">Course</th><th scope="col">Institution</th><th scope="col">Year</th></tr>
+            </thead>
+            <tbody>
+              {profile.facultyCourses.map((c) => (
+                <tr>
+                  <th scope="row">{c.course}</th>
+                  <td data-label="Institution">{c.institution}</td>
+                  <td data-label="Year">{c.period}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="two-col after-grid">
+          {kadapaRecognition.map((r) => (
+            <div class="recog-item">
+              <h3>{r.amount ? `${r.title} (${r.amount})` : r.title}</h3>
+              <p class="meta">{r.detail}.</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="node" id="join" aria-labelledby="join-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="join-heading">Prospective students and collaborators</h2>
+          <p>Undergraduate and postgraduate students interested in thesis projects or joint papers are welcome to get in touch about:</p>
+        </div>
+        <ul class="plain-list measure">
+          <li>Battery–supercapacitor Hybrid Energy Storage Systems and EV power management</li>
+          <li>Reinforcement learning and adaptive control validated on embedded HIL platforms</li>
+          <li>Component-level Digital Twins and predictive maintenance for industrial or defence hardware</li>
+          <li>Low-power edge AI, multi-sensor IoT, and hybrid energy harvesting</li>
+        </ul>
+        <p><a class="btn btn-primary" href={`mailto:${profile.email}`}>Email about a project</a></p>
+      </section>
+    </div>
   </div>
-</SiteLayout>
+
+  <script>
+    import { reveal } from "../lib/inview";
+    import { focusableWhenOverflowing } from "../lib/scrollable";
+
+    for (const el of document.querySelectorAll<HTMLElement>(".dt-wrap[data-scroll-label]")) {
+      focusableWhenOverflowing(el, el.dataset.scrollLabel);
+    }
+
+    // Course rows reveal with a very short stagger; the two recognition items get an accent sweep.
+    reveal(".node > .table-wrap", { stagger: "tbody tr", threshold: 0.15 });
+    reveal(".recog-item", { threshold: 0.8 });
+  </script>
+</BaseLayout>

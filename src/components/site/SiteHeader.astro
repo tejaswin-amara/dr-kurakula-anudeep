@@ -2,7 +2,6 @@
 import { Menu } from "@lucide/astro";
 import profile from "../../data/profile.json";
 import { nav } from "../../lib/site";
-import AskButton from "./AskButton.astro";
 import Button from "./Button.astro";
 import SignalMark from "./SignalMark.astro";
 import ThemeMenu from "./ThemeMenu.astro";
@@ -62,7 +61,6 @@ const shortName = profile.name.replace(/^Dr\.\s+/, "");
     </nav>
 
     <div class="flex shrink-0 items-center gap-2">
-      {currentPath !== "/ask" && <AskButton />}
       <Button href="/cv" intent="secondary" size="sm" aria-current={isCurrent("/cv") ? "page" : undefined}>
         CV
       </Button>
