@@ -84,7 +84,7 @@ const rel = (v: number, o: number) => Math.round((v - o) * 10) / 10;
                 >
                   {n.lines.length === 1
                     ? n.lines[0]
-                    : n.lines.map((l, k) => <tspan x={rel(n.lx, n.x)} dy={k === 0 ? 0 : `${n.fontSize * 1.18}px`}>{l}</tspan>)}
+                    : n.lines.map((l, k) => <tspan x={rel(n.lx, n.x)} dy={k === 0 ? 0 : `${n.fontSize * 1.18}px`}>{k < n.lines.length - 1 ? `${l} ` : l}</tspan>)}
                 </text>
               </g>
             </a>
