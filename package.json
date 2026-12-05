@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/csp-headers.mjs",
+    "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "biome check .",
@@ -17,17 +17,20 @@
     "knip": "knip",
     "verify": "npm run lint && npm run check && npm test && npm run build",
     "build:pdf": "node scripts/export-cv-pdf.mjs",
-    "deploy": "npm run build && wrangler deploy",
     "test:e2e": "playwright test",
-    "links": "linkinator dist --recurse --skip linkedin.com --skip workers.dev --retry --retry-errors",
+    "links": "linkinator dist --recurse --skip linkedin.com --skip vercel.app --retry --retry-errors",
     "lhci": "lhci autorun",
+    "dev:api": "node scripts/dev-api.mjs",
     "size": "node scripts/check-inline-js.mjs dist",
-    "prepare": "lefthook install || true"
+    "prepare": "lefthook install || true",
+    "vercel-build": "npm run build && if [ \"$INCLUDE_CV_PDF\" = \"1\" ]; then npm run build:pdf; fi"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/geist": "^5.3.0",
     "@tailwindcss/vite": "4.3.5",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
     "animejs": "5.0.0",
     "astro": "^7.4.14",
     "clsx": "2.1.1",
@@ -60,8 +63,7 @@
     "linkedom": "^0.18.15",
     "linkinator": "^8.1.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.171.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22"

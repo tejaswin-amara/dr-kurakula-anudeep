@@ -1,6 +1,9 @@
-// The hosted /admin Worker, run in Node with a fake GitHub and fake Cloudflare bindings.
+// The hosted /admin routes as Vercel Functions (api/admin/*), run in Node with a fake GitHub, a fake
+// Upstash limiter and the environment variables a deployment would hold.
 import { readFileSync } from "node:fs";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import * as catchAll from "../api/admin/[...path]";
+import * as ui from "../api/admin/ui";
 import { formatJson } from "../scripts/admin/format.mjs";
 import {
   checkPassword,
@@ -8,8 +11,21 @@ import {
   makeSession,
   readCookie,
   sessionValid,
-} from "../worker/auth.mjs";
-import { handle } from "../worker/index.mjs";
+} from "../server/admin/auth";
+
+// Upstash is mocked: `limiterVerdict` decides what the fake sliding window answers.
+let limiterVerdict: "ok" | "limited" | "throw" = "ok";
+vi.mock("@upstash/redis", () => ({ Redis: class {} }));
+vi.mock("@upstash/ratelimit", () => {
+  class Ratelimit {
+    static slidingWindow = () => ({});
+    limit = async () => {
+      if (limiterVerdict === "throw") throw new Error("redis down");
+      return { success: limiterVerdict === "ok" };
+    };
+  }
+  return { Ratelimit };
+});
 
 const ORIGIN = "https://site.example";
 const PASSWORD = "correct horse battery staple";
@@ -41,6 +57,9 @@ const fakeGithub = (async (input: string, init: RequestInit = {}) => {
         "src/styles/tables.css",
         "public/robots.txt",
         "worker/index.mjs",
+        "server/admin/handler.ts",
+        "api/admin/ui.ts",
+        "vercel.json",
         "package.json",
         "public/img/me.png",
       ].map((path) => ({ path, type: "blob", sha: `sha-of-${path}` })),
@@ -65,8 +84,7 @@ const fakeGithub = (async (input: string, init: RequestInit = {}) => {
   return json({ message: "Not Found" }, 404);
 }) as unknown as typeof fetch;
 
-let env: Record<string, unknown>;
-let limiterOk = true;
+let env: Record<string, string | undefined>;
 beforeAll(async () => {
   env = {
     ADMIN_PASSWORD_HASH: await hashPassword(PASSWORD),
@@ -74,13 +92,37 @@ beforeAll(async () => {
     GITHUB_TOKEN: "gh-token",
     GITHUB_REPO: "owner/repo",
     GITHUB_BRANCH: "main",
-    ASSETS: { fetch: async () => new Response("static page") },
-    LOGIN_LIMITER: { limit: async () => ({ success: limiterOk }) },
+    UPSTASH_REDIS_REST_URL: "https://redis.example",
+    UPSTASH_REDIS_REST_TOKEN: "redis-token",
   };
+});
+beforeEach(() => {
+  limiterVerdict = "ok";
+  vi.stubGlobal("fetch", fakeGithub);
 });
 
 const req = (path: string, init: RequestInit = {}) => new Request(`${ORIGIN}${path}`, init);
-const run = (r: Request, e = env) => handle(r, e, fakeGithub);
+const KEYS = [
+  "VERCEL_ENV",
+  "ADMIN_PASSWORD_HASH",
+  "SESSION_SECRET",
+  "GITHUB_TOKEN",
+  "GITHUB_REPO",
+  "GITHUB_BRANCH",
+  "UPSTASH_REDIS_REST_URL",
+  "UPSTASH_REDIS_REST_TOKEN",
+  "KV_REST_API_URL",
+  "KV_REST_API_TOKEN",
+];
+type Handler = (r: Request) => Promise<Response> | Response;
+/** Runs the request through the module Vercel would pick: `/admin` is rewritten to ui. */
+async function run(r: Request, e = env) {
+  for (const k of KEYS) vi.stubEnv(k, e[k]);
+  const path = new URL(r.url).pathname;
+  const mod = path === "/admin" || path === "/api/admin/ui" ? ui : catchAll;
+  const fn = (mod as unknown as Record<string, Handler | undefined>)[r.method];
+  return fn ? fn(r) : new Response("Method Not Allowed", { status: 405 });
+}
 async function signIn() {
   const res = await run(
     req("/api/admin/login", {
@@ -122,9 +164,15 @@ describe("password and session", () => {
 });
 
 describe("routing and access", () => {
-  it("passes every other URL straight to the static assets", async () => {
-    const res = await run(req("/research/hess-protection"));
-    expect(await res.text()).toBe("static page");
+  it("answers 405 to unsupported methods on the page", async () => {
+    expect((await run(req("/admin", { method: "PATCH" }))).status).toBe(405);
+    expect((await run(req("/admin", { method: "POST" }))).status).toBe(405);
+  });
+
+  it("serves the same page for the /admin rewrite and /api/admin/ui", async () => {
+    const a = await (await run(req("/admin"))).text();
+    const b = await (await run(req("/api/admin/ui"))).text();
+    expect(a).toBe(b);
   });
 
   it("shows a login form, not the editor, to a visitor", async () => {
@@ -145,6 +193,27 @@ describe("routing and access", () => {
     const bare = { ...env, GITHUB_TOKEN: undefined };
     expect((await run(req("/admin"), bare)).status).toBe(503);
     expect((await run(req("/api/admin/tree"), bare)).status).toBe(503);
+  });
+
+  it("answers 503 outside the Production environment, even with every secret set", async () => {
+    for (const VERCEL_ENV of ["preview", "development", ""]) {
+      const e = { ...env, VERCEL_ENV };
+      expect((await run(req("/admin"), e)).status, VERCEL_ENV).toBe(503);
+      expect((await run(req("/api/admin/tree"), e)).status, VERCEL_ENV).toBe(503);
+      const login = await run(
+        req("/api/admin/login", {
+          method: "POST",
+          headers: { origin: ORIGIN, "content-type": "application/x-www-form-urlencoded" },
+          body: `password=${encodeURIComponent(PASSWORD)}`,
+        }),
+        e,
+      );
+      expect(login.status, VERCEL_ENV).toBe(503);
+      expect(login.headers.get("set-cookie")).toBeNull();
+    }
+    // Production answers, and so does a host that does not set VERCEL_ENV (the local dev server).
+    expect((await run(req("/admin"), { ...env, VERCEL_ENV: "production" })).status).toBe(200);
+    expect((await run(req("/admin"))).status).toBe(200);
   });
 
   it("blocks the API without a session", async () => {
@@ -168,9 +237,31 @@ describe("login", () => {
       );
     expect((await post(ORIGIN, "password=nope")).status).toBe(401);
     expect((await post("https://evil.example", `password=${PASSWORD}`)).status).toBe(403);
-    limiterOk = false;
+    limiterVerdict = "limited";
     expect((await post(ORIGIN, `password=${PASSWORD}`)).status).toBe(429);
-    limiterOk = true;
+  });
+
+  it("fails closed (503) when the rate limiter is not configured or unreachable", async () => {
+    const post = (e = env) =>
+      run(
+        req("/api/admin/login", {
+          method: "POST",
+          headers: { origin: ORIGIN, "content-type": "application/x-www-form-urlencoded" },
+          body: `password=${PASSWORD}`,
+        }),
+        e,
+      );
+    const bare = {
+      ...env,
+      UPSTASH_REDIS_REST_URL: undefined,
+      UPSTASH_REDIS_REST_TOKEN: undefined,
+    };
+    expect((await post(bare)).status).toBe(503);
+    // The Marketplace's own variable names count as configured.
+    const kv = { ...bare, KV_REST_API_URL: "https://kv.example", KV_REST_API_TOKEN: "t" };
+    expect((await post(kv)).status).toBe(303);
+    limiterVerdict = "throw";
+    expect((await post()).status).toBe(503);
   });
 
   it("sets a hardened cookie and shows the editor after the right password", async () => {
@@ -192,7 +283,7 @@ describe("login", () => {
 });
 
 describe("editing through GitHub", () => {
-  it("lists only allowed files, never the Worker or package.json", async () => {
+  it("lists only allowed files, never the server code or package.json", async () => {
     const { cookie } = await signIn();
     const res = await run(req("/api/admin/tree", { headers: authed(cookie) }));
     const body = await res.json();
@@ -455,7 +546,7 @@ describe("hardening", () => {
     expect(readCookie("a=1", "__Host-admin")).toBeUndefined();
   });
 
-  it("sends Permissions-Policy and cross-origin headers on Worker responses", async () => {
+  it("sends Permissions-Policy and cross-origin headers on function responses", async () => {
     const res = await run(req("/admin"));
     expect(res.headers.get("permissions-policy")).toBe(
       "camera=(), microphone=(), geolocation=(), payment=()",
