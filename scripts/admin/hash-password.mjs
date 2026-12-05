@@ -2,7 +2,7 @@
 // secret. Usage: npm run admin:hash. The password is typed hidden and is never printed or stored.
 import { randomBytes } from "node:crypto";
 import { createInterface } from "node:readline";
-import { hashPassword } from "../../worker/auth.mjs";
+import { hashPassword } from "../../server/admin/auth.ts";
 
 const rl = createInterface({
   input: process.stdin,
