@@ -5,8 +5,10 @@ import "../styles/placement.css";
 import displayUrl from "@fontsource-variable/fraunces/files/fraunces-latin-soft-normal.woff2?url";
 import textUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import SchematicSymbol from "../components/SchematicSymbol.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 import profile from "../data/profile.json";
 import { nav } from "../lib/site";
+import { themeInitHash, themeInitScript } from "../lib/theme-init";
 
 interface Props {
   title: string;
@@ -17,6 +19,8 @@ interface Props {
 }
 
 const { title, description = profile.headline, jsonLd, noindex = false } = Astro.props;
+// The theme script in <head> is inline, so the strict CSP needs its hash (Astro only hashes the scripts it bundles).
+Astro.csp?.insertScriptHash(themeInitHash);
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 const canonical = new URL(currentPath, Astro.site).href;
 const fullTitle = `${title} | ${profile.name}`;
@@ -57,8 +61,10 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f5f7f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1617" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f7f6" media="(prefers-color-scheme: light)" data-scheme="light" />
+    <meta name="theme-color" content="#0e1617" media="(prefers-color-scheme: dark)" data-scheme="dark" />
+    <!-- Before first paint: mark the page as scripted and apply a stored theme. Its hash is added to the CSP above. -->
+    <script is:inline set:html={themeInitScript} />
     <link rel="preload" href={displayUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={textUrl} as="font" type="font/woff2" crossorigin />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
@@ -101,6 +107,7 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
           ))}
         </nav>
         <a class="btn btn-small header-cv" href="/cv" aria-current={isCurrent("/cv") ? "page" : undefined}>CV</a>
+        <ThemeToggle />
       </div>
     </header>
 

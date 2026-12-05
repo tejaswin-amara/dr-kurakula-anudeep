@@ -25,11 +25,15 @@ function section(re: RegExp, what: string): string {
 }
 
 const lightVars = hexVars(section(/\n {2}:root\s*\{([^}]*)\}/, "light :root block"));
-const darkVars = hexVars(
-  section(
-    /@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]*)\}/,
-    "dark :root block (first prefers-color-scheme: dark in the tokens layer)",
-  ),
+const darkBlock = section(
+  /@media screen and \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/,
+  "system dark :root block (first prefers-color-scheme: dark in the tokens layer)",
+);
+const darkVars = hexVars(darkBlock);
+// The theme toggle sets data-theme="dark"; that block must carry the very same values.
+const toggledDarkBlock = section(
+  /@media screen\s*\{\s*:root\[data-theme="dark"\]\s*\{([^}]*)\}/,
+  'toggled dark :root[data-theme="dark"] block',
 );
 
 // Dark overrides replace the light value; an alias stays tied to its (possibly overridden) target.
@@ -58,6 +62,15 @@ const ratio = (fg: string, bg: string) => {
 };
 
 describe("colour tokens (global.css)", () => {
+  it("gives the toggled dark theme the same values as the system dark theme", () => {
+    const clean = (b: string) =>
+      b
+        .replace(/\/\*.*?\*\//g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    expect(clean(toggledDarkBlock)).toBe(clean(darkBlock));
+  });
+
   it("finds the tokens it measures", () => {
     for (const t of Object.values(themes))
       for (const k of ["paper", "paper-2", "surface", "ink", "graphite", "signal", "amber"])

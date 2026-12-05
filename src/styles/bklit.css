@@ -7,6 +7,19 @@
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "../components/bklit";
 
+/* The `dark:` utilities follow the theme toggle: dark when <html data-theme="dark">, or when the system
+   asks for dark and the visitor has not picked light. Same rule as the palette in global.css. */
+@custom-variant dark {
+  @media screen and (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+  &:where(:root[data-theme="dark"] *) {
+    @slot;
+  }
+}
+
 /* bklit tokens, mapped onto the site's own palette so light and dark follow the site */
 @layer tokens {
   :root {

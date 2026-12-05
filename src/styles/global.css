@@ -78,10 +78,14 @@
     --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
     --header-h: 4rem;
     --focus: #0f7c8c; /* 4.6:1 on paper; the lighter trace colour was 2.3:1 */
+    --trace-head: #0a5560; /* bright head of the scroll trace */
     --measure: 64ch; /* about 70 characters of running text */
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
+  /* Dark palette. It applies when the system asks for dark and the visitor has not chosen light, and
+     whenever the theme toggle has set data-theme="dark" on <html>. Screen only: print is always light.
+     The two blocks must stay identical; tests/contrast.test.ts fails when they drift. */
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
       --paper: #0e1617;
       --paper-2: #142022;
       --surface: #121c1e;
@@ -99,7 +103,36 @@
       --scope-2: #0f363e;
       --chart-3: #7c8783;
       --focus: #5ed0e0; /* 9:1 on dark paper */
+      --trace-head: #d4f8fd;
     }
+  }
+  @media screen {
+    :root[data-theme="dark"] {
+      --paper: #0e1617;
+      --paper-2: #142022;
+      --surface: #121c1e;
+      --ink: #e8efee;
+      --graphite: #9aa9a8;
+      --rule: #25363a;
+      --rule-strong: #34494d;
+      --control-border: #6a8287;
+      --signal: #5ed0e0;
+      --signal-trace: #5ed0e0;
+      --amber: #f2b544;
+      --amber-trace: #f2b544;
+      --on-signal: #0b2a30;
+      --scope: #0b2a30;
+      --scope-2: #0f363e;
+      --chart-3: #7c8783;
+      --focus: #5ed0e0; /* 9:1 on dark paper */
+      --trace-head: #d4f8fd;
+    }
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
   }
   @media (max-width: 40rem) {
     :root {
@@ -1560,15 +1593,15 @@
       display: none;
     }
     .header-inner {
-      gap: var(--s2);
+      gap: var(--s1); /* room for the theme toggle after the CV button */
     }
     .site-nav a {
-      padding-inline: 0.5rem;
+      padding-inline: 0.35rem;
     }
     .site-nav a::after,
     .nav-pip {
-      left: 0.5rem;
-      right: 0.5rem;
+      left: 0.35rem;
+      right: 0.35rem;
     }
   }
   @media (max-width: 47.99rem) {
@@ -1601,7 +1634,18 @@
     }
   }
   @media (max-width: 22.5rem) {
-    /* 360px and below: five nav items still share one row (smaller type, tighter padding) */
+    /* 360px and below: brand, CV and the theme toggle still share the first row down to 320px */
+    .brand {
+      gap: 0.4rem;
+      font-size: 1rem;
+    }
+    .header-inner {
+      column-gap: var(--s1);
+    }
+    .header-cv {
+      padding-inline: 0.6rem;
+    }
+    /* five nav items still share one row (smaller type, tighter padding) */
     .site-nav a {
       padding-inline: 0.125rem;
       font-size: 0.75rem;
@@ -1851,14 +1895,6 @@
     }
 
     /* Without CSS scroll-driven animations, scroll.ts scrubs --fill with GSAP ScrollTrigger and marks the wire .gs-trace */
-    .traced.gs-trace {
-      --trace-head: #0a5560;
-    }
-    @media (prefers-color-scheme: dark) {
-      .traced.gs-trace {
-        --trace-head: #d4f8fd;
-      }
-    }
     .traced.gs-trace::after {
       transform: none;
       background: linear-gradient(
@@ -1873,14 +1909,6 @@
     @supports (animation-timeline: view()) {
       /* The signal trace draws as you scroll through the section */
       /* motion: trace. The lit part ends in a bright head at the leading edge, like current arriving */
-      .traced {
-        --trace-head: #0a5560;
-      }
-      @media (prefers-color-scheme: dark) {
-        .traced {
-          --trace-head: #d4f8fd;
-        }
-      }
       .traced::after {
         transform: none;
         background: linear-gradient(
@@ -2850,6 +2878,7 @@
 @layer print {
   @media print {
     :root {
+      color-scheme: light;
       --paper: #fff;
       --ink: #000;
       --graphite: #222;
