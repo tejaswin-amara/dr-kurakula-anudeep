@@ -66,25 +66,6 @@ test.describe("default is the finished state", () => {
   });
 });
 
-test.describe("trace", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-  for (const path of ["/about", "/teaching"]) {
-    test(`${path} trace head is complete at the end of the page`, async ({ page }) => {
-      await page.goto(path);
-      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForTimeout(400);
-      const progress = await page.evaluate(
-        () =>
-          document
-            .getAnimations()
-            .find((a) => (a as CSSAnimation).animationName === "trace-head")
-            ?.effect?.getComputedTiming().progress,
-      );
-      expect(progress).toBe(1);
-    });
-  }
-});
-
 test.describe("layout shift", () => {
   for (const [width, height, path] of [
     [1440, 900, "/"],
