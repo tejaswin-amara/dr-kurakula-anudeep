@@ -1,0 +1,35 @@
+---
+// Colour theme: System, Light or Dark. A native popover (Escape and outside clicks close it) holding a
+// radio group; SiteLayout's script applies the choice and stores it in localStorage.
+import { Monitor, Moon, Sun } from "@lucide/astro";
+
+const options = [
+  { value: "system", label: "Match system" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+] as const;
+---
+
+<button
+  type="button"
+  class="relative inline-flex size-11 items-center justify-center rounded-control text-ink transition-[background-color] duration-150 ease-out hover:bg-surface"
+  popovertarget="theme-menu"
+  aria-label="Colour theme"
+>
+  <Sun size={20} stroke-width={1.5} class="theme-icon-light hidden" aria-hidden="true" />
+  <Moon size={20} stroke-width={1.5} class="theme-icon-dark hidden" aria-hidden="true" />
+  <Monitor size={20} stroke-width={1.5} class="theme-icon-system" aria-hidden="true" />
+</button>
+<div id="theme-menu" popover class="theme-menu w-56 rounded-card bg-paper p-2 text-ink shadow-border">
+  <fieldset>
+    <legend class="px-3 pt-2 pb-1 text-caption text-muted">Colour theme</legend>
+    {
+      options.map((o) => (
+        <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-3 text-ui hover:bg-surface">
+          <input type="radio" name="theme" value={o.value} class="size-4 accent-signal" />
+          {o.label}
+        </label>
+      ))
+    }
+  </fieldset>
+</div>
