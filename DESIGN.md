@@ -1,63 +1,86 @@
-# DESIGN.md: Research journal with a signal line (v2)
+# DESIGN.md: The Schematic
 
-The design contract for the rebuilt site (ADR 0007, `docs/REBUILD_PLAN.md` section 7). Tokens live in `src/styles/tokens.css`, the Tailwind mapping in `src/styles/site.css`, variants in `src/design/recipes.ts`. Pages not yet rebuilt follow `docs/DESIGN-legacy.md` ("The Schematic") until they move.
+The design contract for this site. Structure follows awesome-design-md (VoltAgent). Tokens live in `src/styles/global.css` (layer `tokens`).
 
-## 1. Direction
+## 1. Visual theme
 
-Written before any screen, in the five lines unslop asks for (heydamir/unslop, CC BY 4.0, Damir Sokolovsky).
-
-- **Product.** The research record of an electrical engineer who protects electric-vehicle energy storage, for hiring committees, collaborators and prospective students.
-- **Character.** Exact, unhurried, quietly technical.
-- **World.** The doctoral thesis and the lab bench: circuit schematics, measured tables, figure captions with their sources.
-- **Moments.** The battery and supercapacitor circuit in the home hero (`HessTopology.astro`); later, the efficiency figures on the case studies. Colour and detail go there, not into the chrome.
-- **Signature.** The signal node: one teal dot on a hairline that opens each section, and the same dot in the wordmark.
-
-Mode (Impeccable): Experience and Read. The work leads; chrome recedes; precision and restraint over effects.
+The whole site is drawn as one circuit. A signal trace runs down the left of the list pages (Home, Research, Publications, Teaching, About, CV, Accessibility, 404) and connects their sections like components on a schematic; it draws itself as you scroll. Case studies use the chapter rail in its place; Contact is a single panel. Pages open on an instrument panel (dark teal, faint grid). The home panel holds the work map: every research thread, method or tool, paper and patent as a node (no institutions or roles) on a wire graph. Interior pages open on a short panel with the title on the left and a schematic on the right. The subject is the thesis: a battery and a supercapacitor wired together and coordinated.
 
 ## 2. Colour roles
 
-| Role        | Light                                              | Dark                   | Use                                    |
-| ----------- | -------------------------------------------------- | ---------------------- | -------------------------------------- |
-| paper       | oklch(0.985 0.004 95)                              | oklch(0.17 0.012 240)  | Page background                        |
-| surface     | oklch(0.962 0.006 95)                              | oklch(0.215 0.014 240) | Callouts, figure plates, the footer    |
-| ink         | oklch(0.22 0.015 250)                              | oklch(0.94 0.008 95)   | Text                                   |
-| muted       | oklch(0.46 0.015 250)                              | oklch(0.73 0.012 240)  | Meta, captions                         |
-| rule        | oklch(0.88 0.008 95)                               | oklch(0.31 0.014 240)  | Hairlines                              |
-| signal      | oklch(0.47 0.09 205)                               | oklch(0.79 0.1 200)    | Links, focus, primary button, series 1 |
-| signal-soft | oklch(0.93 0.03 205)                               | oklch(0.3 0.05 205)    | Selected states, the controller block  |
-| battery     | oklch(0.53 0.12 70) text, oklch(0.63 0.14 72) fill | oklch(0.83 0.13 80)    | Awards, series 2                       |
-| danger      | oklch(0.53 0.18 27)                                | oklch(0.73 0.15 27)    | Errors, the Danger health state        |
-
-`tests/contrast.test.ts` measures every text pair (4.5:1) and fills (3:1) in both themes. The paper is near-white with a faint warm tint, not cream, and the accent is the thesis teal, not terracotta.
+| Role           | Light                       | Dark    | Use                                      |
+| -------------- | --------------------------- | ------- | ---------------------------------------- |
+| Drafting paper | #f5f7f6                     | #0e1617 | page background                          |
+| Ink            | #142022                     | #e8efee | text                                     |
+| Graphite       | #556265                     | #9aa9a8 | meta, captions                           |
+| Rule           | #d3dcdb                     | #25363a | hairlines, the unlit trace               |
+| Scope          | #0b2a30                     | #0b2a30 | instrument panels (heroes, contact band) |
+| Signal cyan    | #0f7c8c text, #2bb3c6 trace | #5ed0e0 | links, the trace, series 1               |
+| Battery amber  | #8a5a00 text, #e7a93b trace | #f2b544 | series 2, awards                         |
 
 ## 3. Typography
 
-- Source Serif 4 (optical sizes) for headings, the statement and reading text; Geist for navigation, labels, captions and numbers (tabular figures). No web monospace font.
-- Semantic scale: caption 14, ui 15, body 18, lead 21, title 24, h2 32, h1 36 to 52, display 44 to 76 (fluid). Body line height 1.6, headings 1.02 to 1.25, measure 68ch.
-- Sentence case everywhere. No all-caps labels, no single accented word in a headline.
+- Display: Fraunces variable (wght + SOFT), 560 to 600, tight tracking, `SOFT 50`. Name, page titles, section titles, readout values, reference titles.
+- Text and interface: Geist variable, 17 px body, line height 1.6, tabular figures everywhere.
+- Mono: Geist Mono, course codes only.
+- Scale (major third): 13, 17, 21, 27, 42, 66, 88 px.
 
-## 4. Layout
+## 4. Components
 
-12 columns, 1200 px content, fluid 20 to 48 px gutter (`frame` utility). Sections open with the signal node and separate by space first. Radii 6 (controls), 10 (cards), 16 (panels). Cards use layered transparent shadows; borders only for structure (dividers, tables).
+SiteTrace (`.traced`, `.node`, `.node-mark`; it runs into the footer's ground symbol), SchematicSymbol (battery, capacitor, chip, ground), ScopePanel (`.scope-panel`), WorkGraph (home hero, `.wm-*`), probe readouts (StatTile, `.stat-list`: 4 columns from 48rem, 2 below), ResearchCircuit (short thread title as link, one result line, and a ResearchMini figure beside it; the figure stays at every width and swaps to a narrow build below 40rem), ValidationPicture and BenchmarkPicture (result tables drawn as cards and ranked bars from `results.json`, no data tables), RefList, CaseStudy layout (short thread title as h1, full thesis title as `.case-sub`, the thread's symbol on the right, chapter rail), Figure, Equation, certificates (`.cert`, `.stamp`), Timeline, Monogram (until a photo is supplied), the 404 open-circuit schematic. Thread titles, headline numbers and the patent number are read from `src/lib/site.ts` and `src/data/*.json`, never typed twice.
 
-## 5. Motion
+## 5. Layout
 
-One hero moment per page (Phase 4), one-shot figure entrances, CSS state transitions on named properties only, buttons press to 0.96. Everything behind `prefers-reduced-motion: no-preference`; automated browsers see the finished state.
+1200 px max width, fluid gutter 20 to 48 px. Content sits right of the trace (72 px gutter, 36 px on phones). Sections are separated by hairlines, not boxes; the patent certificates are the one deliberate exception. Corners 2 px; pills 999 px. No card stacks, no soft shadows.
 
-## 6. Rulings from the skills
+## 6. Motion
 
-| Source                                   | Rule kept                                                                                                                            | Rule overridden, and why                                                                                                                                                                  |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic frontend-design                | The hero opens with the subject (the thesis circuit), not a big-number stat block; no eyebrow above every heading; one bold element. | None.                                                                                                                                                                                     |
-| Impeccable                               | Experience and Read modes; verify by looking at the rendered page; redesign replaces, it does not polish the old look.               | None.                                                                                                                                                                                     |
-| tasteskill                               | Equal edges, one section per idea, quiet hover feedback, no carousels or timed tabs.                                                 | "No caption under any image": academic figures need numbered captions and sources (the brief wins). Photographs only when real ones exist; no stand-in stock for a researcher's own work. |
-| unslop                                   | Direction lines above; quiet chrome, richness in one moment; 4 px grid; three text roles.                                            | None.                                                                                                                                                                                     |
-| better-interface, design-review          | Accessibility before polish; links must look like links; `:focus-visible` rings; 44 px targets.                                      | None.                                                                                                                                                                                     |
-| Vercel web-design and writing guidelines | Verb-first actions, link text that makes sense alone, sentence case.                                                                 | None.                                                                                                                                                                                     |
+One choreographed moment per page plus the trace:
+
+- Home: the work map assembles as signal propagation: nodes switch on ring by ring (graph distance from the three thread nodes, computed at build time in `workgraph.ts`, emitted as `data-ring`), each with a short ring flash; each wire draws outward from its nearer end; then one pulse pass and one glow on the three threads. All of it ends within 5 s, so there is no pause button (WCAG 2.2.2). The name settles (Fraunces SOFT 100 to 50, weight 380 to 600).
+- Work map hover and focus: lit and dimmed items ease over 180 ms; a bright dash travels each connected wire toward the node and the node's ring breathes once. That motion starts only when the visitor points at or focuses a node. Under reduced motion nothing moves and the finished map shows.
+- Research circuit (home and /research): triggered one-shot reveal per row (`rv-wait` then `rv-in`, final state by default). The symbol draws then lights, and the labelled at-a-glance figure (`ResearchMini.astro`: line icons for each block, `HealthGauge` for the health index, and the efficiency gain between the passive pack and the Fuzzy-RL controller) fades in with its arrows drawing once.
+- Contact band: the open terminal pings once when the band first comes into view (one IntersectionObserver). The rest of the home page stays still.
+- Every traced page: the trace head follows scroll (`entry 10% exit 0%`); nodes light once as they reach the reading line.
+- Paper diagrams (`src/components/diagrams/`, one per case study): one entrance, then a pulse travels each arrow once. Wide and vertical (phone) variants, text equivalent in a details element, no motion under reduced motion or without JS.
+- Figures: on first entering view (one IntersectionObserver, `src/lib/inview.ts`), bars grow from the baseline and dots pop in sequence (`i-N` classes numbered at build time in `charts.ts`), stems and links draw, then value labels and the legend fade in.
+- Case-study hero symbol assembles once on load (plates, pins and body slide into place) and charges from dim to bright stroke; the h1 stays static.
+- Chapter rail: a progress wire fills with scroll (CSS scroll timeline, wide screens); the dot of the chapter that becomes current rings once.
+- Equations: a soft highlight sweeps across each equation once. Validation pictures, course and recognition tables: rows reveal with a 45 ms stagger (opacity and 4 px).
+- Publications: removed items collapse and new ones fade in during filter view transitions; year headings draw a short rule on the hairline; the granted stamp lands (scale 1.15 to 1, rotate settle, ring); the BibTeX button pops and draws a check when copied.
+- About: timeline wires draw with scroll and each dot pops as it is reached; research-interest chips light in sequence once. Teaching: the two recognition items draw an accent bar.
+- 404: the open switch swings toward the contact three times, sparks once and settles open.
+- Case studies: the chapter rail marks the last chapter whose heading is above the reading line (30% of the viewport) and nothing above the first; a rAF-throttled scroll listener.
+- Page changes cross-fade for 0.16 s (CSS view transitions); the header stays; each thread's title morphs between the home, research index and case study.
+- Motion system (site-wide): text links draw a full-strength line from the left on hover and focus; buttons brighten on hover and focus and press in on `:active`; the header CV button raises a bar of trace colour.
+- Nav: the current-page indicator is a real element with a view-transition-name, so it slides between items on navigation.
+- Page changes: the old page fades out in 0.12 s and the new one rises 8 px into place (0.26 s); header, nav indicator and thread titles keep their own groups.
+- The trace ends in a bright head at its leading edge (scroll-driven `--fill`); each node flashes a ring once when it first crosses the reading line; the footer's ground symbol flashes once when it enters view.
+- Probe readouts: the accent bar sweeps in and the value counts up once (0.9 s, ease-out) when it enters view; the real value stays in the DOM and the visual copy is aria-hidden. Skipped under reduced motion.
+- Scope panel: one power-on scan line crosses the grid of the first panel on load (decorative `::before`).
+- Header: a hairline glow fades in after about 200 px of scroll (scroll-driven, no height change).
+- Contact: the copy button draws a check mark on success; the address pings once on hover and focus. CV: the download icon nudges. Monogram: the wire draws, then the node pops.
+  All CSS except the rail (CSP-hashed). Everything sits behind `prefers-reduced-motion: no-preference`.
+
+Script-driven motion (ADR 0006). Each is a progressive enhancement that loads only for the visitors who get it, so reduced-motion visitors download none of it:
+
+- `src/lib/miniflow.ts` (Anime.js): the At a glance figures light their stages in order, send a signal down each arrow, then settle the bars and gauge. It plays once, about 3 s, when the figure comes into view, and again on hover or focus. It never loops, so it needs no pause control (WCAG 2.2.2). Figures rest on their finished picture.
+- `src/lib/scroll.ts`, loading `scroll-motion.ts` (Lenis and GSAP ScrollTrigger): Lenis smooths the wheel for a fine pointer; ScrollTrigger scrubs the signal trace only in browsers without CSS `animation-timeline`. Touch screens and reduced motion keep native scrolling.
+- `src/components/EfficiencyBars.tsx` (bklit-ui): on `/research/hess-protection` the efficiency figure becomes an interactive chart when it nears the viewport. It is client-only (React never renders on the server, because that would emit `style=`), uses `MotionConfig reducedMotion="user"`, and snaps its tooltip under reduced motion. The static SVG and the data table stay as the default and the fallback.
+
+Stylesheets are scoped to the code that uses them. `global.css` holds the tokens, base, layout and shared components and declares the layer order; `workmap.css` is loaded by `WorkGraph.astro`, `pictures.css` by the two picture components, `diagrams.css` by the paper diagrams, `diagrams-mini.css` by `ResearchMini`, `MiniIcon` and `HealthGauge`, `tables.css` by the Teaching page and `highlights.css` by Home, About and CV. A page therefore ships only the CSS it needs.
 
 ## 7. Do and don't
 
-- Do derive every number from `src/data` (via `src/lib/facts.ts`); never type a figure into a template.
-- Do give every figure a title, a description and a caption with its source.
-- Don't add gradients, glows, emoji, middle-dot strings, spaced em dashes, arrows on links, or fade-ins on every section.
-- Don't use inline `style` attributes (strict hash-based CSP) or `transition: all`.
+- Do encode meaning in structure: chapter numbers only for thesis chapters; symbols only for the three threads and the footer's ground.
+- Do keep every number traceable to the thesis or CV (tests enforce it).
+- Don't add cards, gradients, glows, emoji, all-caps labels, middle-dot strings, arrows on links or fade-ins on every section.
+- Don't use inline styles (strict hash-based CSP).
+
+## 8. Responsive
+
+Tested at 375, 768, 1024 and 1440 px: no page-level horizontal scroll, charts swap to narrow build-time variants below 40rem, below 48rem the nav is a second header row (all five items shown, wrapping at 320 px), the "Dr." prefix drops below 60rem, the header stops being sticky on phones. Focus rings use `--focus` (#0f7c8c light, #5ed0e0 dark, both above 3:1). Running text is capped at `--measure` (64ch, about 70 characters). Grids that can overflow use `minmax(min(18rem, 100%), 1fr)`.
+
+## 9. Sources applied
+
+frontend-design (Anthropic), taste-skill, Impeccable, ui-ux-pro-max, Emil Kowalski skills, unslop (CC BY 4.0, Damir Sokolovsky), interface-design, awesome-design-md. Ideas only; no code or text copied. Full list in the redesign plan.

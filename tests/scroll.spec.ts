@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Lenis smooth scroll and the GSAP ScrollTrigger trace (legacy layout; the v2 home page has neither,
-// so these run on /research until Phase 4 removes them). navigator.webdriver switches both off,
+// Lenis smooth scroll and the GSAP ScrollTrigger trace. navigator.webdriver switches both off,
 // so each test hides it, as a real browser would.
 const realBrowser = (page: import("@playwright/test").Page) =>
   page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
@@ -10,7 +9,7 @@ test("a fine pointer gets Lenis, and it hands the wheel back to scrollable table
   page,
 }) => {
   await realBrowser(page);
-  await page.goto("/research");
+  await page.goto("/");
   await expect(page.locator("html")).toHaveClass(/lenis/);
   // the recommended Lenis CSS is loaded: html keeps auto height
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).height)).not.toBe(
@@ -22,13 +21,13 @@ test("reduced motion: no Lenis, native scrolling", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await realBrowser(page);
-  await page.goto("/research");
+  await page.goto("/");
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
   await ctx.close();
 });
 
 test("automated browsers keep native scrolling", async ({ page }) => {
-  await page.goto("/research");
+  await page.goto("/");
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
 });
 
@@ -94,7 +93,7 @@ test("the wheel glides over a table that fits, instead of jumping", async ({ pag
 
 // Payload: the motion libraries are only downloaded by visitors who get their motion. Reduced motion
 // and touch screens (on a browser with CSS scroll timelines) load no GSAP, Lenis or Anime.js at all.
-async function jsLoadedOn(page: import("@playwright/test").Page, path = "/research") {
+async function jsLoadedOn(page: import("@playwright/test").Page, path = "/") {
   const bodies: Promise<{ url: string; text: string; bytes: number }>[] = [];
   page.on("response", (r) => {
     if (r.url().endsWith(".js")) {
@@ -145,7 +144,7 @@ test("a fine pointer still downloads the motion libraries", async ({ browser }) 
 test("switching from reduced to full motion starts Lenis without a reload", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await realBrowser(page);
-  await page.goto("/research");
+  await page.goto("/");
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.locator("html")).toHaveClass(/lenis/);

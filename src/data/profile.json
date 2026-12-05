@@ -8,7 +8,6 @@
   "orcidUrl": "https://orcid.org/0009-0002-7934-1942",
   "linkedinUrl": "https://linkedin.com/in/anudeepkurakula",
   "headline": "Researcher working on Hybrid Energy Storage Systems, intelligent control, component Digital Twins, and real-time Hardware-in-the-Loop validation.",
-  "statement": "I work on protecting battery–supercapacitor storage in electric vehicles, from the control loop to the materials around it, and test each controller in real time on Hardware‑in‑the‑Loop rigs.",
   "biography": "Kurakula Anudeep earned his B.Tech. in Electronics and Communication Engineering from K.S.R.M. College of Engineering, Kadapa (2017), and his M.Tech. in Mechanical Engineering (Mechatronics) from JNTUH College of Engineering Hyderabad (2019), both with First Class with Distinction. He then taught as an Assistant Professor at Global College of Engineering and Technology and at K.S.R.M. College of Engineering, Kadapa.\n\nIn September 2021 he joined the Department of Electrical and Electronics Engineering at BITS Pilani, Hyderabad Campus, as a Ph.D. scholar. During the Ph.D. he was a Teaching Assistant and, from January 2022 to July 2023, a Junior Research Fellow on a DRDO-CARS project. Since July 2026 he has been an Assistant Professor of Electronics and Communication Engineering at KL University, Hyderabad Campus.\n\nHis research covers hybrid energy storage systems for electric vehicles, intelligent control, Digital Twins, health monitoring, embedded systems and Hardware-in-the-Loop validation. He is a co-inventor of a granted Indian patent, and his journal papers appear in Springer Nature and Wiley journals. Two of his conference papers received Best Paper Awards, at IEEE ICEFEET 2024 and Springer ICDSA 2026.",
   "researchInterests": [
     "Hybrid Energy Storage Systems (HESS) for Electric Vehicles",
@@ -77,10 +76,7 @@
         "XGBoost",
         "LSTM",
         "SVM",
-        "ANN",
-        "Matplotlib",
-        "Plotly",
-        "Google Colab"
+        "ANN"
       ]
     },
     {
@@ -114,8 +110,7 @@
         "KiCad",
         "Proteus",
         "AutoCAD",
-        "Linux",
-        "Fritzing"
+        "Linux"
       ]
     }
   ],

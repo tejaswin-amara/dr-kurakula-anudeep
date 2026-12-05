@@ -202,7 +202,7 @@ test("experience and CV list roles newest first", async ({ page }) => {
 });
 
 test("work map: every node is a named link", async ({ page }) => {
-  await page.goto("/research");
+  await page.goto("/");
   const nodes = page.locator(".workmap .wm-wide a.wm-node");
   expect(await nodes.count()).toBeGreaterThanOrEqual(20);
   for (const n of await nodes.all()) {
@@ -212,7 +212,7 @@ test("work map: every node is a named link", async ({ page }) => {
 });
 
 test("work map: pointing at a thread lights its connections", async ({ page }) => {
-  await page.goto("/research");
+  await page.goto("/");
   const wide = page.locator(".workmap .wm-wide");
   await wide.locator('.wm-node[data-id="thread:hess"] .wm-dot').hover();
   await expect(wide).toHaveAttribute("data-focus", "thread:hess");
@@ -226,7 +226,7 @@ test("work map: pointing at a thread lights its connections", async ({ page }) =
 test("work map: one tab stop, arrow keys move, Escape clears, pointer leave restores", async ({
   page,
 }) => {
-  await page.goto("/research");
+  await page.goto("/");
   const wide = page.locator(".workmap .wm-wide");
   const stops = await wide
     .locator("a.wm-node")
@@ -249,13 +249,13 @@ test("work map: one tab stop, arrow keys move, Escape clears, pointer leave rest
 });
 
 test("work map: the figure has a short name and no pause control", async ({ page }) => {
-  await page.goto("/research");
+  await page.goto("/");
   await expect(page.locator("figure.workmap")).toHaveAttribute("aria-label", "Map of work");
   await expect(page.locator("#wm-pause")).toHaveCount(0);
 });
 
 test("work map: pulses stay invisible until their run starts", async ({ page }) => {
-  await page.goto("/research");
+  await page.goto("/");
   const early = await page.$$eval(".wm-wide .wm-pulse", (els) =>
     els.map((e) => Number.parseFloat(getComputedStyle(e).opacity)),
   );
@@ -271,7 +271,7 @@ test("work map: on a phone the simple map shows, with legible labels and a two-t
     isMobile: true,
   });
   const page = await ctx.newPage();
-  await page.goto("/research");
+  await page.goto("/");
   await expect(page.locator(".workmap .wm-wide")).toBeHidden();
   const narrow = page.locator(".workmap .wm-narrow");
   await expect(narrow).toBeVisible();
@@ -292,7 +292,7 @@ test("work map: on a phone the simple map shows, with legible labels and a two-t
   const node = narrow.locator('.wm-node[data-id="method:sensing"] .wm-hit');
   await node.tap();
   await expect(narrow).toHaveAttribute("data-focus", "method:sensing");
-  expect(new URL(page.url()).pathname).toBe("/research");
+  expect(new URL(page.url()).pathname).toBe("/");
   await node.tap();
   await expect(page).toHaveURL(/\/research\/embedded-iot/);
   await ctx.close();
@@ -367,7 +367,7 @@ test("figure flow plays once and finishes inside 5 s, so it needs no pause contr
 
 test("motion stops when reduced motion is requested", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/research");
+  await page.goto("/");
   const pulse = await page.$eval(".wm-pulse", (e) => getComputedStyle(e).animationName);
   expect(pulse).toBe("none");
   const edge = await page.$eval(".wm-edge", (e) => getComputedStyle(e).strokeDashoffset);
@@ -386,13 +386,14 @@ test("motion stops when reduced motion is requested", async ({ page }) => {
       name(".circuit-item", "::before"),
       name(".circuit-item .symbol .plate"),
       name(".circuit-item .mini-bar"),
+      name(".ct-ping"),
     ];
   });
   expect(names).toEqual(names.map(() => "none"));
 });
 
 test("work map: nodes switch on in rings from the threads", async ({ page }) => {
-  await page.goto("/research");
+  await page.goto("/");
   const wide = page.locator(".workmap .wm-wide");
   const rings = await wide
     .locator("a.wm-node")
@@ -440,15 +441,7 @@ test("primary buttons keep readable text in light and dark (layer order survives
   for (const scheme of ["light", "dark"] as const) {
     const ctx = await browser.newContext({ colorScheme: scheme });
     const page = await ctx.newPage();
-    // The v2 home page's primary action (recipes.ts `button` primary): text and fill must differ.
-    await page.goto("/");
-    const v2 = await page.getByRole("link", { name: "Read the research" }).evaluate((e) => ({
-      text: getComputedStyle(e).color,
-      bg: getComputedStyle(e).backgroundColor,
-    }));
-    expect(v2.text, `${scheme} /`).not.toBe(v2.bg);
-    // Legacy pages keep .btn-primary until they are rebuilt.
-    for (const route of ["/about"]) {
+    for (const route of ["/", "/about"]) {
       await page.goto(route);
       const pairs = await page.$$eval(".btn-primary", (els) =>
         els.map((e) => {
