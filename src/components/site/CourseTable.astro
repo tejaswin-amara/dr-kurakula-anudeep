@@ -27,7 +27,7 @@ const { caption, note, headers, rows } = Astro.props;
     <tbody class="divide-y divide-rule">
       {
         rows.map(([a, b, c]) => (
-          <tr class="m-row align-top">
+          <tr class="align-top">
             <th scope="row" class="py-4 pe-4 font-serif text-body font-semibold text-ink">{a}</th>
             <td class="px-4 py-4 text-ui tabular-nums text-ink">{b}</td>
             <td class="py-4 ps-4 text-ui text-ink">{c}</td>
@@ -39,7 +39,7 @@ const { caption, note, headers, rows } = Astro.props;
   <ul class="divide-y divide-rule border-y border-rule sm:hidden" aria-label={caption}>
     {
       rows.map(([a, b, c]) => (
-        <li class="m-row py-4">
+        <li class="py-4">
           <p class="font-serif text-body font-semibold text-ink">{a}</p>
           <dl class="mt-2 grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1 text-ui">
             <dt class="text-muted">{headers[1]}</dt>

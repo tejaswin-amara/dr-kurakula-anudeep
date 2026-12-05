@@ -23,10 +23,10 @@
 
 | Check                                                                                    | Result                                             |
 | :--------------------------------------------------------------------------------------- | :------------------------------------------------- |
-| `npm run verify` (Biome, `astro check`, Vitest, build)                                   | 0 errors; 332 Vitest tests passed; 14 pages built  |
+| `npm run verify` (Biome, `astro check`, Vitest, build)                                   | 0 errors; 326 Vitest tests passed; 14 pages built  |
 | `npm run knip`                                                                           | no unused files, exports or dependencies           |
 | `npm run size`                                                                           | 14 pages within the 15 KB inline JavaScript budget |
-| Playwright (axe light and dark, responsive, quality, research, print, assistant, motion) | 251 passed                                         |
+| Playwright (axe light and dark, responsive, quality, research, print, assistant, motion) | 221 passed                                         |
 
 Lighthouse (`npm run lhci`, local Chromium, 12 indexable routes) passes at 0.95 or higher in all four categories; `/ask` is noindex by design and excluded. Not run in this sandbox: a live Gemini call, Upstash and a Vercel deploy. `npm run links` skips `vercel.app` until the first production deploy.
 

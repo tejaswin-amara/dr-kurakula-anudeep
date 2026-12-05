@@ -9,7 +9,7 @@ interface Props {
 const { id, title, no } = Astro.props;
 ---
 
-<section id={id} class="chapter py-10 md:py-12" aria-labelledby={`${id}-heading`} data-rv>
+<section id={id} class="chapter py-10 md:py-12" aria-labelledby={`${id}-heading`}>
   <div class="mb-5 flex items-center gap-3" aria-hidden="true">
     <span class="size-2 rounded-full bg-signal"></span>
     <span class="h-px flex-1 bg-rule"></span>

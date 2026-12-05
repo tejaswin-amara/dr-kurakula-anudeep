@@ -1,12 +1,12 @@
 ---
-// Home hero figure, "work graph v2": one static SVG of the whole body of work as three research threads, with the
-// methods, papers and patents beside the thread they belong to (dots coloured by community, no tinted regions). Layout is computed
+// Home hero figure, "work graph v2": one static SVG of the whole body of work as three territories (one per
+// research thread), with the methods, papers and patents beside the thread they belong to. Layout is computed
 // at build time (src/lib/herograph.ts) from the same data as the work map, so nothing is typed here. Hovering
 // or focusing a dot lights its own wires (src/lib/graph-focus.ts); without script the drawing is complete.
 // Below 40rem of figure width a smaller map (threads and four core methods) replaces the full one.
 import { getCollection } from "astro:content";
 import structure from "../../data/work-graph.json";
-import { HERO_NARROW, HERO_WIDE, layoutHeroGraph } from "../../lib/herograph";
+import { HERO_NARROW, HERO_WIDE, hullPath, layoutHeroGraph } from "../../lib/herograph";
 import { buildWorkGraph, connectionsOf, narrowGraph } from "../../lib/workgraph";
 
 const publications = (await getCollection("publications")).map((e) => e.data);
@@ -18,11 +18,15 @@ const variants = [
   { cls: "hg-narrow", frame: HERO_NARROW, narrow: true, graph: narrowGraph(full) },
 ].map((v) => ({ ...v, ...layoutHeroGraph(v.graph, v.frame, { narrow: v.narrow, structure }) }));
 const descId = (id: string) => `hg-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
+const territories = variants[0].nodes
+  .filter((n) => variants[0].nodes.some((m) => m.home === n.id))
+  .sort((a, b) => a.community - b.community);
 const rel = (v: number, o: number) => Math.round((v - o) * 10) / 10;
 ---
 
 <figure class="hg plate" data-hero-figure aria-label="Map of the work">
   {variants.map((v) => {
+    const homes = [...new Set(v.nodes.map((n) => n.home))].map((h) => v.nodes.find((n) => n.id === h)!);
     const neighbours = new Map(v.nodes.map((n) => [n.id, [] as string[]]));
     for (const e of v.edges) {
       neighbours.get(e.source)?.push(e.target);
@@ -37,6 +41,11 @@ const rel = (v: number, o: number) => Math.round((v - o) * 10) / 10;
         data-hg
       >
         <g aria-hidden="true">
+          {homes.map((h) => (
+            <g class={`hg-land c-${h.community}`}>
+              <path d={hullPath(v.nodes.filter((n) => n.home === h.id).map((n) => ({ x: n.x, y: n.y })))} />
+            </g>
+          ))}
           {v.edges.map((e) => (
             <path
               class:list={["hg-edge", e.cross && "hg-cross"]}
@@ -85,6 +94,11 @@ const rel = (v: number, o: number) => Math.round((v - o) * 10) / 10;
     );
   })}
   <figcaption class="mt-3 text-caption text-muted">
+    <ul class="hg-legend hg-areas mb-2 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0 text-ui text-ink" aria-label="Territories found by Graphify">
+      {territories.map((t) => (
+        <li><span class={`hg-swatch c-${t.community}`}></span>{t.label}</li>
+      ))}
+    </ul>
     <ul class="hg-legend mb-2 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0 text-ui text-ink" aria-label="Legend">
       <li><span class="hg-key k-thread"></span>Research thread</li>
       <li><span class="hg-key k-method"></span>Method or tool</li>
@@ -161,6 +175,25 @@ const rel = (v: number, o: number) => Math.round((v - o) * 10) / 10;
   }
   .c-3 {
     --c: var(--t-3);
+  }
+  .hg-swatch {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-inline-end: 0.4rem;
+    vertical-align: -0.05rem;
+    border-radius: 0.2rem;
+    background: var(--c);
+  }
+  /* One group opacity, so a territory's fill and its wide stroke do not add up where they overlap. */
+  .hg-land {
+    opacity: 0.12;
+  }
+  .hg-land path {
+    fill: var(--c);
+    stroke: var(--c);
+    stroke-width: 54;
+    stroke-linejoin: round;
   }
   .hg-edge {
     fill: none;
@@ -263,8 +296,5 @@ const rel = (v: number, o: number) => Math.round((v - o) * 10) / 10;
 
 <script>
   import { bindGraphFocus } from "../../lib/graph-focus";
-  import { playGraphEntrance } from "../../lib/graph-entrance";
   for (const svg of document.querySelectorAll<SVGSVGElement>("[data-hg]")) bindGraphFocus(svg);
-  // Threads, methods, wires, papers and patents, labels: once, when the figure is first in view.
-  for (const figure of document.querySelectorAll<HTMLElement>("[data-hero-figure]")) playGraphEntrance(figure);
 </script>

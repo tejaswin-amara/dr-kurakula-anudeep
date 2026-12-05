@@ -54,39 +54,12 @@ html.ask-open {
     border-left: 0;
   }
 }
-/* The sheet slides in (animation) and back out (a transition on the closed state, so display and overlay
-   switch only after it ends). Reduced motion keeps the instant open and close. */
 @media (prefers-reduced-motion: no-preference) {
   .ask-sheet[open] {
     animation: ask-slide 180ms ease-out;
   }
   .ask-sheet[open]::backdrop {
     animation: ask-fade 180ms ease-out;
-  }
-  .ask-sheet:not([open]) {
-    opacity: 0;
-    transform: translateX(2rem);
-    transition:
-      opacity 180ms ease-out,
-      transform 180ms ease-out,
-      overlay 180ms allow-discrete,
-      display 180ms allow-discrete;
-  }
-  .ask-sheet:not([open])::backdrop {
-    opacity: 0;
-    transition:
-      opacity 180ms ease-out,
-      overlay 180ms allow-discrete,
-      display 180ms allow-discrete;
-  }
-  /* Messages, errors and source cards appear with a short rise; streamed text re-renders the same node, so
-     it does not replay. */
-  .ask-user,
-  .ask-answer,
-  .ask-error,
-  .ask-card,
-  .ask-empty {
-    animation: ask-rise 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 }
 @keyframes ask-slide {
@@ -98,12 +71,6 @@ html.ask-open {
 @keyframes ask-fade {
   from {
     opacity: 0;
-  }
-}
-@keyframes ask-rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
   }
 }
 

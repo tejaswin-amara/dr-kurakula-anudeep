@@ -1,6 +1,6 @@
 # DESIGN.md: Research journal with a signal line (v2)
 
-The design contract for the rebuilt site (ADR 0007; its motion budget is superseded by the Proposed ADR 0010, `docs/REBUILD_PLAN.md` section 7). Tokens live in `src/styles/tokens.css`, the Tailwind mapping in `src/styles/site.css`, variants in `src/design/recipes.ts`. Pages not yet rebuilt follow `docs/DESIGN-legacy.md` ("The Schematic") until they move.
+The design contract for the rebuilt site (ADR 0007, `docs/REBUILD_PLAN.md` section 7). Tokens live in `src/styles/tokens.css`, the Tailwind mapping in `src/styles/site.css`, variants in `src/design/recipes.ts`. Pages not yet rebuilt follow `docs/DESIGN-legacy.md` ("The Schematic") until they move.
 
 ## 1. Direction
 
@@ -9,7 +9,7 @@ Written before any screen, in the five lines unslop asks for (heydamir/unslop, C
 - **Product.** The research record of an electrical engineer who protects electric-vehicle energy storage, for hiring committees, collaborators and prospective students.
 - **Character.** Exact, unhurried, quietly technical.
 - **World.** The doctoral thesis and the lab bench: circuit schematics, measured tables, figure captions with their sources.
-- **Moments.** The work graph in the home hero (three research threads) (`WorkGraphHero.astro`); later, the efficiency figures on the case studies. Colour and detail go there, not into the chrome.
+- **Moments.** The work graph in the home hero (three research territories) (`WorkGraphHero.astro`); later, the efficiency figures on the case studies. Colour and detail go there, not into the chrome.
 - **Signature.** The signal node: one teal dot on a hairline that opens each section, and the same dot in the wordmark.
 
 Mode (Impeccable): Experience and Read. The work leads; chrome recedes; precision and restraint over effects.
@@ -40,9 +40,9 @@ Mode (Impeccable): Experience and Read. The work leads; chrome recedes; precisio
 
 12 columns, 1200 px content, fluid 20 to 48 px gutter (`frame` utility). Sections open with the signal node and separate by space first. Radii 6 (controls), 10 (cards), 16 (panels). Cards use layered transparent shadows; borders only for structure (dividers, tables).
 
-## 5. Motion (ADR 0010)
+## 5. Motion
 
-One language on every route, built from CSS, the Web Animations API, IntersectionObserver and native cross-document view transitions; no animation library is installed. Section entrances 300 to 550 ms, hover 150 to 250 ms, controls 120 to 200 ms, page transitions 160 to 300 ms, diagrams 0.7 to 1.8 s, the work graph at most 3 s, once. Transform and opacity only, ease-out curves, no loops, no scroll hijacking. Content is complete without JavaScript, with `prefers-reduced-motion: reduce`, in print and under automation; motion is an enhancement that always ends in the final state.
+One hero moment per page (Phase 4), one-shot figure entrances, CSS state transitions on named properties only, buttons press to 0.96. Everything behind `prefers-reduced-motion: no-preference`; automated browsers see the finished state.
 
 ## 6. Rulings from the skills
 

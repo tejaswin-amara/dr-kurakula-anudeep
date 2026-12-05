@@ -93,7 +93,7 @@ const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profi
             type="search"
             placeholder="Keyword, venue or year…"
             autocomplete="off"
-            class="m-field min-h-11 w-full rounded-control bg-paper px-4 text-body text-ink shadow-border placeholder:text-muted focus-visible:shadow-[inset_0_0_0_2px_var(--signal)]"
+            class="min-h-11 w-full rounded-control bg-paper px-4 text-body text-ink shadow-border placeholder:text-muted focus-visible:shadow-[inset_0_0_0_2px_var(--signal)]"
           />
         </div>
       </div>
@@ -125,7 +125,6 @@ const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profi
   <script>
     import { buildFilterQuery, matchesFilter } from "../lib/bibtex";
     import { wireCopyButtons } from "../lib/copy";
-    import { enterOnce } from "../lib/motion";
 
     const typeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-filter-type]"));
     const statusButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-filter-status]"));
@@ -147,7 +146,6 @@ const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profi
     function apply(syncUrl: boolean) {
       let shown = 0;
       for (const item of items) {
-        const wasHidden = item.hidden;
         item.hidden = !matchesFilter(
           {
             type: item.dataset.type ?? "",
@@ -160,8 +158,6 @@ const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profi
           state,
         );
         if (!item.hidden) shown += 1;
-        // Papers that come back after a filter settle in (the first dozen only; nothing on first render).
-        if (syncUrl && wasHidden && !item.hidden && shown <= 12) enterOnce(item);
       }
       // A year whose papers are all filtered out loses its heading too.
       for (const group of groups) group.hidden = !group.querySelector("[data-pub]:not([hidden])");
