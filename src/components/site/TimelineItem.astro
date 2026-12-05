@@ -1,0 +1,18 @@
+---
+// One entry of a timeline: the period beside a title, a meta line and optional notes. Used on About.
+interface Props {
+  period: string;
+  title: string;
+  meta?: string;
+}
+const { period, title, meta } = Astro.props;
+---
+
+<li class="grid gap-2 border-t border-rule py-6 md:grid-cols-[11rem_1fr] md:gap-8">
+  <p class="text-ui tabular-nums text-muted">{period}</p>
+  <div class="grid gap-2">
+    <h3 class="text-title text-ink">{title}</h3>
+    {meta && <p class="text-ui text-muted">{meta}</p>}
+    <slot />
+  </div>
+</li>

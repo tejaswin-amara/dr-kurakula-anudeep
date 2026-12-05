@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  buildFilterQuery,
   filterPublications,
   formatDoiUrl,
   type PublicationItem,
@@ -58,7 +59,7 @@ describe("Academic data integrity and PII-absence guardrails", () => {
     // 200 s to 70 s is a 65% reduction; the thesis text's "35%" is an error (docs/THESIS_ERRATA.md).
     expect(page).not.toMatch(/-35%|by 35%|35% faster/);
     // Table 5.1: the proposed controller was simulated and validated on dSPACE hardware.
-    const ch5 = page.slice(page.indexOf("Chapter 5."), page.indexOf("Chapter 6."));
+    const ch5 = page.slice(page.indexOf('id="ch5"'), page.indexOf('id="ch6"'));
     expect(ch5).toContain("dSPACE");
     expect(ch5).not.toContain("is a MATLAB/Simulink 2023b simulation");
   });
@@ -97,5 +98,21 @@ describe("Academic data integrity and PII-absence guardrails", () => {
   it("omits personal mobile numbers and residential house-number patterns", () => {
     expect(combinedData).not.toMatch(/\+91[\s-]?[6-9][0-9]{9}/);
     expect(combinedData).not.toMatch(/\b\d{1,3}-\d{1,4}\/\d{1,4}\b/);
+  });
+});
+
+describe("status filter and URL state", () => {
+  it("narrows the type filter by publication status", () => {
+    const review = filterPublications(publications, "all", "", "under-review");
+    expect(review.every((p) => p.status === "under-review")).toBe(true);
+    expect(review).toHaveLength(1);
+    expect(filterPublications(publications, "all", "", "all")).toHaveLength(publications.length);
+  });
+  it("keeps the status in the query string only when it is not the default", () => {
+    expect(buildFilterQuery("all", "")).toBe("");
+    expect(buildFilterQuery("journal", "twin", "published")).toBe(
+      "type=journal&q=twin&status=published",
+    );
+    expect(buildFilterQuery("all", "", "all")).toBe("");
   });
 });
