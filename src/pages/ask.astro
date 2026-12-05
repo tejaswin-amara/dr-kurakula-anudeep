@@ -1,0 +1,44 @@
+---
+import profile from "../data/profile.json";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import "../styles/assistant.css";
+---
+
+<SiteLayout
+  title="Ask about the research"
+  description="Ask questions about Dr. Kurakula Anudeep's research, publications and patents. Answers come only from this site."
+  noindex
+>
+  <div class="frame ask-page">
+    <h1 id="ask-title" data-enter="1" class="text-h1 text-ink">Ask about the research</h1>
+    <p id="ask-checking" data-enter="2" class="ask-lead" role="status">Checking whether the assistant is available…</p>
+    <p id="ask-offline" class="ask-lead" hidden>
+      The assistant is not available on this version of the site. Email
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>, or read the
+      <a href="/research">research pages</a>.
+    </p>
+    <noscript>
+      <p class="ask-lead">
+        The assistant needs JavaScript. Email <a href={`mailto:${profile.email}`}>{profile.email}</a>,
+        or read the <a href="/research">research pages</a>.
+      </p>
+    </noscript>
+    <div id="ask-root"></div>
+  </div>
+
+  <script>
+    import { assistantEnabled } from "../islands/assistant/protocol";
+
+    const checking = document.getElementById("ask-checking");
+    const offline = document.getElementById("ask-offline");
+    const root = document.getElementById("ask-root");
+    assistantEnabled().then(async (enabled) => {
+      checking?.setAttribute("hidden", "");
+      if (!enabled || !root) {
+        offline?.removeAttribute("hidden");
+        return;
+      }
+      (await import("../islands/assistant/page")).mountPage(root);
+    });
+  </script>
+</SiteLayout>

@@ -8,7 +8,7 @@ const builtLabel = built.toLocaleDateString("en-GB", { month: "long", year: "num
 ---
 
 <footer class="site-footer mt-auto border-t border-rule bg-surface">
-  <div class="frame grid gap-8 py-12 md:grid-cols-12">
+  <div class="frame grid gap-8 py-12 md:grid-cols-12" data-rv>
     <div class="flex gap-3 md:col-span-6">
       <SignalMark size={28} class="mt-0.5" />
       <p class="text-ui text-muted">
@@ -21,7 +21,8 @@ const builtLabel = built.toLocaleDateString("en-GB", { month: "long", year: "num
       <li><a class={textLink} href={`mailto:${profile.email}`}>{profile.email}</a></li>
       <li><a class={textLink} href={profile.orcidUrl}>ORCID {profile.orcid}</a></li>
       <li><a class={textLink} href={profile.linkedinUrl}>LinkedIn profile</a></li>
-      <li><a class={textLink} href="/accessibility">Accessibility statement</a></li>
+      <li><a class={textLink} href="/news">News</a></li>
+      <li><a class={textLink} href="/accessibility">Accessibility and privacy</a></li>
     </ul>
     <p class="text-caption text-muted md:col-span-2 md:text-end">
       Last updated <time datetime={built.toISOString().slice(0, 10)}>{builtLabel}</time>

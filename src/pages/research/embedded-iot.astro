@@ -1,26 +1,14 @@
 ---
 import { getCollection } from "astro:content";
 import SensorsToHealth from "../../components/diagrams/SensorsToHealth.astro";
+import Chapter from "../../components/research/Chapter.astro";
 import CaseStudy from "../../layouts/CaseStudy.astro";
+import { caseStats } from "../../lib/research";
 import { researchThreads } from "../../lib/site";
 
 const patent = (await getCollection("patents"))
   .map((e) => e.data)
   .find((p) => p.status === "granted");
-const stats = [
-  { value: "4", label: "Embedded platforms", detail: "Raspberry Pi, STM32, Arduino, ESP32" },
-  { value: "8", label: "Regression models compared", detail: "DRDO-CARS project, Python" },
-  {
-    value: patent?.grantNo ?? "",
-    label: "Granted patent",
-    detail: "Digital Twin for health monitoring",
-  },
-  {
-    value: "4",
-    label: "Student papers, 2026",
-    detail: "Accepted at IEEE and Springer conferences",
-  },
-];
 const chapters = [
   { id: "drdo", label: "Defence asset health monitoring" },
   { id: "prototypes", label: "Earlier prototypes" },
@@ -33,15 +21,14 @@ const chapters = [
   kicker="Research thread: Embedded systems and IoT"
   title={researchThreads[2].title}
   lead="Sensing, acquisition and data-driven modelling on small hardware, from a defence health-monitoring project to the student work now led at KL University."
-  stats={stats}
+  stats={caseStats.iot}
   chapters={chapters}
-  vt="vt-iot"
+  glyph="chip"
   next={{ href: "/research/hess-protection", title: researchThreads[0].title }}
 >
   <SensorsToHealth number="1" />
 
-  <section class="chapter" id="drdo">
-    <h2>Defence asset health monitoring (DRDO-CARS, 2022–2023)</h2>
+  <Chapter id="drdo" title="Defence asset health monitoring (DRDO-CARS, 2022–2023)">
         <p>
         From January 2022 to July 2023 Dr. Anudeep was a Junior Research Fellow on the DRDO-CARS
         project "Design and Development of a Multi Sensor System for Health Monitoring of Defence Stored
@@ -61,19 +48,17 @@ const chapters = [
           {" "}{patent.applicationNo}, filed {patent.year}; Grant No. {patent.grantNo}{patent.grantYear && `, granted ${patent.grantYear}`}).
         </p>
       )}
-  </section>
+  </Chapter>
 
-  <section class="chapter" id="prototypes">
-    <h2>Earlier prototypes</h2>
-    <ul class="plain-list">
+  <Chapter id="prototypes" title="Earlier prototypes">
+    <ul>
       <li>Intelligent irrigation monitoring with Raspberry Pi, GSM and Python (2020–2021).</li>
       <li>Remaining-useful-life prediction for solar panels with ARIMA time-series modelling (2021).</li>
       <li>A student team guided to All India First Prize for a smart medication reminder concept (2021).</li>
     </ul>
-  </section>
+  </Chapter>
 
-  <section class="chapter" id="group">
-    <h2>Embedded Systems and IoT research group, KL University</h2>
+  <Chapter id="group" title="Embedded Systems and IoT research group, KL University">
         <p>
         Since July 2026 he has headed the Embedded Systems and IoT Cohort and Research Group in the
         Department of Electronics and Communication Engineering. The group works on AI-enabled IoT,
@@ -81,5 +66,5 @@ const chapters = [
         in 2026.
       </p>
       <p><a href="/teaching#join">Prospective students and collaborators</a></p>
-  </section>
+  </Chapter>
 </CaseStudy>

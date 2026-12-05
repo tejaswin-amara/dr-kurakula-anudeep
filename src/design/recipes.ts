@@ -49,13 +49,20 @@ export type BadgeVariants = VariantProps<typeof badge>;
 export const card = cva("rounded-card bg-paper p-6 shadow-border", {
   variants: {
     interactive: {
-      true: "transition-[box-shadow] duration-150 ease-out hover:shadow-border-hover",
+      true: "transition-[box-shadow,translate] duration-200 ease-out hover:-translate-y-px hover:shadow-border-hover active:translate-y-0",
       false: "",
     },
   },
   defaultVariants: { interactive: false },
 });
 
+/** Toggle chip for filters: pressed state shows a ring as well as a tint, so it never relies on colour alone. */
+export const filterChip = [
+  "inline-flex min-h-11 items-center rounded-control px-4 font-sans text-ui font-medium text-ink select-none",
+  "shadow-border transition-[background-color,box-shadow,scale] duration-150 ease-out hover:shadow-border-hover",
+  "active:scale-[0.96] aria-pressed:bg-signal-soft aria-pressed:font-semibold aria-pressed:shadow-[inset_0_0_0_2px_var(--signal)]",
+].join(" ");
+
 /** Inline text link: signal colour, thin underline that strengthens on hover. */
 export const textLink =
-  "text-signal underline decoration-1 underline-offset-[0.18em] decoration-signal/40 transition-[text-decoration-color] duration-150 ease-out hover:decoration-signal";
+  "m-link text-signal underline decoration-1 decoration-signal/40 hover:decoration-signal";

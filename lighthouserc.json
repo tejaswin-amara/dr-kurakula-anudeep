@@ -13,7 +13,8 @@
         "http://localhost/teaching/index.html",
         "http://localhost/cv/index.html",
         "http://localhost/contact/index.html",
-        "http://localhost/accessibility/index.html"
+        "http://localhost/accessibility/index.html",
+        "http://localhost/news/index.html"
       ],
       "numberOfRuns": 1,
       "settings": {

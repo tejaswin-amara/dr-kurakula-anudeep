@@ -1,102 +1,90 @@
 ---
-// Research case study: instrument-panel header with probe readouts, then a sticky chapter rail
-// beside the chapters. The rail's current chapter is tracked by a small script (CSP-hashed).
-import SchematicSymbol from "../components/SchematicSymbol.astro";
-import StatTile from "../components/StatTile.astro";
-import { researchThreads } from "../lib/site";
-import BaseLayout from "./BaseLayout.astro";
+// Research case study (docs/REBUILD_PLAN.md section 8.3): header with the thread glyph, a key-results strip,
+// then a table of contents beside the chapters (sticky from 64rem, a disclosure above the content below it).
+// Figures enter once as they are reached (src/lib/motion.ts, inview.ts); no scroll-linked or looping motion.
+import KeyResult from "../components/site/KeyResult.astro";
+import ThreadGlyph from "../components/site/ThreadGlyph.astro";
+import { card } from "../design/recipes";
+import type { CaseStat } from "../lib/research";
+import SiteLayout from "./SiteLayout.astro";
 
 interface Props {
   /** Short thread title (the h1). */
   title: string;
-  /** Full thesis or paper title, shown smaller under the h1. */
+  /** Full thesis or paper title, shown under the h1. */
   subtitle?: string;
   pageTitle: string;
   description: string;
   kicker: string;
   lead: string;
-  stats: { value: string; label: string; detail?: string }[];
+  stats: CaseStat[];
   chapters: { id: string; label: string }[];
+  glyph: "battery" | "capacitor" | "chip";
   next?: { href: string; title: string };
-  /** View-transition name shared with this thread's title on the home and research pages. */
-  vt?: string;
 }
-const { title, subtitle, pageTitle, description, kicker, lead, stats, chapters, next, vt } =
+const { title, subtitle, pageTitle, description, kicker, lead, stats, chapters, glyph, next } =
   Astro.props;
-const thread = researchThreads.find((t) => t.vt === vt);
 ---
 
-<BaseLayout title={pageTitle} description={description}>
-  <header class="scope-panel page-head case-head" slot="hero">
-    <div class="wrap head-split">
-      <div class="case-head-text">
-        <p class="kicker">{kicker}</p>
-        <h1 class={vt}>{title}</h1>
-        {subtitle && <p class="case-sub">{subtitle}</p>}
-        <p class="lead">{lead}</p>
-      </div>
-      {thread && (
-        <div class="head-fig" aria-hidden="true">
-          <SchematicSymbol kind={thread.symbol} size={176} />
-        </div>
-      )}
+<SiteLayout title={pageTitle} description={description}>
+  <header class="frame grid gap-8 pt-12 pb-10 md:pt-16 lg:grid-cols-12">
+    <div class="lg:col-span-10">
+      <p data-enter="1" class="text-ui font-medium text-signal">{kicker}</p>
+      <h1 data-enter="1" class="mt-4 max-w-[26ch] text-h1 text-ink">{title}</h1>
+      {subtitle && <p data-enter="2" class="mt-4 max-w-[48rem] font-serif text-lead text-muted">{subtitle}</p>}
+      <p data-enter="3" class="mt-6 max-w-reading font-serif text-body text-ink">{lead}</p>
     </div>
-    <div class="wrap">
-      <ul class="stat-list" aria-label="Key results">
-        {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
-      </ul>
+    <div class="hidden lg:col-span-2 lg:flex lg:justify-end" aria-hidden="true">
+      <ThreadGlyph kind={glyph} size={72} />
     </div>
   </header>
 
-  <div class="wrap study">
-    <nav class="rail" aria-label="Sections on this page">
-      <p>On this page</p>
-      <ol>
-        {chapters.map((c) => (
-          <li><a href={`#${c.id}`}>{c.label}</a></li>
-        ))}
-      </ol>
+  <section class="frame pb-6" aria-labelledby="key-results-heading">
+    <h2 id="key-results-heading" class="sr-only">Key results</h2>
+    <dl class="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+      {stats.map((s) => <KeyResult value={s.value} label={s.label} source={s.detail} />)}
+    </dl>
+  </section>
+
+  <div class="frame grid gap-6 pb-16 pt-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
+    <nav class="toc lg:sticky lg:top-24 lg:self-start" aria-label="On this page" data-toc>
+      <details open>
+        <summary class="flex lg:hidden min-h-11 cursor-pointer items-center text-ui font-medium text-ink">On this page</summary>
+        <p class="mb-3 hidden text-caption font-medium text-muted lg:block">On this page</p>
+        <ol class="flex flex-col">
+          {chapters.map((c) => (
+            <li>
+              <a
+                class="block border-s-2 border-rule py-1.5 ps-3 text-ui text-muted no-underline transition-[color,border-color] duration-150 ease-out hover:text-ink aria-[current=true]:border-signal aria-[current=true]:font-semibold aria-[current=true]:text-ink"
+                href={`#${c.id}`}
+              >{c.label}</a>
+            </li>
+          ))}
+        </ol>
+      </details>
     </nav>
-    <div class="study-body">
+    <div class="min-w-0">
       <slot />
       {next && (
-        <a class="next-study" href={next.href}>
-          <span>Next research thread</span>
-          <strong>{next.title}</strong>
+        <a
+          class:list={[card({ interactive: true }), "mt-12 flex flex-col gap-1 bg-surface no-underline"]}
+          href={next.href}
+        >
+          <span class="text-ui font-medium text-signal">Next research thread</span>
+          <strong class="font-serif text-title font-semibold text-ink">{next.title}</strong>
         </a>
       )}
     </div>
   </div>
+</SiteLayout>
 
-  <script>
-    import { reveal } from '../lib/inview';
+<script>
+  import { focusableWhenOverflowing } from "../lib/scrollable";
+  import { initToc } from "../lib/toc";
 
-    // Validation and data tables: rows reveal with a very short stagger the first time the table is seen.
-    reveal('.chapter > .table-wrap', { stagger: 'tbody tr', threshold: 0.15 });
-
-    // Chapter rail: mark the last chapter whose heading is above the reading line (none above the first).
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.rail a'));
-    const chapters = links.map((a) => document.getElementById(a.getAttribute('href')?.slice(1) ?? ''));
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const line = window.innerHeight * 0.3;
-      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      let current = -1;
-      chapters.forEach((el, i) => {
-        if (el && el.getBoundingClientRect().top <= line) current = i;
-      });
-      if (atEnd) current = chapters.length - 1;
-      links.forEach((a, i) => {
-        if (i === current) a.setAttribute('aria-current', 'true');
-        else a.removeAttribute('aria-current');
-      });
-    };
-    const queue = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    addEventListener('scroll', queue, { passive: true });
-    addEventListener('resize', queue);
-    update();
-  </script>
-</BaseLayout>
+  initToc();
+  // Figure entrances and section reveals run from SiteLayout (src/lib/motion.ts).
+  for (const el of document.querySelectorAll<HTMLElement>("[data-scroll-label]")) {
+    focusableWhenOverflowing(el, el.dataset.scrollLabel);
+  }
+</script>
