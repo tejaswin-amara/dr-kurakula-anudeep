@@ -10,6 +10,5 @@
     "api/**/*.ts"
   ],
   "ignore": [],
-  "ignoreBinaries": ["uv"],
   "ignoreDependencies": ["clsx", "tailwind-merge", "tailwindcss"]
 }

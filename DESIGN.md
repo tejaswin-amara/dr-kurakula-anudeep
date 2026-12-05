@@ -9,7 +9,7 @@ Written before any screen, in the five lines unslop asks for (heydamir/unslop, C
 - **Product.** The research record of an electrical engineer who protects electric-vehicle energy storage, for hiring committees, collaborators and prospective students.
 - **Character.** Exact, unhurried, quietly technical.
 - **World.** The doctoral thesis and the lab bench: circuit schematics, measured tables, figure captions with their sources.
-- **Moments.** The work graph in the home hero (three research territories) (`WorkGraphHero.astro`); later, the efficiency figures on the case studies. Colour and detail go there, not into the chrome.
+- **Moments.** The battery and supercapacitor circuit in the home hero (`HessTopology.astro`); later, the efficiency figures on the case studies. Colour and detail go there, not into the chrome.
 - **Signature.** The signal node: one teal dot on a hairline that opens each section, and the same dot in the wordmark.
 
 Mode (Impeccable): Experience and Read. The work leads; chrome recedes; precision and restraint over effects.

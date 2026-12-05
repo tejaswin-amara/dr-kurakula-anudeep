@@ -22,9 +22,6 @@
     "links": "linkinator dist --recurse --skip linkedin.com --skip workers.dev --skip vercel.app --retry --retry-errors",
     "lhci": "lhci autorun",
     "dev:api": "node scripts/dev-api.mjs",
-    "graph:input": "UPDATE_GRAPH_INPUT=1 vitest run tests/work-graph-sync.test.ts",
-    "graph:build": "uv run --with graphifyy python scripts/graphify/build.py",
-    "graph:update": "npm run graph:input && npm run graph:build",
     "size": "node scripts/check-inline-js.mjs dist",
     "prepare": "lefthook install || true",
     "vercel-build": "npm run build && if [ \"$INCLUDE_CV_PDF\" = \"1\" ]; then npm run build:pdf; fi"

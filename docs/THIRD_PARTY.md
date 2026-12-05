@@ -21,7 +21,3 @@ Read from their GitHub repositories during the v2 rebuild; the rulings taken fro
 - vercel-labs/agent-skills (`web-design-guidelines`, `writing-guidelines`)
 - thedaviddias/Front-End-Checklist (launch gate, Phase 7)
 - VoltAgent/awesome-design-md (DESIGN.md structure)
-
-## Dev-time tooling (not shipped)
-
-- **Graphify** (`graphifyy`, Apache-2.0, https://github.com/Graphify-Labs/graphify): `npm run graph:build` runs `scripts/graphify/build.py` through `uv` to cluster the work graph (Leiden communities, hub degree) into `src/data/work-graph.json`. `npm run graph:update` regenerates the input first. Needs `uv`; the site build only reads the committed JSON, and `tests/work-graph-sync.test.ts` fails if it drifts from the content.
