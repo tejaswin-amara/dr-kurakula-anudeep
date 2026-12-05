@@ -1,59 +1,69 @@
 ---
+// v2 accessibility statement with a privacy section (docs/REBUILD_PLAN.md section 8.10).
+import PageHeader from "../components/site/PageHeader.astro";
+import Section from "../components/site/Section.astro";
 import profile from "../data/profile.json";
-import BaseLayout from "../layouts/BaseLayout.astro";
+import { textLink } from "../design/recipes";
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+const list =
+  "max-w-reading list-disc space-y-2 ps-6 font-serif text-body text-ink marker:text-signal";
+const para = "max-w-reading font-serif text-body text-ink";
 ---
 
-<BaseLayout
-  title="Accessibility statement"
-  description="How this site aims to meet WCAG 2.2 AA, how it was tested, and how to report a barrier."
+<SiteLayout
+  title="Accessibility and privacy"
+  description="How this site aims to meet WCAG 2.2 AA, how it was tested, how to report a barrier, and what the site stores about visitors."
 >
-  <header class="scope-panel page-head" slot="hero">
-    <div class="wrap">
-      <h1>Accessibility statement</h1>
-      <p class="lead">
-        This site aims to meet WCAG 2.2 level AA. It is a static site that works without JavaScript.
-      </p>
-    </div>
-  </header>
-  <div class="wrap page">
-    <div class="traced">
-      <section class="node" aria-labelledby="inplace-heading">
-        <span class="node-mark" aria-hidden="true"></span>
-        <div class="section-head"><h2 id="inplace-heading">What is in place</h2></div>
-        <ul>
-          <li>A skip link, a single main landmark and a logical heading order on every page.</li>
-          <li>Visible keyboard focus and controls and links at least 24 px in size (the WCAG 2.2 minimum).</li>
-          <li>Light and dark colour schemes that follow your system setting, and motion that stops when you ask your system to reduce it. That covers the signal trace, the counting figures, the page transitions and the button responses, and the final values are always in the page text.</li>
-          <li>Charts are drawn as static graphics with a text description and a data table behind each one.</li>
-          <li>Equations are written in MathML so screen readers can read them.</li>
-          <li>Text resizes and reflows; zoom is never disabled.</li>
-        </ul>
-      </section>
+  <PageHeader
+    title="Accessibility and privacy"
+    standfirst="This site aims to meet WCAG 2.2 level AA. It is a static site that works without JavaScript."
+  />
 
-      <section class="node" aria-labelledby="checked-heading">
-        <span class="node-mark" aria-hidden="true"></span>
-        <div class="section-head"><h2 id="checked-heading">How it was checked</h2></div>
-        <p>
+  <div class="frame">
+    <Section id="inplace-heading" title="What is in place">
+      <ul class={list}>
+        <li>A skip link, a single main landmark and a logical heading order on every page.</li>
+        <li>Visible keyboard focus and controls and links at least 24 px in size (the WCAG 2.2 minimum).</li>
+        <li>Light and dark colour schemes that follow your system setting, with a theme menu to choose one. Motion is limited to short state changes and one page cross-fade, and it stops when you ask your system to reduce it. The final values are always in the page text.</li>
+        <li>Charts are drawn as static graphics with a text description and a data table behind each one.</li>
+        <li>Equations are written in MathML so screen readers can read them.</li>
+        <li>Text resizes and reflows; zoom is never disabled.</li>
+      </ul>
+    </Section>
+
+    <Section id="checked-heading" title="How it was checked">
+      <div class="grid gap-4">
+        <p class={para}>
           Every build tests every page with axe-core against the WCAG 2.0, 2.1 and 2.2 A and AA rules, in light and dark
           mode, and with Lighthouse. Page layouts are checked at phone, tablet and desktop widths. The accessibility tree
           (what a screen reader is given) was reviewed for the home, research and publications pages, which led to
           charts being announced once by their description and to clearer button names.
         </p>
-        <p>
+        <p class={para}>
           Automated tools find only part of the possible problems, and the site has not yet been tested by a person
           using a screen reader.
         </p>
-      </section>
+      </div>
+    </Section>
 
-      <section class="node" aria-labelledby="report-heading">
-        <span class="node-mark" aria-hidden="true"></span>
-        <div class="section-head"><h2 id="report-heading">Report a barrier</h2></div>
-        <p>
-          If something here is hard to use, write to <a href={`mailto:${profile.email}`}>{profile.email}</a> with the page
+    <Section id="report-heading" title="Report a barrier">
+      <div class="grid gap-4">
+        <p class={para}>
+          If something here is hard to use, write to <a class={textLink} href={`mailto:${profile.email}`}>{profile.email}</a> with the page
           address and what went wrong. Please say which assistive technology you use if that helps.
         </p>
-        <p class="meta">Last reviewed 2 December 2026.</p>
-      </section>
-    </div>
+        <p class="text-ui text-muted">Last reviewed 2 December 2026.</p>
+      </div>
+    </Section>
+
+    <Section id="privacy" title="Privacy">
+      <ul class={list}>
+        <li>The site sets no cookies and runs no analytics or advertising scripts.</li>
+        <li>Your choice of colour theme is stored in your browser (local storage) and is not sent anywhere.</li>
+        <li>Questions typed into the research assistant, where it is available, are sent to Google’s Gemini API through the site’s server function and are not stored by the site.</li>
+        <li>Please do not enter personal information in the assistant.</li>
+      </ul>
+    </Section>
   </div>
-</BaseLayout>
+</SiteLayout>

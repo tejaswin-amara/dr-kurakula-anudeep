@@ -1,5 +1,13 @@
 // Browser regression tests for the December 2026 audit (docs/FIX_PLAN.md).
+
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+
+const publications = JSON.parse(readFileSync("src/data/publications.json", "utf8"));
+
+type Pub = { listed?: boolean; status: string; bibtex?: string };
+const listed: Pub[] = (publications as Pub[]).filter((p) => p.listed !== false);
+const underReview = listed.filter((p) => p.status === "under-review");
 
 test("#7 phone header stays compact", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
@@ -22,11 +30,14 @@ test("#9 filter is announced and kept in the URL", async ({ page }) => {
   await page.goto("/publications?type=journal");
   const status = page.locator("#pub-status");
   await expect(status).toHaveAttribute("aria-live", "polite");
-  await expect(page.locator('[data-filter="journal"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-filter-type="journal"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(status).toContainText(/\d+ of \d+/);
   await page.fill("#pub-search", "digital twin");
   await expect(page).toHaveURL(/q=digital\+twin|q=digital%20twin/);
-  await page.locator('[data-filter="all"]').click();
+  await page.locator('[data-filter-type="all"]').click();
   await expect(page).not.toHaveURL(/type=/);
 });
 
@@ -43,12 +54,12 @@ test("#2 links to a paper or the patents keep their hash and scroll into view", 
 
 test("#6 filtering leaves no empty year headings", async ({ page }) => {
   await page.goto("/publications");
-  await page.locator('[data-filter="award"]').click();
+  await page.locator('[data-filter-type="award"]').click();
   const empty = await page.$$eval(
-    ".ref-year",
+    "[data-year-group]",
     (ys) =>
       ys.filter(
-        (y) => y.getBoundingClientRect().height > 0 && !y.querySelector(".pub-card:not([hidden])"),
+        (y) => y.getBoundingClientRect().height > 0 && !y.querySelector("[data-pub]:not([hidden])"),
       ).length,
   );
   expect(empty).toBe(0);
@@ -57,9 +68,12 @@ test("#6 filtering leaves no empty year headings", async ({ page }) => {
 test("#9 copy confirmation is announced", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/publications");
-  await page.locator(".copy-bibtex-btn").first().click();
+  await page.locator("[data-pub] button[data-copy]").first().click();
   await expect(page.locator("#pub-status")).toContainText(/BibTeX copied/);
-  await expect(page.locator(".copy-bibtex-btn").first()).toHaveClass(/is-copied/);
+  await expect(page.locator("[data-pub] button[data-copy]").first()).toHaveAttribute(
+    "data-state",
+    "copied",
+  );
 });
 
 test("schematic-page motion hooks leave nothing hidden under reduced motion", async ({ page }) => {
@@ -75,9 +89,6 @@ test("schematic-page motion hooks leave nothing hidden under reduced motion", as
     rs.map((r) => getComputedStyle(r).transform),
   );
   expect(marks.every((t) => t === "none")).toBe(true);
-  await page.goto("/404");
-  const arm = await page.$eval(".oc-arm", (e) => getComputedStyle(e).animationName);
-  expect(arm).toBe("none");
 });
 
 test("#13 CV print button opens the print dialog and no page links a missing PDF", async ({
@@ -123,8 +134,8 @@ test("#24 charts fit a phone screen", async ({ page }) => {
 test("#26 copy details", async ({ page }) => {
   await page.goto("/publications");
   expect(await page.getAttribute("#pub-search", "placeholder")).toContain("…");
-  const doi = page.locator(".pub-card a.ref-link").first();
-  await expect(doi).toHaveText("DOI");
+  const doi = page.locator("[data-pub] a[data-doi]").first();
+  await expect(doi).toHaveText(/^DOI 10\./);
 });
 
 test("#27 strict CSP with no violations", async ({ page }) => {
@@ -413,7 +424,7 @@ test("screen-reader structure: figures, lists and buttons", async ({ page }) => 
   }
   await expect(page.locator("ul.stat-list > li")).toHaveCount(4);
   await page.goto("/publications");
-  const described = await page.$$eval(".copy-bibtex-btn", (bs) =>
+  const described = await page.$$eval("[data-pub] button[data-copy]", (bs) =>
     bs.map((b) => b.getAttribute("aria-label")?.replace("Copy BibTeX for ", "")),
   );
   expect(described.every(Boolean)).toBe(true);
@@ -427,7 +438,15 @@ test("student papers stay off the site until consent (listed: false)", async ({ 
     "Real-Time Sleep Monitoring",
     "Footstep and Solar",
   ];
-  for (const r of ["/", "/publications", "/cv", "/teaching", "/research/embedded-iot"]) {
+  for (const r of [
+    "/",
+    "/publications",
+    "/cv",
+    "/teaching",
+    "/about",
+    "/news",
+    "/research/embedded-iot",
+  ]) {
     await page.goto(r);
     const html = await page.content();
     for (const t of hidden) expect(html, `${r}: ${t}`).not.toContain(t);
@@ -447,10 +466,10 @@ test("primary buttons keep readable text in light and dark (layer order survives
       bg: getComputedStyle(e).backgroundColor,
     }));
     expect(v2.text, `${scheme} /`).not.toBe(v2.bg);
-    // Legacy pages keep .btn-primary until they are rebuilt.
-    for (const route of ["/about"]) {
+    // The primary Button on the rebuilt pages (bg-signal): text and fill must differ.
+    for (const route of ["/about", "/cv", "/contact", "/teaching", "/404"]) {
       await page.goto(route);
-      const pairs = await page.$$eval(".btn-primary", (els) =>
+      const pairs = await page.$$eval("a.bg-signal, button.bg-signal", (els) =>
         els.map((e) => {
           const c = getComputedStyle(e);
           return { text: c.color, bg: c.backgroundColor };
@@ -477,6 +496,7 @@ const BUILT_ROUTES = [
   "/publications",
   "/cv",
   "/contact",
+  "/news",
   "/accessibility",
   "/no-such-page",
 ];
@@ -507,4 +527,55 @@ test("a malformed %-sequence in the URL hash does not throw on /publications", a
   await expect(page.locator("#pub-status")).toContainText(/\d+ of \d+/);
   await page.waitForTimeout(300);
   expect(errors).toEqual([]);
+});
+
+test("publications: the status filter narrows the list and the URL keeps it", async ({ page }) => {
+  await page.goto("/publications?status=under-review");
+  await expect(page.locator("#pub-status")).toHaveText(
+    `${underReview.length} of ${listed.length} papers shown`,
+  );
+  await expect(page.locator('[data-filter-status="under-review"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.locator('[data-filter-status="all"]').click();
+  await expect(page).not.toHaveURL(/status=/);
+  await expect(page.locator("#pub-status")).toHaveText(
+    `${listed.length} of ${listed.length} papers shown`,
+  );
+});
+
+test("publications: an empty result names the query and Clear filters restores the list", async ({
+  page,
+}) => {
+  await page.goto("/publications");
+  await page.fill("#pub-search", "zzzz");
+  await expect(page.locator("#pub-empty")).toBeVisible();
+  await expect(page.locator("#pub-empty")).toContainText("zzzz");
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.locator("#pub-empty")).toBeHidden();
+  await expect(page.locator("#pub-search")).toHaveValue("");
+  await expect(page.locator("#pub-status")).toHaveText(
+    `${listed.length} of ${listed.length} papers shown`,
+  );
+});
+
+test("publications: unlisted papers stay off the page and the paper count matches the data", async ({
+  page,
+}) => {
+  await page.goto("/publications");
+  expect(await page.locator("[data-pub]").count()).toBe(listed.length);
+  await expect(page.locator("[data-pub] button[data-copy]")).toHaveCount(
+    listed.filter((p) => p.bibtex).length,
+  );
+});
+
+test("news: every item is listed newest first with a machine-readable date", async ({ page }) => {
+  await page.goto("/news");
+  const dates = await page
+    .locator("main ol time")
+    .evaluateAll((els) => els.map((e) => e.getAttribute("datetime") ?? ""));
+  expect(dates.length).toBeGreaterThanOrEqual(6);
+  const padded = dates.map((d) => d.padEnd(7, "-"));
+  expect(padded).toEqual([...padded].sort().reverse());
 });

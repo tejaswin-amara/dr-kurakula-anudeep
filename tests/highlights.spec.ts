@@ -25,21 +25,15 @@ test("home patents, awards and projects link to their source pages", async ({ pa
   expect(heads.indexOf("Patents, awards and projects")).toBeGreaterThan(heads.indexOf("Research"));
 });
 
-test("about marks exactly the two featured appointments", async ({ page }) => {
-  await page.goto("/about");
-  const featured = page.locator(".timeline > li.is-featured");
-  await expect(featured).toHaveCount(2);
-  await expect(featured.locator(".feat-flag")).toHaveText(["Featured", "Featured"]);
-  await expect(featured.first()).toContainText("Multi Sensor System");
-});
-
-test("cv carries a text marker and stays one column", async ({ page }) => {
-  await page.goto("/cv");
-  await expect(page.locator(".cv-entry.is-featured")).toHaveCount(2);
-  await expect(page.locator(".cv-entry.is-featured .feat-flag").first()).toContainText("Featured");
-  await expect(page.locator(".cv-entry.is-featured .feat-project strong")).toContainText(
-    "Multi Sensor System",
-  );
+test("about and cv give the sponsored project with its investigators, newest role first", async ({
+  page,
+}) => {
+  for (const route of ["/about", "/cv"]) {
+    await page.goto(route);
+    const main = page.locator("main");
+    await expect(main).toContainText("Multi Sensor System for Health Monitoring");
+    await expect(main).toContainText("Principal investigator: Prof. Sandip S. Deshmukh");
+  }
 });
 
 test("data fixes: Nucleo-L432KC and full M.Tech. wording", async ({ page }) => {

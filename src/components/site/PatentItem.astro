@@ -1,0 +1,29 @@
+---
+// One patent: title, status badge, numbers with filing and grant years, and the summary.
+import Badge from "./Badge.astro";
+
+interface Props {
+  patent: {
+    id: string;
+    title: string;
+    applicationNo: string;
+    grantNo?: string;
+    status: "granted" | "filed";
+    year: number;
+    grantYear?: number;
+    summary: string;
+  };
+}
+const { patent } = Astro.props;
+const granted = patent.status === "granted";
+---
+
+<article class="grid content-start gap-2 rounded-card bg-surface p-6" aria-labelledby={`patent-${patent.id}`}>
+  <p><Badge tone={granted ? "signal" : "neutral"}><span class="sr-only">Status: </span>{granted ? "Granted" : "Filed"}</Badge></p>
+  <h3 id={`patent-${patent.id}`} class="text-title text-ink">{patent.title}</h3>
+  <p class="text-ui text-muted">
+    {patent.grantYear ? `Filed ${patent.year}, granted ${patent.grantYear}` : `Filed ${patent.year}`}.
+    Application No.&nbsp;{patent.applicationNo}{patent.grantNo && <>, grant No.&nbsp;{patent.grantNo}</>}
+  </p>
+  <p class="max-w-reading font-serif text-body text-ink">{patent.summary}</p>
+</article>

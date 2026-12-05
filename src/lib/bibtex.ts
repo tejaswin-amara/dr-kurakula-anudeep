@@ -17,6 +17,7 @@ export interface PublicationItem {
 }
 
 export type PublicationFilter = "all" | "journal" | "conference" | "award";
+export type PublicationStatusFilter = "all" | PublicationItem["status"];
 
 /** The lower-cased text the keyword search looks through. */
 export function searchText(item: PublicationItem): string {
@@ -25,34 +26,44 @@ export function searchText(item: PublicationItem): string {
 
 /** The one filter rule, shared by the tested helper below and the page script (which reads data attributes). */
 export function matchesFilter(
-  entry: { type: string; award: boolean; search: string },
+  entry: { type: string; award: boolean; search: string; status?: string },
   filter: string,
   query = "",
+  status = "all",
 ): boolean {
   const normalizedQuery = query.trim().toLowerCase();
   const typeMatch = filter === "all" || (filter === "award" ? entry.award : entry.type === filter);
-  return typeMatch && entry.search.includes(normalizedQuery);
+  const statusMatch = status === "all" || entry.status === status;
+  return typeMatch && statusMatch && entry.search.includes(normalizedQuery);
 }
 
 export function filterPublications(
   items: readonly PublicationItem[],
   filter: PublicationFilter,
   query = "",
+  status: PublicationStatusFilter = "all",
 ): PublicationItem[] {
   return items.filter((item) =>
     matchesFilter(
-      { type: item.type, award: Boolean(item.award), search: searchText(item) },
+      {
+        type: item.type,
+        award: Boolean(item.award),
+        search: searchText(item),
+        status: item.status,
+      },
       filter,
       query,
+      status,
     ),
   );
 }
 
 /** Query string (without "?") for the filter state; empty when nothing is filtered. */
-export function buildFilterQuery(filter: string, query: string): string {
+export function buildFilterQuery(filter: string, query: string, status = "all"): string {
   const next = new URLSearchParams();
   if (filter !== "all") next.set("type", filter);
   if (query.trim()) next.set("q", query.trim());
+  if (status !== "all") next.set("status", status);
   return next.toString();
 }
 

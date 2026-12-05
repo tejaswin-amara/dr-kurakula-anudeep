@@ -156,7 +156,7 @@ test.describe("default is the finished state", () => {
 
 test.describe("trace", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
-  for (const path of ["/research/", "/about", "/teaching"]) {
+  for (const path of ["/research/"]) {
     test(`${path} trace head is complete at the end of the page`, async ({ page }) => {
       await page.goto(path);
       await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));

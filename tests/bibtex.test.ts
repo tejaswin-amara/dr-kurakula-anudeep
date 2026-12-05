@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  buildFilterQuery,
   filterPublications,
   formatDoiUrl,
   type PublicationItem,
@@ -97,5 +98,21 @@ describe("Academic data integrity and PII-absence guardrails", () => {
   it("omits personal mobile numbers and residential house-number patterns", () => {
     expect(combinedData).not.toMatch(/\+91[\s-]?[6-9][0-9]{9}/);
     expect(combinedData).not.toMatch(/\b\d{1,3}-\d{1,4}\/\d{1,4}\b/);
+  });
+});
+
+describe("status filter and URL state", () => {
+  it("narrows the type filter by publication status", () => {
+    const review = filterPublications(publications, "all", "", "under-review");
+    expect(review.every((p) => p.status === "under-review")).toBe(true);
+    expect(review).toHaveLength(1);
+    expect(filterPublications(publications, "all", "", "all")).toHaveLength(publications.length);
+  });
+  it("keeps the status in the query string only when it is not the default", () => {
+    expect(buildFilterQuery("all", "")).toBe("");
+    expect(buildFilterQuery("journal", "twin", "published")).toBe(
+      "type=journal&q=twin&status=published",
+    );
+    expect(buildFilterQuery("all", "", "all")).toBe("");
   });
 });

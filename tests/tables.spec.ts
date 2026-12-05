@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+
+const profile = JSON.parse(readFileSync("src/data/profile.json", "utf8"));
 
 test("validation summary is a set of picture cards, not a table", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -61,13 +64,31 @@ test("benchmark is a ranked picture: best model first, bars match the order of t
   await expect(page.locator("#benchmark details summary")).toContainText("table");
 });
 
-test("teaching tables have captions and one chip per semester", async ({ page }) => {
+test("teaching tables have captions, one row per course and a stacked list on phones", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/teaching");
-  const tables = page.locator("table.dt");
-  expect(await tables.count()).toBe(2);
-  for (const t of await tables.all()) await expect(t.locator("caption")).toBeVisible();
-  expect(await page.locator(".dt-matrix .dt-chip").count()).toBe(10);
+  const tables = page.locator("main table");
+  await expect(tables).toHaveCount(2);
+  for (const t of await tables.all()) {
+    await expect(t).toBeVisible();
+    await expect(t.locator("caption")).toHaveCount(1);
+  }
+  await expect(page.locator("main table").first().locator("tbody tr")).toHaveCount(
+    profile.teachingAssistantCourses.length,
+  );
+  await expect(page.locator("main table").nth(1).locator("tbody tr")).toHaveCount(
+    profile.facultyCourses.length,
+  );
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(tables.first()).toBeHidden();
+  const lists = page.locator("main ul[aria-label]");
+  await expect(lists.first().locator("> li")).toHaveCount(profile.teachingAssistantCourses.length);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 test("chapter headings have a real space after the number", async ({ page }) => {
