@@ -55,6 +55,8 @@ const jsonLdText = allLd.length ? JSON.stringify(allLd).replace(/</g, "\\u003c")
       (function () {
         var d = document.documentElement;
         d.classList.add("js");
+        if (!navigator.webdriver && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+          d.classList.add("motion");
         try {
           var t = localStorage.getItem("theme");
           if (t === "light" || t === "dark") d.dataset.theme = t;
@@ -64,6 +66,7 @@ const jsonLdText = allLd.length ? JSON.stringify(allLd).replace(/</g, "\\u003c")
     <meta name="description" content={description} />
     <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#14191d" media="(prefers-color-scheme: dark)" />
+    <link rel="expect" href="#main-content" blocking="render" />
     <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={textUrl} as="font" type="font/woff2" crossorigin />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
@@ -92,6 +95,10 @@ const jsonLdText = allLd.length ? JSON.stringify(allLd).replace(/</g, "\\u003c")
     <SiteFooter />
 
     <script>
+      import { initMotion } from "../lib/motion";
+
+      initMotion();
+
       // Phone menu: a disclosure button (Escape closes it and returns focus).
       const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
       const siteNav = document.getElementById("site-nav");

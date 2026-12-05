@@ -263,5 +263,8 @@ const rel = (v: number, o: number) => Math.round((v - o) * 10) / 10;
 
 <script>
   import { bindGraphFocus } from "../../lib/graph-focus";
+  import { playGraphEntrance } from "../../lib/graph-entrance";
   for (const svg of document.querySelectorAll<SVGSVGElement>("[data-hg]")) bindGraphFocus(svg);
+  // Threads, methods, wires, papers and patents, labels: once, when the figure is first in view.
+  for (const figure of document.querySelectorAll<HTMLElement>("[data-hero-figure]")) playGraphEntrance(figure);
 </script>

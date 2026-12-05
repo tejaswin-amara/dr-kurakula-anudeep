@@ -1,7 +1,7 @@
 ---
 // Research case study (docs/REBUILD_PLAN.md section 8.3): header with the thread glyph, a key-results strip,
 // then a table of contents beside the chapters (sticky from 64rem, a disclosure above the content below it).
-// Figures enter once as they are reached (src/lib/inview.ts); no scroll-linked or looping motion.
+// Figures enter once as they are reached (src/lib/motion.ts, inview.ts); no scroll-linked or looping motion.
 import KeyResult from "../components/site/KeyResult.astro";
 import ThreadGlyph from "../components/site/ThreadGlyph.astro";
 import { card } from "../design/recipes";
@@ -29,10 +29,10 @@ const { title, subtitle, pageTitle, description, kicker, lead, stats, chapters, 
 <SiteLayout title={pageTitle} description={description}>
   <header class="frame grid gap-8 pt-12 pb-10 md:pt-16 lg:grid-cols-12">
     <div class="lg:col-span-10">
-      <p class="text-ui font-medium text-signal">{kicker}</p>
-      <h1 class="mt-4 max-w-[26ch] text-h1 text-ink">{title}</h1>
-      {subtitle && <p class="mt-4 max-w-[48rem] font-serif text-lead text-muted">{subtitle}</p>}
-      <p class="mt-6 max-w-reading font-serif text-body text-ink">{lead}</p>
+      <p data-enter="1" class="text-ui font-medium text-signal">{kicker}</p>
+      <h1 data-enter="1" class="mt-4 max-w-[26ch] text-h1 text-ink">{title}</h1>
+      {subtitle && <p data-enter="2" class="mt-4 max-w-[48rem] font-serif text-lead text-muted">{subtitle}</p>}
+      <p data-enter="3" class="mt-6 max-w-reading font-serif text-body text-ink">{lead}</p>
     </div>
     <div class="hidden lg:col-span-2 lg:flex lg:justify-end" aria-hidden="true">
       <ThreadGlyph kind={glyph} size={72} />
@@ -79,13 +79,11 @@ const { title, subtitle, pageTitle, description, kicker, lead, stats, chapters, 
 </SiteLayout>
 
 <script>
-  import { reveal } from "../lib/inview";
   import { focusableWhenOverflowing } from "../lib/scrollable";
   import { initToc } from "../lib/toc";
 
   initToc();
-  // One entrance per figure, the first time it is reached: marks grow, arrows and parts fade in along the flow.
-  reveal(".rfig", { stagger: ".nd, .arr", threshold: 0.2, line: 0.88 });
+  // Figure entrances and section reveals run from SiteLayout (src/lib/motion.ts).
   for (const el of document.querySelectorAll<HTMLElement>("[data-scroll-label]")) {
     focusableWhenOverflowing(el, el.dataset.scrollLabel);
   }

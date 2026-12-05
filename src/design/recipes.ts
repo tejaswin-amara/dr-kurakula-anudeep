@@ -49,7 +49,7 @@ export type BadgeVariants = VariantProps<typeof badge>;
 export const card = cva("rounded-card bg-paper p-6 shadow-border", {
   variants: {
     interactive: {
-      true: "transition-[box-shadow] duration-150 ease-out hover:shadow-border-hover",
+      true: "transition-[box-shadow,translate] duration-200 ease-out hover:-translate-y-px hover:shadow-border-hover active:translate-y-0",
       false: "",
     },
   },
@@ -65,4 +65,4 @@ export const filterChip = [
 
 /** Inline text link: signal colour, thin underline that strengthens on hover. */
 export const textLink =
-  "text-signal underline decoration-1 underline-offset-[0.18em] decoration-signal/40 transition-[text-decoration-color] duration-150 ease-out hover:decoration-signal";
+  "m-link text-signal underline decoration-1 decoration-signal/40 hover:decoration-signal";
