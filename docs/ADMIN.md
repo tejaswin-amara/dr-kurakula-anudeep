@@ -2,11 +2,11 @@
 
 Two ways to use the same editor.
 
-|         | Hosted `/admin`                                                                                            | Local `npm run admin`                    |
-| ------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Where   | https://dr-kurakula-anudeep.vercel.app/admin                                                               | `http://127.0.0.1:4322` on your computer |
-| Sign-in | Password                                                                                                   | One-time token in the link it prints     |
-| Save    | One commit on `main` per save; Cloudflare rebuilds in about a minute, or on Vercel CI verifies and deploys | Writes the file on disk; you commit      |
+|         | Hosted `/admin`                                                      | Local `npm run admin`                    |
+| ------- | -------------------------------------------------------------------- | ---------------------------------------- |
+| Where   | https://dr-kurakula-anudeep.tejaswinamara.workers.dev/admin          | `http://127.0.0.1:4322` on your computer |
+| Sign-in | Password                                                             | One-time token in the link it prints     |
+| Save    | One commit on `main` per save; Cloudflare rebuilds in about a minute | Writes the file on disk; you commit      |
 
 ## What you can edit
 
@@ -58,12 +58,3 @@ To change the password, repeat steps 2 and 3. Changing `SESSION_SECRET` signs ev
 ## Adding a field the validator does not know
 
 The data validator rejects unknown fields on purpose, so a typo does not slip in. To add a new field, add it to `scripts/admin/validate.mjs` and to the page that shows it. That is a code change, not something /admin can do.
-
-## Hosted on Vercel (ADR 0009)
-
-On Vercel the same editor runs as Vercel Functions: `/admin` is a rewrite to `api/admin/ui`, and `/api/admin/*` is `api/admin/[...path].ts`. The logic is in `server/admin/handler.ts`, shared with the legacy Cloudflare Worker.
-
-- **Secrets** are Vercel environment variables, Production only: `ADMIN_PASSWORD_HASH`, `SESSION_SECRET` (at least 32 characters), `GITHUB_TOKEN`, `GITHUB_REPO` (`owner/name`) and `GITHUB_BRANCH`. `npm run admin:hash` still makes the hash and the session secret. Preview deployments have none, so `/admin` shows "Admin is not set up" there and a preview can never commit to `main`.
-- **Login rate limit:** 5 attempts per 60 seconds per IP through Upstash Redis (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or the Marketplace's `KV_REST_API_*`). It fails closed: without the Upstash settings, or when Redis is unreachable, sign-in answers 503 instead of running unlimited.
-- **Saves go live after CI** (about 10 minutes): each save is a commit on `main`, and the CI `deploy-vercel` job verifies it and deploys. Every edit is now checked before it goes live, but a save is no longer live within a minute. Vercel's own Git integration does not deploy `main` (`git.deploymentEnabled.main` is false).
-- The allowlist still excludes `worker/`, `server/`, `api/`, `legacy-redirect/`, `scripts/`, `tests/`, CI, `wrangler.jsonc`, `vercel.json` and `package.json` (`tests/admin.test.ts`). `tests/admin-api.test.ts` runs the same cases as the Worker tests against the Vercel handlers.

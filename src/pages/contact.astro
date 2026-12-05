@@ -1,68 +1,64 @@
 ---
-// v2 contact page (docs/REBUILD_PLAN.md section 8.8). Public academic contact details only; no form.
-import Button from "../components/site/Button.astro";
-import CopyButton from "../components/site/CopyButton.astro";
-import PageHeader from "../components/site/PageHeader.astro";
-import Section from "../components/site/Section.astro";
 import profile from "../data/profile.json";
-import { textLink } from "../design/recipes";
-import SiteLayout from "../layouts/SiteLayout.astro";
-import { contactPageLd } from "../lib/jsonld";
-
-const site = Astro.site ?? "https://example.com";
+import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<SiteLayout
+<BaseLayout
   title="Contact"
   description="Contact Dr. Kurakula Anudeep about research collaborations, invited talks, peer review and student projects."
-  jsonLd={contactPageLd(profile, site)}
 >
-  <PageHeader
-    eyebrow="Contact"
-    title="Get in touch"
-    standfirst="Write about research collaborations, invited talks, journal peer-review invitations or student supervision. Email is the fastest way to reach Dr. Anudeep."
-  />
-
-  <div class="frame">
-    <section class="rounded-panel bg-surface px-6 py-10 md:px-12 md:py-14" aria-labelledby="email-heading">
-      <h2 id="email-heading" class="sr-only">Email and profiles</h2>
-      <a
-        class="font-serif text-h2 font-semibold text-ink underline decoration-signal decoration-2 underline-offset-[0.2em] break-all"
-        href={`mailto:${profile.email}`}>{profile.email}</a
-      >
-      <div class="mt-8 flex flex-wrap gap-3">
-        <CopyButton
-          intent="primary"
-          size="md"
-          text={profile.email}
-          label="Copy email address"
-          message="Email address copied."
-          status="#copy-status"
-        />
-        <Button href={profile.orcidUrl} intent="secondary">ORCID {profile.orcid}</Button>
-        <Button href={profile.linkedinUrl} intent="secondary">LinkedIn profile</Button>
+  <section class="scope-panel contact-band" slot="hero" aria-labelledby="contact-heading">
+    <div class="wrap">
+      <p class="kicker">Contact</p>
+      <h1 id="contact-heading">Get in touch</h1>
+      <p>
+        Write about research collaborations, invited talks, journal peer-review invitations or
+        student supervision. Email is the fastest way to reach Dr. Anudeep.
+      </p>
+      <a class="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <div class="button-row">
+        <button type="button" class="btn btn-primary" id="copy-email" data-email={profile.email}>
+          <span class="copy-label">Copy email address</span>
+          <svg class="copy-check" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <path d="M4 10.5l4 4 8-9" pathLength="1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <a class="btn" href={profile.orcidUrl}>ORCID {profile.orcid}</a>
+        <a class="btn" href={profile.linkedinUrl}>LinkedIn</a>
       </div>
-      <p id="copy-status" class="mt-4 min-h-6 text-caption text-muted" aria-live="polite"></p>
-    </section>
+      <p id="copy-status" class="scope-muted" aria-live="polite"></p>
+    </div>
+  </section>
 
-    <div class="grid gap-x-12 md:grid-cols-2">
-      <Section id="affiliation-heading" title="Affiliation">
-        <p class="font-serif text-body text-ink">
-          {profile.role}<br />{profile.institution}<br /><span class="text-ui text-muted">{profile.location}</span>
-        </p>
-      </Section>
-      <Section id="elsewhere-heading" title="Also on this site">
-        <ul class="grid gap-2 font-serif text-body">
-          <li><a class={textLink} href="/research">Research threads</a></li>
-          <li><a class={textLink} href="/publications">Publications with DOIs and BibTeX</a></li>
-          <li><a class={textLink} href="/cv">Curriculum vitae</a></li>
+  <div class="wrap page">
+    <div class="two-col">
+      <div>
+        <h2>Affiliation</h2>
+        <p>{profile.role}<br />{profile.institution}<br /><span class="meta">{profile.location}</span></p>
+      </div>
+      <div>
+        <h2>Also on this site</h2>
+        <ul class="plain-list">
+          <li><a href="/research">Research threads</a></li>
+          <li><a href="/publications">Publications with DOIs and BibTeX</a></li>
+          <li><a href="/cv">Curriculum vitae</a></li>
         </ul>
-      </Section>
+      </div>
     </div>
   </div>
 
   <script>
-    import { wireCopyButtons } from "../lib/copy";
-    wireCopyButtons();
+    const btn = document.getElementById('copy-email') as HTMLButtonElement;
+    const status = document.getElementById('copy-status') as HTMLElement;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.email ?? '');
+        status.textContent = 'Email address copied.';
+        btn.classList.add('is-copied');
+        setTimeout(() => btn.classList.remove('is-copied'), 1800);
+      } catch {
+        status.textContent = 'Could not copy. Select the address above instead.';
+      }
+    });
   </script>
-</SiteLayout>
+</BaseLayout>

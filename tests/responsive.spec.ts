@@ -13,7 +13,6 @@ const routes = [
   "/teaching",
   "/cv",
   "/contact",
-  "/news",
   "/accessibility",
 ];
 

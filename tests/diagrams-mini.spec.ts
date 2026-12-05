@@ -5,7 +5,7 @@ import results from "../src/data/results.json" with { type: "json" };
 
 // The "at a glance" diagrams beside each research thread (home page and /research).
 
-// The v2 home page no longer carries the mini figures; they live on /research.
+// The v2 home page no longer carries the mini figures; they stay on /research until Phase 4.
 const ROUTES = ["/research/"];
 const KINDS = ["efficiency", "twin", "iot"] as const;
 const passive = results.efficiencyProgression.find((d) => d.label === "Passive topology");
@@ -32,7 +32,7 @@ for (const route of ROUTES) {
       page,
     }) => {
       await page.goto(route);
-      await expect(page.locator("figure.mini")).toHaveCount(3);
+      await expect(page.locator(".circuit-item figure.mini")).toHaveCount(3);
       for (const kind of KINDS) {
         const svg = svgOf(page, kind);
         await expect(svg).toHaveCount(1);
@@ -173,7 +173,7 @@ for (const route of ROUTES) {
           await page.setViewportSize({ width, height: 900 });
           await page.goto(route, { waitUntil: "networkidle" });
           const r = await new AxeBuilder({ page })
-            .include("main")
+            .include(".circuit-list")
             .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
             .analyze();
           expect(r.violations, JSON.stringify(r.violations, null, 2)).toEqual([]);
@@ -204,7 +204,7 @@ for (const route of ROUTES) {
   });
 }
 
-test("one-shot entrance: waits below the fold, then plays once and ends finished within 5 s", async ({
+test("one-shot reveal: waits below the fold, then plays once and ends finished", async ({
   browser,
 }) => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 700 } });
@@ -214,21 +214,174 @@ test("one-shot entrance: waits below the fold, then plays once and ends finished
     Object.defineProperty(navigator, "webdriver", { get: () => false }),
   );
   await page.goto("/research/");
-  const last = page.locator("figure.mini").last();
+  const last = page.locator(".circuit-item").last();
   await expect(last).toHaveClass(/rv-wait/);
   await last.scrollIntoViewIfNeeded();
   await expect(last).toHaveClass(/rv-in/);
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(5600); // the flow has played and rested
   const state = await last.evaluate((el) => {
-    const mark = el.querySelector(".mini-link, .mini-dot, .mini-node");
-    if (!mark) return "none";
-    const cs = getComputedStyle(mark);
+    const bar = el.querySelector(".mini-link, .mini-dot, .mini-node");
+    if (!bar) return "none";
+    const cs = getComputedStyle(bar);
     return `${cs.opacity}|${cs.transform}`;
   });
   expect(state).toMatch(/^1\|(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
-  const running = await page.evaluate(
-    () => document.getAnimations().filter((a) => a.playState === "running").length,
-  );
-  expect(running).toBe(0);
   await ctx.close();
+});
+
+// Stage lighting and travelling signals (the flow reads upstream to downstream, once, then rests).
+test.describe("mini diagrams: signal flow", () => {
+  test("every connector has a pulse that sits inside the viewBox and is invisible at rest", async ({
+    page,
+  }) => {
+    await page.goto("/research/");
+    const bad = await page.evaluate(() => {
+      const out: string[] = [];
+      for (const svg of document.querySelectorAll<SVGSVGElement>(".mini svg.mini-svg")) {
+        const links = svg.querySelectorAll(".mini-link");
+        const pulses = svg.querySelectorAll<SVGGeometryElement>(".mini-pulse");
+        if (links.length === 0 || links.length !== pulses.length)
+          out.push(`${links.length} links, ${pulses.length} pulses`);
+        const vb = svg.viewBox.baseVal;
+        for (const p of pulses) {
+          const b = p.getBBox();
+          if (b.x < vb.x - 1 || b.y < vb.y - 1 || b.x + b.width > vb.width + 1)
+            out.push(`pulse outside viewBox: ${p.getAttribute("d")}`);
+          if (getComputedStyle(p).opacity !== "0") out.push("pulse visible at rest");
+        }
+      }
+      return out;
+    });
+    expect(bad).toEqual([]);
+  });
+
+  test("reduced motion: nothing is driven, the button stays hidden, the figures stay final", async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, "webdriver", { get: () => false }),
+    );
+    await page.goto("/research/");
+    const bad = await page.evaluate(() =>
+      Array.from(document.querySelectorAll(".mini .mini-pulse, .mini .md-box, .mini .md-needle"))
+        .filter((el) => {
+          const cs = getComputedStyle(el);
+          return cs.animationName !== "none" || cs.transform !== "none";
+        })
+        .map((el) => el.getAttribute("class")),
+    );
+    expect(bad).toEqual([]);
+    expect(await page.locator(".mini.ml-on").count()).toBe(0);
+    await ctx.close();
+  });
+});
+
+/** Opens the home page with the loop allowed to run, and scrolls the first figure into view. */
+async function loopPage(
+  browser: import("@playwright/test").Browser,
+  opts: { colorScheme?: "light" | "dark" } = {},
+) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
+  const page = await ctx.newPage();
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "webdriver", { get: () => false }),
+  );
+  await page.goto("/research/");
+  const first = page.locator(".circuit-item").first();
+  await first.scrollIntoViewIfNeeded();
+  return { ctx, page, first };
+}
+
+/** What moves in a figure right now: stage glow, signal opacity, bar and needle transforms. */
+const frame = (first: import("@playwright/test").Locator) =>
+  first.evaluate((el) => {
+    const svg = el.querySelector(".mini-svg:not([hidden])") as SVGSVGElement;
+    const shown = Array.from(el.querySelectorAll<SVGSVGElement>(".mini-svg")).find(
+      (v) => getComputedStyle(v).display !== "none",
+    ) as SVGSVGElement;
+    const q = (sel: string, f: (e: Element) => string) =>
+      Array.from((shown ?? svg).querySelectorAll(sel), f);
+    return {
+      lit: q(".md-block", (b) => getComputedStyle(b).getPropertyValue("--lit")),
+      pulse: q(".mini-pulse", (p) => getComputedStyle(p).opacity),
+      move: q(".mini-bar, .md-needle", (m) => getComputedStyle(m).transform),
+    };
+  });
+
+/** The highest signal opacity and stage glow seen in a figure over `ms`, sampled every frame. */
+const watch = (first: import("@playwright/test").Locator, ms: number) =>
+  first.evaluate(
+    (el, span) =>
+      new Promise<{ pulse: number; lit: number }>((done) => {
+        let pulse = 0;
+        let lit = 0;
+        const t0 = performance.now();
+        const tick = () => {
+          for (const p of el.querySelectorAll(".mini-pulse"))
+            pulse = Math.max(pulse, Number(getComputedStyle(p).opacity));
+          for (const b of el.querySelectorAll(".md-block"))
+            lit = Math.max(lit, Number(getComputedStyle(b).getPropertyValue("--lit") || 0));
+          if (performance.now() - t0 > span) done({ pulse, lit });
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+    ms,
+  );
+
+// The flow starts ENTRANCE (1 s) after the figure is seen and must end well inside WCAG 2.2.2's 5 s.
+const DONE = 5600;
+
+test.describe("mini diagrams: the flow plays once and never loops", () => {
+  test("stages light and signals travel along the arrows", async ({ browser }) => {
+    const { ctx, first } = await loopPage(browser);
+    await expect(first.locator(".mini")).toHaveClass(/ml-on/);
+    const peak = await watch(first, 5000);
+    expect(peak.pulse).toBeGreaterThan(0.5);
+    expect(peak.lit).toBeGreaterThan(0.5);
+    await ctx.close();
+  });
+
+  test("it ends on the finished picture within 5 s and stays there", async ({ browser }) => {
+    const { ctx, page, first } = await loopPage(browser);
+    await page.waitForTimeout(DONE);
+    const a = await frame(first);
+    // finished picture: nothing lit, no signal showing, bars and needle at full size
+    expect(a.lit.every((v) => Number(v || 0) === 0)).toBe(true);
+    expect(a.pulse.every((o) => Number(o) === 0)).toBe(true);
+    expect(a.move.every((t) => t === "none" || t === "matrix(1, 0, 0, 1, 0, 0)")).toBe(true);
+    // no second pass: still the same picture, and nothing moved, 4 s later
+    const peak = await watch(first, 4000);
+    expect(peak.pulse).toBe(0);
+    expect(peak.lit).toBe(0);
+    expect(await frame(first)).toEqual(a);
+    await ctx.close();
+  });
+
+  test("pointing at a figure plays the flow again", async ({ browser }) => {
+    const { ctx, page, first } = await loopPage(browser);
+    await page.waitForTimeout(DONE);
+    await first.hover();
+    expect((await watch(first, 3000)).pulse).toBeGreaterThan(0.5);
+    await ctx.close();
+  });
+
+  test("there is no pause button, because there is nothing to pause", async ({ browser }) => {
+    const { ctx, page } = await loopPage(browser);
+    await expect(page.locator("[data-loop-toggle]")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /pause|play/i })).toHaveCount(0);
+    await ctx.close();
+  });
+
+  for (const scheme of ["light", "dark"] as const) {
+    test(`axe passes once the flow has finished, ${scheme} mode`, async ({ browser }) => {
+      const { ctx, page } = await loopPage(browser, { colorScheme: scheme });
+      await page.waitForTimeout(DONE);
+      const out = await new AxeBuilder({ page }).include(".circuit-list").analyze();
+      expect(out.violations.map((v) => v.id)).toEqual([]);
+      await ctx.close();
+    });
+  }
 });

@@ -3,7 +3,19 @@ import { expect, type Page, test } from "@playwright/test";
 // Motion robustness: every reveal is triggered once and ends in the finished state, whatever the
 // route to it (scrolling, no JavaScript, reduced motion). Layout must not shift.
 
-const PAGES = ["/", "/about", "/teaching", "/publications", "/cv", "/contact", "/accessibility"];
+const PAGES = [
+  "/",
+  "/research/",
+  "/research/hess-protection",
+  "/research/component-digital-twin",
+  "/research/embedded-iot",
+  "/about",
+  "/teaching",
+  "/publications",
+  "/cv",
+  "/contact",
+  "/accessibility",
+];
 
 const SIZES = [
   { width: 390, height: 844 },
@@ -28,6 +40,45 @@ async function scrollThrough(page: Page) {
   await page.waitForTimeout(1300);
 }
 
+/** The finished state of the research circuit: nothing hidden, drawn or scaled away. */
+async function circuitIsFinished(page: Page) {
+  // the figures rest on their finished picture once the flow has played
+  await page.waitForTimeout(5800);
+  const bad = await page.evaluate(() => {
+    const problems: string[] = [];
+    const items = document.querySelectorAll(".circuit-item");
+    if (!items.length) problems.push("no circuit items");
+    for (const el of document.querySelectorAll(".circuit-item .symbol :is(.wire, .plate, .body)")) {
+      const cs = getComputedStyle(el);
+      if (cs.strokeDashoffset !== "0px" && cs.strokeDashoffset !== "none")
+        problems.push(`symbol dashoffset ${cs.strokeDashoffset}`);
+      if (cs.opacity !== "1") problems.push(`symbol opacity ${cs.opacity}`);
+    }
+    for (const el of document.querySelectorAll(".circuit-item .symbol .pip")) {
+      if (getComputedStyle(el).opacity !== "1") problems.push("pip hidden");
+    }
+    for (const el of document.querySelectorAll(".mini-bar, .mini-dot, .mini-node, .mini-hub")) {
+      if (!el.getClientRects().length) continue; // the figures are hidden on narrow screens
+      const t = getComputedStyle(el).transform;
+      if (t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)")
+        problems.push(`${el.getAttribute("class")} transform ${t}`);
+    }
+    for (const el of document.querySelectorAll(".mini-rule, .mini-link")) {
+      if (!el.getClientRects().length) continue;
+      const cs = getComputedStyle(el);
+      if (cs.strokeDashoffset !== "0px" && cs.strokeDashoffset !== "none")
+        problems.push(`mini line dashoffset ${cs.strokeDashoffset}`);
+    }
+    if (document.querySelectorAll(".mini-bar, .mini-dot, .mini-node").length === 0)
+      problems.push("no mini marks");
+    if (document.querySelectorAll(".rv-wait").length) problems.push(".rv-wait present");
+    return problems;
+  });
+  expect(bad).toEqual([]);
+  // Three symbols on the index, all with drawn strokes.
+  expect(await page.locator(".circuit-item > .symbol").count()).toBeGreaterThanOrEqual(3);
+}
+
 for (const size of SIZES) {
   test.describe(`scroll reveals at ${size.width}`, () => {
     test.use({ viewport: size });
@@ -46,16 +97,48 @@ for (const size of SIZES) {
         expect(left, `${waited} elements waited, these never revealed`).toEqual([]);
         // every revealed element also carries rv-in, never both
         expect(await page.locator(".rv-wait.rv-in").count()).toBe(0);
+        if (path === "/research/") await circuitIsFinished(page);
       });
     }
+
+    test("a figure taller than the viewport still reveals", async ({ page }) => {
+      await realBrowser(page);
+      await page.goto("/research/component-digital-twin");
+      const figures = page.locator(".figure");
+      const n = await figures.count();
+      expect(n).toBeGreaterThan(0);
+      await scrollThrough(page);
+      expect(await page.locator(".figure.rv-wait").count()).toBe(0);
+      for (let i = 0; i < n; i++) {
+        await expect(figures.nth(i)).not.toHaveClass(/rv-wait/);
+      }
+    });
   });
 }
 
 test.describe("default is the finished state", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
+  test.describe("JavaScript disabled", () => {
+    test.use({ javaScriptEnabled: false });
+    test("research index shows all symbols and mini charts", async ({ page }) => {
+      await page.goto("/research/");
+      await circuitIsFinished(page);
+      expect(await page.locator(".circuit-item .mini").count()).toBe(3);
+    });
+  });
+
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
+    test("research index shows all symbols and mini charts", async ({ page }) => {
+      await realBrowser(page);
+      await page.goto("/research/");
+      await page.waitForTimeout(300);
+      await circuitIsFinished(page);
+      expect(await page.locator(".circuit-item .mini").count()).toBe(3);
+      await scrollThrough(page);
+      await circuitIsFinished(page);
+    });
     for (const path of PAGES) {
       test(`${path} hides nothing`, async ({ page }) => {
         await realBrowser(page);
@@ -64,11 +147,36 @@ test.describe("default is the finished state", () => {
       });
     }
   });
+
+  test("automated captures skip the waiting state", async ({ page }) => {
+    await page.goto("/research/");
+    expect(await page.locator(".rv-wait").count()).toBe(0);
+  });
+});
+
+test.describe("trace", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+  for (const path of ["/research/", "/about", "/teaching"]) {
+    test(`${path} trace head is complete at the end of the page`, async ({ page }) => {
+      await page.goto(path);
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(400);
+      const progress = await page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .find((a) => (a as CSSAnimation).animationName === "trace-head")
+            ?.effect?.getComputedTiming().progress,
+      );
+      expect(progress).toBe(1);
+    });
+  }
 });
 
 test.describe("layout shift", () => {
   for (const [width, height, path] of [
     [1440, 900, "/"],
+    [1440, 900, "/research/hess-protection"],
     [1440, 900, "/about"],
     [1280, 720, "/"],
   ] as const) {
@@ -95,265 +203,4 @@ test.describe("layout shift", () => {
       expect(cls).toBeLessThan(0.01);
     });
   }
-});
-
-// ---------------------------------------------------------------------------------------------------
-// Site-wide motion language (src/styles/motion.css, src/lib/motion.ts, src/lib/graph-entrance.ts).
-
-const ALL_ROUTES = [
-  "/",
-  "/research",
-  "/research/hess-protection",
-  "/research/component-digital-twin",
-  "/research/embedded-iot",
-  "/publications",
-  "/about",
-  "/teaching",
-  "/cv",
-  "/contact",
-  "/news",
-  "/accessibility",
-  "/ask",
-  "/no-such-page",
-];
-
-/** Entrance targets that ended up transparent (the graph parts are checked separately). */
-async function transparent(page: Page) {
-  return page.evaluate(() => {
-    const bad: string[] = [];
-    for (const el of document.querySelectorAll<HTMLElement>(
-      "[data-enter], [data-rv], [data-rv] > *, .rfig",
-    )) {
-      if (el.closest("[hidden]")) continue;
-      const cs = getComputedStyle(el);
-      if (cs.display !== "none" && cs.opacity !== "1") {
-        bad.push(`${el.tagName}.${el.className} opacity ${cs.opacity}`);
-      }
-    }
-    return bad;
-  });
-}
-
-test.describe("motion completes and nothing stays invisible", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-  for (const path of ALL_ROUTES) {
-    test(`${path}`, async ({ page }) => {
-      await realBrowser(page);
-      await page.goto(path);
-      expect(await page.evaluate(() => document.documentElement.classList.contains("motion"))).toBe(
-        true,
-      );
-      await scrollThrough(page);
-      await page.waitForTimeout(3200); // the longest entrance (the graph) is under 3 s
-      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-      expect(await page.locator(".rv-wait").count()).toBe(0);
-      expect(await transparent(page)).toEqual([]);
-    });
-  }
-});
-
-test.describe("reduced motion reaches the final state at once", () => {
-  test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
-  for (const path of ["/", "/research", "/research/hess-protection", "/publications"]) {
-    test(`${path}`, async ({ page }) => {
-      await realBrowser(page);
-      await page.goto(path);
-      const state = await page.evaluate(() => ({
-        motion: document.documentElement.classList.contains("motion"),
-        running: document.getAnimations().filter((a) => a.playState === "running").length,
-        waiting: document.querySelectorAll(".rv-wait").length,
-        h1: getComputedStyle(document.querySelector("h1") as Element).opacity,
-      }));
-      expect(state).toEqual({ motion: false, running: 0, waiting: 0, h1: "1" });
-      expect(await transparent(page)).toEqual([]);
-    });
-  }
-});
-
-test.describe("automation sees the static page", () => {
-  test("navigator.webdriver: no motion class, nothing waiting", async ({ page }) => {
-    await page.goto("/");
-    const s = await page.evaluate(() => ({
-      motion: document.documentElement.classList.contains("motion"),
-      waiting: document.querySelectorAll(".rv-wait").length,
-    }));
-    expect(s).toEqual({ motion: false, waiting: 0 });
-  });
-});
-
-test.describe("JavaScript disabled", () => {
-  test.use({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
-  for (const path of ["/", "/research", "/research/hess-protection", "/publications"]) {
-    test(`${path} is complete`, async ({ page }) => {
-      await page.goto(path);
-      await expect(page.locator("h1").first()).toBeVisible();
-      await expect(page.locator("h1").first()).toHaveCSS("opacity", "1");
-      expect(await page.locator("html.motion").count()).toBe(0);
-      expect(await page.locator(".rv-wait").count()).toBe(0);
-      if (path === "/" || path === "/research") {
-        const edges = page.locator(".hg-wide .hg-edge");
-        expect(await edges.count()).toBeGreaterThan(10);
-        await expect(edges.first()).toHaveCSS("opacity", "1");
-        await expect(page.locator(".hg-wide .hg-label").first()).toHaveCSS("opacity", "1");
-      }
-    });
-  }
-});
-
-test.describe("print turns motion off", () => {
-  test("hidden-by-default states do not apply in print", async ({ page }) => {
-    await page.setViewportSize({ width: 1100, height: 800 });
-    await realBrowser(page);
-    await page.goto("/research/hess-protection");
-    expect(await page.locator(".rv-wait").count()).toBeGreaterThan(0); // something is below the fold
-    await page.emulateMedia({ media: "print" });
-    const bad = await page.evaluate(() => {
-      const out: string[] = [];
-      for (const el of document.querySelectorAll<HTMLElement>(".rv-wait")) {
-        for (const c of [el, ...Array.from(el.querySelectorAll<HTMLElement>("*"))]) {
-          const cs = getComputedStyle(c);
-          if (cs.animationName !== "none") out.push(`animation ${c.tagName}`);
-          if (cs.opacity === "0") out.push(`opacity ${c.tagName}.${c.className}`);
-          if (cs.transform.startsWith("matrix(0,")) out.push(`collapsed ${c.tagName}`);
-        }
-      }
-      return out;
-    });
-    expect(bad).toEqual([]);
-  });
-});
-
-test.describe("navigation", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-
-  test("cross-document view transitions run, and not under reduced motion", async ({ page }) => {
-    await realBrowser(page);
-    await page.addInitScript(() => {
-      addEventListener("pageswap", (e) => {
-        const vt = (e as unknown as { viewTransition: unknown }).viewTransition;
-        sessionStorage.setItem("vt", vt ? "1" : "0");
-      });
-    });
-    const nav = page.getByRole("navigation", { name: "Primary navigation" });
-    await page.goto("/");
-    await nav.getByRole("link", { name: "About" }).click();
-    await page.waitForURL("**/about");
-    expect(await page.evaluate(() => sessionStorage.getItem("vt"))).toBe("1");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await nav.getByRole("link", { name: "Teaching" }).click();
-    await page.waitForURL("**/teaching");
-    expect(await page.evaluate(() => sessionStorage.getItem("vt"))).toBe("0");
-  });
-
-  test("rapid navigation and back/forward never observe an element twice", async ({ page }) => {
-    await realBrowser(page);
-    await page.addInitScript(() => {
-      const w = window as unknown as { __seen: Map<Element, number> };
-      w.__seen = new Map();
-      const observe = IntersectionObserver.prototype.observe;
-      IntersectionObserver.prototype.observe = function (el: Element) {
-        w.__seen.set(el, (w.__seen.get(el) ?? 0) + 1);
-        return observe.call(this, el);
-      };
-    });
-    const hops = ["/", "/research", "/research/hess-protection", "/about", "/", "/publications"];
-    for (const h of hops) await page.goto(h, { waitUntil: "domcontentloaded" });
-    for (let i = 0; i < 3; i++) await page.goBack({ waitUntil: "domcontentloaded" });
-    await page.goForward({ waitUntil: "domcontentloaded" });
-    await page.waitForLoadState("load");
-    await page.evaluate(() =>
-      dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
-    );
-    await scrollThrough(page);
-    const max = await page.evaluate(() =>
-      Math.max(0, ...(window as unknown as { __seen: Map<Element, number> }).__seen.values()),
-    );
-    expect(max).toBeLessThanOrEqual(1);
-    expect(await page.locator(".rv-wait").count()).toBe(0);
-  });
-});
-
-test.describe("work graph entrance", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-
-  /** The computed look of every part of the wide graph. */
-  const look = (page: Page) =>
-    page.evaluate(() =>
-      Array.from(
-        document.querySelectorAll<SVGElement>(
-          ".hg-wide .hg-land, .hg-wide .hg-edge, .hg-wide .hg-dot, .hg-wide .hg-halo, .hg-wide .hg-label",
-        ),
-      ).map((el) => {
-        const cs = getComputedStyle(el);
-        return [
-          el.getAttribute("class"),
-          cs.opacity,
-          cs.transform,
-          cs.strokeDasharray,
-          cs.strokeDashoffset,
-        ].join("|");
-      }),
-    );
-
-  for (const path of ["/", "/research"]) {
-    test(`${path}: plays in under 3 s and ends in the static state`, async ({ page }) => {
-      // the static reference: automation skips the entrance
-      await page.goto(path);
-      const staticLook = await look(page);
-      expect(staticLook.length).toBeGreaterThan(40);
-
-      await realBrowser(page);
-      await page.goto(path);
-      await page.locator("[data-hero-figure]").scrollIntoViewIfNeeded();
-      await page.waitForTimeout(350);
-      const mid = await page.evaluate(() => {
-        const anims = (document.querySelector("[data-hero-figure]") as Element).getAnimations({
-          subtree: true,
-        });
-        let end = 0;
-        for (const a of anims)
-          end = Math.max(end, Number(a.effect?.getComputedTiming().endTime ?? 0));
-        const paper = document.querySelector(".hg-wide .k-paper .hg-dot") as SVGElement;
-        return { running: anims.length, end, paper: getComputedStyle(paper).opacity };
-      });
-      expect(mid.running).toBeGreaterThan(20);
-      expect(mid.end).toBeLessThanOrEqual(3000);
-      expect(Number(mid.paper)).toBeLessThan(0.05); // papers come late in the sequence
-      await page.waitForTimeout(3000);
-      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-      expect(await look(page)).toEqual(staticLook);
-    });
-  }
-
-  test("hover focus still lights neighbours and dims the rest", async ({ page }) => {
-    await realBrowser(page);
-    await page.goto("/");
-    await page.waitForTimeout(3300);
-    await page.locator(".hg-wide .hg-node.k-thread").first().hover();
-    await expect(page.locator(".hg-wide[data-focus]")).toHaveCount(1);
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          Array.from(document.querySelectorAll(".hg-wide .hg-node:not(.on)")).every(
-            (n) => getComputedStyle(n).opacity === "0.18",
-          ),
-        ),
-      )
-      .toBe(true);
-  });
-
-  test("hovering mid-entrance finishes it", async ({ page }) => {
-    await realBrowser(page);
-    await page.goto("/");
-    await page.waitForTimeout(300);
-    await page.locator(".hg-wide .hg-node.k-thread").first().hover();
-    await page.waitForTimeout(100);
-    const running = await page.evaluate(
-      () =>
-        document
-          .getAnimations()
-          .filter((a) => !(a instanceof CSSTransition) && a.playState === "running").length,
-    );
-    expect(running).toBe(0);
-  });
 });

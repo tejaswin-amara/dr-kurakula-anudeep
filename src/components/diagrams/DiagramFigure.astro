@@ -1,7 +1,8 @@
 ---
-// Caption, takeaway, text equivalent and source line around a paper diagram, on a figure plate. Same
-// conventions as research/Figure.astro: "Figure N." caption on top, a source line below. The two SVG
-// variants (wide and vertical) come in through the slot; the plate's width decides which one shows.
+import "../../styles/diagrams.css";
+
+// Caption, text equivalent and source line around a paper diagram. Same conventions as Figure.astro:
+// "Figure N." caption on top, a source line below. The two SVG variants come in through the slot.
 interface Props {
   id: string;
   number: string;
@@ -15,11 +16,9 @@ interface Props {
 const { id, number, title, takeaway, source, steps } = Astro.props;
 ---
 
-<figure class="rfig plate pfig my-10 sm:rounded-panel sm:bg-surface sm:p-6" id={id}>
-  <figcaption class="max-w-[44rem] font-sans text-ui text-ink">
-    <strong>Figure {number}.</strong> {title}
-  </figcaption>
-  <p class="mt-1 mb-4 max-w-[44rem] font-sans text-ui text-muted">{takeaway}</p>
+<figure class="pfig" id={id}>
+  <figcaption><strong>Figure {number}.</strong> {title}</figcaption>
+  <p class="pd-take">{takeaway}</p>
   <div class="pd-group">
     <slot />
   </div>
@@ -30,5 +29,12 @@ const { id, number, title, takeaway, source, steps } = Astro.props;
       {steps.map((s) => <li>{s}</li>)}
     </ol>
   </details>
-  <p class="source">Source: {source}</p>
+  <p class="meta source">Source: {source}</p>
 </figure>
+
+<script>
+  import { reveal } from "../../lib/inview";
+
+  // One entrance per diagram: parts fade in along the flow, then a signal travels each arrow once.
+  reveal(".pfig", { stagger: ".nd, .arr", threshold: 0.2, line: 0.85 });
+</script>
