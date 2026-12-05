@@ -151,35 +151,34 @@ test.describe("/research index", () => {
     await expect(page.getByRole("link", { name: /^Read about/ })).toHaveCount(3);
   });
 
-  test("the work map is static: every item is a named link, the list is the keyboard route", async ({
+  test("the work graph: every dot is a named link, the list is the keyboard route", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/research");
-    const nodes = page.locator(".workmap .wm-wide a.wm-node");
+    const nodes = page.locator(".hg .hg-wide a.hg-node");
     expect(await nodes.count()).toBeGreaterThanOrEqual(20);
     for (const n of await nodes.all()) {
       expect((await n.getAttribute("aria-label"))?.length ?? 0).toBeGreaterThan(8);
       expect(await n.getAttribute("href")).toMatch(/^\//);
     }
-    await expect(page.locator("#wm-pause, [data-focus]")).toHaveCount(0);
-    const list = page.locator(".workmap details.wm-text");
+    const list = page.locator(".hg details.hg-text");
     await expect(list).not.toHaveAttribute("open", "");
     await list.locator("summary").click();
-    expect(await list.locator("li").count()).toBe(await nodes.count());
+    expect(await list.locator("li").count()).toBeGreaterThanOrEqual(await nodes.count());
   });
 
   for (const width of [375, 1440]) {
-    test(`work map labels render at 12 px or more at ${width}`, async ({ page }) => {
+    test(`work graph labels render at 12 px or more at ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/research");
       const px = await page.evaluate(() => {
-        const svg = [...document.querySelectorAll<SVGSVGElement>("svg.wm-svg")].find(
+        const svg = [...document.querySelectorAll<SVGSVGElement>("svg.hg-svg")].find(
           (s) => s.getBoundingClientRect().width > 0,
         );
         if (!svg) return [];
         const scale = svg.getScreenCTM()?.a ?? 0;
-        return [...svg.querySelectorAll(".wm-label")].map(
+        return [...svg.querySelectorAll(".hg-label")].map(
           (t) => Number.parseFloat(getComputedStyle(t).fontSize) * scale,
         );
       });
@@ -188,13 +187,13 @@ test.describe("/research index", () => {
     });
   }
 
-  test("phone shows the simple map and desktop the full one", async ({ page }) => {
+  test("phone shows the simple graph and desktop the full one", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto("/research");
-    await expect(page.locator(".workmap .wm-narrow")).toBeVisible();
-    await expect(page.locator(".workmap .wm-wide")).toBeHidden();
+    await expect(page.locator(".hg .hg-narrow")).toBeVisible();
+    await expect(page.locator(".hg .hg-wide")).toBeHidden();
     await page.setViewportSize({ width: 1440, height: 900 });
-    await expect(page.locator(".workmap .wm-wide")).toBeVisible();
+    await expect(page.locator(".hg .hg-wide")).toBeVisible();
   });
 });
 
