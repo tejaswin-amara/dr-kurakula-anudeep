@@ -164,7 +164,7 @@ const entry =
               {g.items.map((pub) => (
                 <li class={entry}>
                   {pub.authors && `${pub.authors}, `}&ldquo;{pub.title},&rdquo; <em>{pub.venue}</em> ({[pub.publisher, pub.year].filter(Boolean).join(", ")}){citationDetail(pub) ? `, ${citationDetail(pub)}` : ""}
-                  {pub.doi && <>, <a class="cv-doi text-signal underline decoration-1 underline-offset-[0.18em]" href={`https://doi.org/${pub.doi}`}>DOI: {pub.doi}</a></>}
+                  {pub.doi && <>, <a class="cv-doi break-all text-signal underline decoration-1 underline-offset-[0.18em]" href={`https://doi.org/${pub.doi}`}>DOI: {pub.doi}</a></>}
                   {pub.award ? `, ${pub.award}` : ""}
                   {pub.status === "accepted" ? " (accepted)" : ""}.
                 </li>
