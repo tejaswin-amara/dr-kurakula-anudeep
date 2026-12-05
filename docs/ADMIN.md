@@ -4,7 +4,7 @@ Two ways to use the same editor.
 
 |         | Hosted `/admin`                                                                                            | Local `npm run admin`                    |
 | ------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Where   | https://dr-kurakula-anudeep.tejaswinamara.workers.dev/admin                                                | `http://127.0.0.1:4322` on your computer |
+| Where   | https://dr-kurakula-anudeep.vercel.app/admin                                                               | `http://127.0.0.1:4322` on your computer |
 | Sign-in | Password                                                                                                   | One-time token in the link it prints     |
 | Save    | One commit on `main` per save; Cloudflare rebuilds in about a minute, or on Vercel CI verifies and deploys | Writes the file on disk; you commit      |
 

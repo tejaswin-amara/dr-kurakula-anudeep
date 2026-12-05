@@ -3,7 +3,7 @@
 ## Supported version
 
 Only the `main` branch, and the live site built from it at
-<https://dr-kurakula-anudeep.tejaswinamara.workers.dev>, receive security fixes. There are no other
+<https://dr-kurakula-anudeep.vercel.app>, receive security fixes. There are no other
 supported releases.
 
 ## Reporting a vulnerability

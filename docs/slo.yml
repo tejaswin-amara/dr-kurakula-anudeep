@@ -1,6 +1,6 @@
 service: dr-kurakula-anudeep-portfolio
-platform: cloudflare-workers-static-assets # moving to vercel (static dist plus Vercel Functions in api/), ADR 0009
-url: https://dr-kurakula-anudeep.tejaswinamara.workers.dev
+platform: vercel # static dist plus Vercel Functions in api/ (ADR 0009); Cloudflare Workers Static Assets until the migration is finished
+url: https://dr-kurakula-anudeep.vercel.app
 objectives:
   - name: availability
     target: 99.9
