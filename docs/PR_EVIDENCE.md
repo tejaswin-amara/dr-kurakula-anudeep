@@ -23,7 +23,7 @@
 
 | Check                                                                                    | Result                                             |
 | :--------------------------------------------------------------------------------------- | :------------------------------------------------- |
-| `npm run verify` (Biome, `astro check`, Vitest, build)                                   | 0 errors; 303 Vitest tests passed; 14 pages built  |
+| `npm run verify` (Biome, `astro check`, Vitest, build)                                   | 0 errors; 326 Vitest tests passed; 14 pages built  |
 | `npm run knip`                                                                           | no unused files, exports or dependencies           |
 | `npm run size`                                                                           | 14 pages within the 15 KB inline JavaScript budget |
 | Playwright (axe light and dark, responsive, quality, research, print, assistant, motion) | 221 passed                                         |
