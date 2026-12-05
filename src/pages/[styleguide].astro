@@ -1,0 +1,125 @@
+---
+// Development-only style guide for the v2 design system (docs/REBUILD_PLAN.md phase 1). It is generated
+// only by `astro dev`; production builds return no paths, so it never ships or enters the sitemap.
+import Badge from "../components/site/Badge.astro";
+import Button from "../components/site/Button.astro";
+import KeyResult from "../components/site/KeyResult.astro";
+import PageHeader from "../components/site/PageHeader.astro";
+import Portrait from "../components/site/Portrait.astro";
+import Section from "../components/site/Section.astro";
+import patents from "../data/patents.json";
+import profile from "../data/profile.json";
+import results from "../data/results.json";
+import { card, textLink } from "../design/recipes";
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+export function getStaticPaths() {
+  // MODE, not DEV: some shells export NODE_ENV=development, which turns DEV on even in `astro build`.
+  return import.meta.env.MODE === "development" ? [{ params: { styleguide: "styleguide" } }] : [];
+}
+
+const hil = results.efficiencyProgression.find((d) => d.platform.startsWith("HIL"));
+const granted = patents.find((p) => p.status === "granted");
+const awards = profile.recognition.filter((r) => r.kind === "award");
+
+const swatches = [
+  { name: "paper", cls: "bg-paper shadow-border" },
+  { name: "surface", cls: "bg-surface" },
+  { name: "ink", cls: "bg-ink" },
+  { name: "muted", cls: "bg-muted" },
+  { name: "rule", cls: "bg-rule" },
+  { name: "signal", cls: "bg-signal" },
+  { name: "signal-soft", cls: "bg-signal-soft" },
+  { name: "battery", cls: "bg-battery" },
+  { name: "battery-fill", cls: "bg-battery-fill" },
+  { name: "danger", cls: "bg-danger" },
+];
+const typeSteps = [
+  { token: "text-display", cls: "font-serif text-display font-semibold" },
+  { token: "text-h1", cls: "font-serif text-h1 font-semibold" },
+  { token: "text-h2", cls: "font-serif text-h2 font-semibold" },
+  { token: "text-title", cls: "font-serif text-title font-semibold" },
+  { token: "text-lead", cls: "font-serif text-lead" },
+  { token: "text-body", cls: "font-serif text-body" },
+  { token: "text-ui", cls: "font-sans text-ui font-medium" },
+  { token: "text-caption", cls: "font-sans text-caption text-muted" },
+];
+---
+
+<SiteLayout title="Design system" noindex>
+  <PageHeader
+    eyebrow="Development only"
+    title="Design system"
+    standfirst="Tokens and components for the rebuilt site. Switch the colour theme in the header to check both modes."
+  >
+    <Portrait slot="aside" alt={`Monogram for ${profile.name}`} initials="KA" />
+  </PageHeader>
+
+  <div class="frame">
+    <Section id="sg-colour" title="Colour roles" intro="Every text pair is measured by tests/contrast.test.ts.">
+      <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        {
+          swatches.map((s) => (
+            <li class="flex flex-col gap-2">
+              <span class:list={["block h-16 rounded-card", s.cls]} />
+              <code class="font-mono text-caption text-muted">{s.name}</code>
+            </li>
+          ))
+        }
+      </ul>
+    </Section>
+
+    <Section id="sg-type" title="Type scale" intro="Source Serif 4 for reading and display, Geist for interface and data.">
+      <ul class="flex flex-col gap-6">
+        {
+          typeSteps.map((t) => (
+            <li class="grid gap-2 md:grid-cols-[10rem_1fr] md:items-baseline">
+              <code class="font-mono text-caption text-muted">{t.token}</code>
+              <p class:list={["text-ink", t.cls]}>Intelligent protection of battery and supercapacitor storage</p>
+            </li>
+          ))
+        }
+      </ul>
+    </Section>
+
+    <Section id="sg-actions" title="Buttons, badges and links">
+      <div class="flex flex-wrap items-center gap-3">
+        <Button href="/research">Read the research</Button>
+        <Button href="/cv" intent="secondary">View CV</Button>
+        <Button intent="quiet">Copy BibTeX</Button>
+        <Button size="sm" intent="secondary" static>Small static button</Button>
+        <Button disabled>Disabled</Button>
+      </div>
+      <div class="mt-6 flex flex-wrap items-center gap-2">
+        <Badge tone="award">Best paper award</Badge>
+        <Badge tone="signal">Granted</Badge>
+        <Badge>Under review</Badge>
+      </div>
+      <p class="prose-site mt-6">
+        Running text links look like <a class={textLink} href="/publications">this link to the publications</a>,
+        with a thin underline that strengthens on hover.
+      </p>
+    </Section>
+
+    <Section id="sg-results" title="Key results" intro="Values come from results.json, patents.json and profile.json.">
+      <dl class="grid gap-6 sm:grid-cols-3">
+        {hil && <KeyResult value={`${hil.value}%`} label="Average efficiency on dSPACE Hardware-in-the-Loop" source="Thesis, Chapter 4" />}
+        {granted && <KeyResult value={`No.\u00a0${granted.grantNo}`} label="Granted Indian patent" source={`Filed ${granted.year}, granted ${granted.grantYear}`} />}
+        <KeyResult value={String(awards.length)} label="Best paper awards" source={awards.map((a) => a.detail).join(" and ")} />
+      </dl>
+    </Section>
+
+    <Section id="sg-surfaces" title="Surfaces">
+      <div class="grid gap-6 md:grid-cols-2">
+        <article class={card()}>
+          <h3 class="text-title text-ink">Static card</h3>
+          <p class="mt-2 font-serif text-body text-muted">Layered transparent shadow instead of a border.</p>
+        </article>
+        <a href="/research" class={card({ interactive: true, class: "block no-underline" })}>
+          <h3 class="text-title text-ink">Interactive card</h3>
+          <p class="mt-2 font-serif text-body text-muted">The shadow strengthens on hover.</p>
+        </a>
+      </div>
+    </Section>
+  </div>
+</SiteLayout>

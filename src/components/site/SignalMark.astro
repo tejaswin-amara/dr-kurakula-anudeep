@@ -1,0 +1,27 @@
+---
+// The v2 brand glyph (ADR 0007): a battery and a supercapacitor joined by one wire, with a node dot.
+// Decorative: the visible name always sits next to it.
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 24, class: className } = Astro.props;
+---
+
+<svg
+  class:list={["shrink-0 text-signal", className]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="M1 12h4M9 12h6M19 12h4" />
+  <path d="M5 6v12M8.5 9v6" />
+  <path d="M15.5 7v10M18.5 7v10" />
+  <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+</svg>

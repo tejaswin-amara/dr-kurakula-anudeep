@@ -35,3 +35,10 @@ The CV PDF built by `npm run build:pdf` (CI artifact `cv-pdf`) already uses the 
 Headshot, KL University course list, award and patent certificates, Google Scholar or GitHub links.
 
 Student co-author consent for the four 2026 group papers: pending. The papers are hidden (`"listed": false`) until the students agree.
+
+## v2 rebuild: copy awaiting the author's approval (added 5 Dec 2026)
+
+- Home statement (`profile.json` `statement`): "I work on protecting battery–supercapacitor storage in electric vehicles, from the control loop to the materials around it, and test each controller in real time on Hardware‑in‑the‑Loop rigs." First person; the biography stays in the third person.
+- News (`news.json`): seven items built from existing records. Months are given only where the data has them (KL University Jul 2026, Ph.D. Nov 2026); the rest show the year. Exact months for the patent grant, the ICDSA award and the journal papers would sharpen the list.
+- Skills added from the CV (self-reported): Matplotlib, Plotly, Google Colab, Fritzing.
+- CV figures that differ from the certificates (the site keeps the certificate value): M.Tech. CGPA 8.29 on the CV against 8.24 on the memo; programme start 08/2021 on the CV against Sep 2021; GCET end 02/2021 on the CV against Mar 2021.

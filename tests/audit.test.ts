@@ -115,7 +115,8 @@ describe("#21 key figures read clearly", () => {
 
 describe("#23 links", () => {
   it("opens no links in new tabs", () => {
-    for (const f of uiFiles) expect(read(f), f).not.toMatch(/target=["{]/);
+    // A real `target` attribute only; `popovertarget` (native popovers) is not a link target.
+    for (const f of uiFiles) expect(read(f), f).not.toMatch(/(?<![\w-])target=["{]/);
   });
   it("contact page has no print tip", () => {
     expect(read("src/pages/contact.astro")).not.toMatch(/Print function/);
@@ -160,14 +161,16 @@ describe("canonical deployment URL", () => {
   });
   // A Vercel mirror is allowed only when README.md documents it on a line like
   // "- **Vercel mirror:** https://<project>.vercel.app". Any other vercel.app host fails.
-  const mirror = /^- \*\*Vercel mirror:\*\* (https:\/\/[\w-]+\.vercel\.app)\s*$/m.exec(
-    read("README.md"),
-  )?.[1];
+  // The planned production origin of the v2 rebuild (ADR 0009) is declared the same way.
+  const declared = [
+    ...read("README.md").matchAll(
+      /^- \*\*Vercel (?:mirror|planned origin):\*\* (https:\/\/[\w-]+\.vercel\.app)\s*$/gm,
+    ),
+  ].map((m) => new URL(m[1]).host);
   it("allows only the documented Vercel mirror host", () => {
-    const allowed = mirror ? new URL(mirror).host : null;
     const stray = files.flatMap((f) =>
       (read(f).match(/[\w-]+\.vercel\.app/gi) ?? [])
-        .filter((h) => h.toLowerCase() !== allowed)
+        .filter((h) => !declared.includes(h.toLowerCase()))
         .map((h) => `${f}: ${h}`),
     );
     expect(stray).toEqual([]);
