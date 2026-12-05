@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-// Placement checks: trace marks sit on their headings, the hero fits the first screen, the work map's
+// Placement checks: the hero fits the first screen, the work map's
 // labels are legible at the rendered scale, and nothing scrolls sideways.
 test.use({ reducedMotion: "reduce" });
 
-// The v2 home page has no signal trace; legacy pages keep it until they are rebuilt.
-const pages = ["/about", "/publications", "/teaching", "/cv"];
+// Node marks on headings are retired (docs/REBUILD_PLAN.md section 13.3): v2 sections open with the static signal node.
+const pages = ["/research"];
 const sizes = [
   { name: "phone", width: 390, height: 844 },
   { name: "desktop", width: 1440, height: 900 },
@@ -16,29 +16,6 @@ for (const size of sizes) {
     test.use({ viewport: { width: size.width, height: size.height } });
 
     for (const path of pages) {
-      test(`node marks sit on their headings: ${path}`, async ({ page }) => {
-        await page.goto(path);
-        const offsets = await page.evaluate(() => {
-          const out: { heading: string; dy: number }[] = [];
-          for (const node of document.querySelectorAll(".traced > .node")) {
-            const mark = node.querySelector(":scope > .node-mark");
-            const heading = node.querySelector("h2, h3");
-            if (!mark || !heading) continue;
-            const m = mark.getBoundingClientRect();
-            const h = heading.getBoundingClientRect();
-            const line = Number.parseFloat(getComputedStyle(heading).lineHeight) || h.height;
-            const centre = h.top + Math.min(line, h.height) / 2;
-            out.push({
-              heading: heading.textContent?.trim() ?? "",
-              dy: m.top + m.height / 2 - centre,
-            });
-          }
-          return out;
-        });
-        expect(offsets.length).toBeGreaterThan(0);
-        for (const o of offsets) expect(Math.abs(o.dy), o.heading).toBeLessThanOrEqual(14);
-      });
-
       test(`no horizontal scroll: ${path}`, async ({ page }) => {
         await page.goto(path);
         const over = await page.evaluate(

@@ -1,125 +1,125 @@
 ---
-import "../styles/highlights.css";
+// v2 about page (docs/REBUILD_PLAN.md section 8.6): biography, interests, appointments, education,
+// courses and skills, all from the data files.
 import { getCollection } from "astro:content";
-import Monogram from "../components/Monogram.astro";
+import Button from "../components/site/Button.astro";
+import PageHeader from "../components/site/PageHeader.astro";
+import Portrait from "../components/site/Portrait.astro";
+import Section from "../components/site/Section.astro";
+import TimelineItem from "../components/site/TimelineItem.astro";
 import profile from "../data/profile.json";
-import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { profilePageLd } from "../lib/jsonld";
 import { byStartDesc } from "../lib/site";
 
 const experience = byStartDesc((await getCollection("experience")).map((e) => e.data));
+// Initials of the family name and given name, without the title: "Dr. Kurakula Anudeep" gives "KA".
+const initials = profile.name
+  .replace(/^Dr\.\s+/, "")
+  .split(/\s+/)
+  .map((w) => w[0])
+  .join("");
+const site = Astro.site ?? "https://example.com";
 ---
 
-<BaseLayout
+<SiteLayout
   title="About"
   description="Biography, appointments, education and technical skills of Dr. Kurakula Anudeep."
+  jsonLd={profilePageLd(site, "/about", "About")}
 >
-  <header class="scope-panel page-head" slot="hero">
-    <div class="wrap">
-      <p class="kicker">About</p>
-      <h1>Researcher in energy storage, control and Digital Twins</h1>
-      <p class="lead">{profile.role}, {profile.institution}.</p>
+  <PageHeader
+    eyebrow="About"
+    title="Researcher in energy storage, control and Digital Twins"
+    standfirst={`${profile.role}, ${profile.institution}.`}
+  >
+    <div slot="aside" class="lg:justify-self-end">
+      <Portrait alt={`Monogram of ${profile.name}`} initials={initials} />
     </div>
-  </header>
+  </PageHeader>
 
-  <div class="wrap page">
-    <div class="traced">
-      <section class="node" aria-labelledby="bio-heading">
-        <span class="node-mark" aria-hidden="true"></span>
-        <div class="about-head">
-          <Monogram />
-          <h2 id="bio-heading">Biography</h2>
-          <div class="about-body">
-            {profile.biography.split("\n\n").map((para) => <p class="measure">{para}</p>)}
-            <h3>Research interests</h3>
-            <ul class="tag-list">
-              {profile.researchInterests.map((r) => <li class="tag">{r}</li>)}
-            </ul>
-            <div class="button-row after-grid">
-              <a class="btn btn-primary" href="/cv">View CV</a>
-              <a class="btn" href="/publications">Publications</a>
-            </div>
-          </div>
-        </div>
-      </section>
+  <div class="frame">
+    <Section id="bio-heading" title="Biography">
+      <div class="grid max-w-reading gap-4 font-serif text-body text-ink">
+        {profile.biography.split("\n\n").map((para) => <p>{para}</p>)}
+      </div>
+      <h3 class="mt-10 text-title text-ink">Research interests</h3>
+      <ul class="mt-4 flex flex-wrap gap-2">
+        {
+          profile.researchInterests.map((r) => (
+            <li class="rounded-full bg-surface px-3 py-1 text-ui text-ink shadow-border">{r}</li>
+          ))
+        }
+      </ul>
+      <p class="no-print mt-10 flex flex-wrap gap-3">
+        <Button href="/cv">View CV</Button>
+        <Button href="/publications" intent="secondary">Publications</Button>
+      </p>
+    </Section>
 
-      <section class="node" aria-labelledby="appointments-heading">
-        <span class="node-mark" aria-hidden="true"></span>
-        <div class="section-head"><h2 id="appointments-heading">Appointments</h2></div>
-        <ol class="timeline">
-          {experience.map((item) => (
-            <li class:list={[item.featured && "is-featured"]}>
-              <p class="when">{item.period}</p>
-              <div>
-                {item.featured && <p class="feat-flag">Featured</p>}
-                <h3>{item.role}</h3>
-                <p class="meta">{item.institution}, {item.department}, {item.location}</p>
-                {item.project && (
-                  <p class="feat-project">
-                    <strong>{item.project}</strong>, sponsored by {item.sponsor}.
-                    {item.people && ` ${item.people.map((x) => `${x.role}: ${x.name}`).join("; ")}.`}
-                  </p>
-                )}
-                <ul>
-                  {item.highlights.map((h) => <li>{h}</li>)}
-                </ul>
-              </div>
+    <Section id="appointments-heading" title="Appointments">
+      <ol>
+        {
+          experience.map((item) => (
+            <TimelineItem
+              period={item.period}
+              title={item.role}
+              meta={`${item.institution}, ${item.department}, ${item.location}`}
+            >
+              {item.project && (
+                <p class="max-w-reading font-serif text-body text-ink">
+                  <strong class="font-semibold">{item.project}</strong>, sponsored by {item.sponsor}.
+                  {item.people && ` ${item.people.map((x) => `${x.role}: ${x.name}`).join("; ")}.`}
+                </p>
+              )}
+              <ul class="max-w-reading list-disc space-y-1 ps-6 font-serif text-body text-ink marker:text-signal">
+                {item.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+            </TimelineItem>
+          ))
+        }
+      </ol>
+    </Section>
+
+    <Section id="education-heading" title="Education">
+      <ol>
+        {
+          profile.education.map((edu) => (
+            <TimelineItem period={edu.period} title={edu.degree} meta={`${edu.institution}, ${edu.grade}`}>
+              {edu.thesis && (
+                <p class="max-w-reading font-serif text-body text-ink">
+                  Thesis: <em>{edu.thesis}</em>
+                </p>
+              )}
+            </TimelineItem>
+          ))
+        }
+      </ol>
+    </Section>
+
+    <Section id="courses" title="Courses and certifications" intro="Online courses completed alongside teaching and research.">
+      <ul class="grid gap-x-10 md:grid-cols-2">
+        {
+          profile.courses.map((c) => (
+            <li class="grid gap-1 border-t border-rule py-4">
+              <span class="font-serif text-body font-semibold text-ink">{c.title}</span>
+              <span class="text-ui text-muted">{c.provider}</span>
             </li>
-          ))}
-        </ol>
-      </section>
+          ))
+        }
+      </ul>
+    </Section>
 
-      <section class="node" aria-labelledby="education-heading">
-        <span class="node-mark" aria-hidden="true"></span>
-        <div class="section-head"><h2 id="education-heading">Education</h2></div>
-        <ol class="timeline">
-          {profile.education.map((edu) => (
-            <li>
-              <p class="when">{edu.period}</p>
-              <div>
-                <h3>{edu.degree}</h3>
-                <p class="meta">{edu.institution}, {edu.grade}</p>
-                {edu.thesis && <p>Thesis: <em>{edu.thesis}</em></p>}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="node" id="courses" aria-labelledby="courses-heading">
-        <span class="node-mark" aria-hidden="true"></span>
-        <div class="section-head">
-          <h2 id="courses-heading">Courses and certifications</h2>
-          <p>Online courses completed alongside teaching and research.</p>
-        </div>
-        <ul class="course-list">
-          {profile.courses.map((c) => (
-            <li>
-              <span class="course-title">{c.title}</span>
-              <span class="meta">{c.provider}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section class="node" aria-labelledby="stack-heading">
-        <span class="node-mark" aria-hidden="true"></span>
-        <div class="section-head"><h2 id="stack-heading">Laboratory and technical skills</h2></div>
-        <dl class="stack">
-          {profile.technicalStack.map((g) => (
+    <Section id="stack-heading" title="Laboratory and technical skills">
+      <dl class="grid gap-x-10 md:grid-cols-[14rem_1fr]">
+        {
+          profile.technicalStack.map((g) => (
             <>
-              <dt>{g.group}</dt>
-              <dd>{g.items.join(", ")}</dd>
+              <dt class="border-t border-rule pt-4 font-sans text-ui font-semibold text-ink md:pb-4">{g.group}</dt>
+              <dd class="pb-4 font-serif text-body text-ink md:border-t md:border-rule md:pt-4">{g.items.join(", ")}</dd>
             </>
-          ))}
-        </dl>
-      </section>
-    </div>
+          ))
+        }
+      </dl>
+    </Section>
   </div>
-
-  <script>
-    import { reveal } from "../lib/inview";
-
-    // Research-interest chips light in sequence once.
-    reveal(".about-head .tag-list", { stagger: ".tag", threshold: 0.6 });
-  </script>
-</BaseLayout>
+</SiteLayout>
