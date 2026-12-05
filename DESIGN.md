@@ -1,6 +1,6 @@
-# DESIGN.md: Research journal, monochrome (v3)
+# DESIGN.md: Research journal with a signal line (v2)
 
-The design contract for the rebuilt site (ADR 0007, superseded in colour and motion by the Proposed ADR 0010, `docs/REBUILD_PLAN.md` section 7). Tokens live in `src/styles/tokens.css`, the Tailwind mapping in `src/styles/site.css`, variants in `src/design/recipes.ts`. Pages not yet rebuilt follow `docs/DESIGN-legacy.md` ("The Schematic") until they move.
+The design contract for the rebuilt site (ADR 0007; its motion budget is superseded by the Proposed ADR 0010, `docs/REBUILD_PLAN.md` section 7). Tokens live in `src/styles/tokens.css`, the Tailwind mapping in `src/styles/site.css`, variants in `src/design/recipes.ts`. Pages not yet rebuilt follow `docs/DESIGN-legacy.md` ("The Schematic") until they move.
 
 ## 1. Direction
 
@@ -9,28 +9,26 @@ Written before any screen, in the five lines unslop asks for (heydamir/unslop, C
 - **Product.** The research record of an electrical engineer who protects electric-vehicle energy storage, for hiring committees, collaborators and prospective students.
 - **Character.** Exact, unhurried, quietly technical.
 - **World.** The doctoral thesis and the lab bench: circuit schematics, measured tables, figure captions with their sources.
-- **Moments.** The work graph in the home hero (three research territories) (`WorkGraphHero.astro`); later, the efficiency figures on the case studies. Contrast, line weight and detail go there, not into the chrome.
-- **Signature.** The signal node: one ink dot on a hairline that opens each section, and the same dot in the wordmark. The interface has no hue at all (ADR 0010).
+- **Moments.** The work graph in the home hero (three research territories) (`WorkGraphHero.astro`); later, the efficiency figures on the case studies. Colour and detail go there, not into the chrome.
+- **Signature.** The signal node: one teal dot on a hairline that opens each section, and the same dot in the wordmark.
 
 Mode (Impeccable): Experience and Read. The work leads; chrome recedes; precision and restraint over effects.
 
-## 2. Colour roles (monochrome, ADR 0010)
+## 2. Colour roles
 
-Every token has zero chroma. Names are kept from v2 so components follow; the meaning below is the new one. Hierarchy comes from size, weight, serif against sans, line weight, dash pattern, node shape, tone and spacing, never from hue. Photographs keep their own colour.
+| Role        | Light                                              | Dark                   | Use                                    |
+| ----------- | -------------------------------------------------- | ---------------------- | -------------------------------------- |
+| paper       | oklch(0.985 0.004 95)                              | oklch(0.17 0.012 240)  | Page background                        |
+| surface     | oklch(0.962 0.006 95)                              | oklch(0.215 0.014 240) | Callouts, figure plates, the footer    |
+| ink         | oklch(0.22 0.015 250)                              | oklch(0.94 0.008 95)   | Text                                   |
+| muted       | oklch(0.46 0.015 250)                              | oklch(0.73 0.012 240)  | Meta, captions                         |
+| rule        | oklch(0.88 0.008 95)                               | oklch(0.31 0.014 240)  | Hairlines                              |
+| signal      | oklch(0.47 0.09 205)                               | oklch(0.79 0.1 200)    | Links, focus, primary button, series 1 |
+| signal-soft | oklch(0.93 0.03 205)                               | oklch(0.3 0.05 205)    | Selected states, the controller block  |
+| battery     | oklch(0.53 0.12 70) text, oklch(0.63 0.14 72) fill | oklch(0.83 0.13 80)    | Awards, series 2                       |
+| danger      | oklch(0.53 0.18 27)                                | oklch(0.73 0.15 27)    | Errors, the Danger health state        |
 
-| Role        | Light                                     | Dark            | Use                                                     |
-| ----------- | ----------------------------------------- | --------------- | ------------------------------------------------------- |
-| paper       | oklch(0.99 0 0)                           | oklch(0.15 0 0) | Page background                                         |
-| surface     | oklch(0.96 0 0)                           | oklch(0.2 0 0)  | Callouts, figure plates, the footer                     |
-| ink         | oklch(0.18 0 0)                           | oklch(0.95 0 0) | Text                                                    |
-| muted       | oklch(0.45 0 0)                           | oklch(0.72 0 0) | Meta, captions                                          |
-| rule        | oklch(0.88 0 0)                           | oklch(0.3 0 0)  | Hairlines                                               |
-| signal      | oklch(0.18 0 0)                           | oklch(0.95 0 0) | Links, focus, primary button, series 1 (the strong one) |
-| signal-soft | oklch(0.93 0 0)                           | oklch(0.28 0 0) | Selected states, the controller block                   |
-| battery     | oklch(0.42 0 0) text, oklch(0.6 0 0) fill | oklch(0.78 0 0) | Awards, series 2 (the lighter one)                      |
-| danger      | oklch(0.3 0 0)                            | oklch(0.88 0 0) | Errors, the Danger health state, always with text       |
-
-`tests/contrast.test.ts` measures every text pair (4.5:1) and fills (3:1) in both themes. Two chart series are told apart by tone (ink against mid grey) and by label or direct value, not by hue. A state such as Danger always carries its word.
+`tests/contrast.test.ts` measures every text pair (4.5:1) and fills (3:1) in both themes. The paper is near-white with a faint warm tint, not cream, and the accent is the thesis teal, not terracotta.
 
 ## 3. Typography
 

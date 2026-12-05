@@ -4,16 +4,16 @@
    checks that the two dark blocks stay identical. */
 :root {
   color-scheme: light;
-  --paper: oklch(0.99 0 0);
-  --surface: oklch(0.96 0 0);
-  --ink: oklch(0.18 0 0);
-  --muted: oklch(0.45 0 0);
-  --rule: oklch(0.88 0 0);
-  --signal: oklch(0.18 0 0);
-  --signal-soft: oklch(0.93 0 0);
-  --battery: oklch(0.42 0 0);
-  --battery-fill: oklch(0.6 0 0);
-  --danger: oklch(0.3 0 0);
+  --paper: oklch(0.985 0.004 95);
+  --surface: oklch(0.962 0.006 95);
+  --ink: oklch(0.22 0.015 250);
+  --muted: oklch(0.46 0.015 250);
+  --rule: oklch(0.88 0.008 95);
+  --signal: oklch(0.47 0.09 205);
+  --signal-soft: oklch(0.93 0.03 205);
+  --battery: oklch(0.53 0.12 70);
+  --battery-fill: oklch(0.63 0.14 72);
+  --danger: oklch(0.53 0.18 27);
   --img-outline: oklch(0 0 0 / 0.1);
   --sh-border:
     0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06),
@@ -26,16 +26,16 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: oklch(0.15 0 0);
-    --surface: oklch(0.2 0 0);
-    --ink: oklch(0.95 0 0);
-    --muted: oklch(0.72 0 0);
-    --rule: oklch(0.3 0 0);
-    --signal: oklch(0.95 0 0);
-    --signal-soft: oklch(0.28 0 0);
-    --battery: oklch(0.78 0 0);
-    --battery-fill: oklch(0.6 0 0);
-    --danger: oklch(0.88 0 0);
+    --paper: oklch(0.17 0.012 240);
+    --surface: oklch(0.215 0.014 240);
+    --ink: oklch(0.94 0.008 95);
+    --muted: oklch(0.73 0.012 240);
+    --rule: oklch(0.31 0.014 240);
+    --signal: oklch(0.79 0.1 200);
+    --signal-soft: oklch(0.3 0.05 205);
+    --battery: oklch(0.83 0.13 80);
+    --battery-fill: oklch(0.78 0.14 78);
+    --danger: oklch(0.73 0.15 27);
     --img-outline: oklch(1 0 0 / 0.1);
     --sh-border: 0 0 0 1px oklch(1 0 0 / 0.08);
     --sh-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
@@ -44,16 +44,16 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: oklch(0.15 0 0);
-  --surface: oklch(0.2 0 0);
-  --ink: oklch(0.95 0 0);
-  --muted: oklch(0.72 0 0);
-  --rule: oklch(0.3 0 0);
-  --signal: oklch(0.95 0 0);
-  --signal-soft: oklch(0.28 0 0);
-  --battery: oklch(0.78 0 0);
-  --battery-fill: oklch(0.6 0 0);
-  --danger: oklch(0.88 0 0);
+  --paper: oklch(0.17 0.012 240);
+  --surface: oklch(0.215 0.014 240);
+  --ink: oklch(0.94 0.008 95);
+  --muted: oklch(0.73 0.012 240);
+  --rule: oklch(0.31 0.014 240);
+  --signal: oklch(0.79 0.1 200);
+  --signal-soft: oklch(0.3 0.05 205);
+  --battery: oklch(0.83 0.13 80);
+  --battery-fill: oklch(0.78 0.14 78);
+  --danger: oklch(0.73 0.15 27);
   --img-outline: oklch(1 0 0 / 0.1);
   --sh-border: 0 0 0 1px oklch(1 0 0 / 0.08);
   --sh-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
