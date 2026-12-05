@@ -147,6 +147,41 @@ describe("deploy credentials are scoped to the deploy step", () => {
   });
 });
 
+describe("the Vercel deploy job is hardened and its credentials are scoped", () => {
+  const ci = readFileSync(".github/workflows/ci.yml", "utf8");
+  const job = ci.slice(ci.indexOf("\n  deploy-vercel:"));
+  const names = [...job.matchAll(/^ {6}- name: (.+)$/gm)].map((m) => m[1]);
+  const stepText = (name: string) => {
+    const start = job.indexOf(`- name: ${name}`);
+    const next = job.indexOf("\n      - name:", start + 1);
+    return job.slice(start, next === -1 ? undefined : next);
+  };
+  it("runs only on main after verify, behind a repository variable", () => {
+    expect(job).toContain("needs: [verify]");
+    expect(job).toContain("github.ref == 'refs/heads/main'");
+    expect(job).toContain("vars.VERCEL_CI_DEPLOY == 'true'");
+    expect(job).toContain("vercel@");
+    expect(job).not.toMatch(/vercel@(latest|\^|~)/);
+  });
+  it("hardens the runner, pins every action by SHA and keeps no git credentials", () => {
+    expect(stepText(names[0])).toContain("step-security/harden-runner@");
+    for (const use of job.matchAll(/uses: (\S+)@(\S+)/g))
+      expect(use[2], use[1]).toMatch(/^[0-9a-f]{40}$/);
+    expect(stepText("Checkout repository")).toContain("persist-credentials: false");
+  });
+  it("gives VERCEL_TOKEN to the pull and deploy steps only", () => {
+    const withToken = names.filter((n) => stepText(n).includes("secrets.VERCEL_TOKEN"));
+    expect(withToken).toEqual(["Pull Vercel project settings", "Deploy to Vercel"]);
+    expect(job.slice(0, job.indexOf("steps:"))).not.toContain("VERCEL_TOKEN");
+    expect(stepText("Build for Vercel (static output, functions and the CV PDF)")).not.toContain(
+      "VERCEL_TOKEN",
+    );
+  });
+  it("keeps the Cloudflare credentials out of the Vercel job", () => {
+    expect(job).not.toContain("CLOUDFLARE_");
+  });
+});
+
 describe("canonical deployment URL", () => {
   const site = /site:\s*"([^"]+)"/.exec(read("astro.config.mjs"))?.[1] ?? "";
   const files = [
