@@ -53,7 +53,7 @@ One choreographed moment per page plus the trace:
 - 404: the open switch swings toward the contact three times, sparks once and settles open.
 - Case studies: the chapter rail marks the last chapter whose heading is above the reading line (30% of the viewport) and nothing above the first; a rAF-throttled scroll listener.
 - Page changes cross-fade for 0.16 s (CSS view transitions); the header stays; each thread's title morphs between the home, research index and case study.
-- Motion system (site-wide): text links draw a full-strength line from the left on hover and focus; buttons brighten on hover and focus and press in on `:active`; the header CV button raises a bar of trace colour.
+- Motion system (site-wide): text links draw a full-strength line from the left on hover and focus; buttons gain a tint and a ring on hover and focus (pseudo-elements that fade) and press in on `:active`; the header CV button raises a bar of trace colour.
 - Nav: the current-page indicator is a real element with a view-transition-name, so it slides between items on navigation.
 - Page changes: the old page fades out in 0.12 s and the new one rises 8 px into place (0.26 s); header, nav indicator and thread titles keep their own groups.
 - The trace ends in a bright head at its leading edge (scroll-driven `--fill`); each node flashes a ring once when it first crosses the reading line; the footer's ground symbol flashes once when it enters view.
@@ -63,11 +63,13 @@ One choreographed moment per page plus the trace:
 - Contact: the copy button draws a check mark on success; the address pings once on hover and focus. CV: the download icon nudges. Monogram: the wire draws, then the node pops.
   All CSS except the rail (CSP-hashed). Everything sits behind `prefers-reduced-motion: no-preference`.
 
-Script-driven motion (ADR 0006). Each is a progressive enhancement that loads only for the visitors who get it, so reduced-motion visitors download none of it:
+Script-driven motion (ADR 0008, which supersedes ADR 0006). All of it is in one deferred module, `src/lib/motion.ts` (`initMotion()`, behind a `canMove()` guard: not `navigator.webdriver`, not reduced motion). There is no animation engine; the only library is Lenis, loaded late:
 
-- `src/lib/miniflow.ts` (Anime.js): the At a glance figures light their stages in order, send a signal down each arrow, then settle the bars and gauge. It plays once, about 3 s, when the figure comes into view, and again on hover or focus. It never loops, so it needs no pause control (WCAG 2.2.2). Figures rest on their finished picture.
-- `src/lib/scroll.ts`, loading `scroll-motion.ts` (Lenis and GSAP ScrollTrigger): Lenis smooths the wheel for a fine pointer; ScrollTrigger scrubs the signal trace only in browsers without CSS `animation-timeline`. Touch screens and reduced motion keep native scrolling.
-- `src/components/EfficiencyBars.tsx` (bklit-ui): on `/research/hess-protection` the efficiency figure becomes an interactive chart when it nears the viewport. It is client-only (React never renders on the server, because that would emit `style=`), uses `MotionConfig reducedMotion="user"`, and snaps its tooltip under reduced motion. The static SVG and the data table stay as the default and the fallback.
+- Reveals (`src/lib/inview.ts`, listed in `motion.ts`), node flashes, the probe count-up and the ground and contact pings. Reveals keep the `rv-wait` and `rv-in` classes and the `beforeprint` handling, and a scroll sweep reveals whatever a jump skipped. The count-up writes into an aria-hidden copy laid over the real value, so no node is added or swapped and the box never changes size.
+- The At a glance figures light their stages in order, send a signal down each arrow, then settle the bars and gauge, with the Web Animations API. It plays once, about 3 s, when the figure comes into view, never on hover or focus, and never loops, so it needs no pause control (WCAG 2.2.2). Figures rest on their finished picture.
+- `src/lib/smooth-scroll.ts` (Lenis, on its own frame): smooths the wheel for a fine pointer without reduced motion. It is requested after the page has loaded and gone idle, or at the first wheel or key press, and starts or stops if the preferences change. Touch screens and reduced motion keep native scrolling; the signal trace is CSS `animation-timeline` only, and a browser without it shows the finished wire.
+- The efficiency figure on `/research/hess-protection` is the static SVG. Pointing at a bar (CSS `:hover`) holds it at full strength, dims the others and sets its label bold; every value is printed at its bar anyway.
+- Hover, focus and press feedback animates only opacity and transform (the ring and tint on buttons are pseudo-elements that fade).
 
 Stylesheets are scoped to the code that uses them. `global.css` holds the tokens, base, layout and shared components and declares the layer order; `workmap.css` is loaded by `WorkGraph.astro`, `pictures.css` by the two picture components, `diagrams.css` by the paper diagrams, `diagrams-mini.css` by `ResearchMini`, `MiniIcon` and `HealthGauge`, `tables.css` by the Teaching page and `highlights.css` by Home, About and CV. A page therefore ships only the CSS it needs.
 

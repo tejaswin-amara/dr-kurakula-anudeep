@@ -33,7 +33,7 @@
     --chart-2: var(--amber-trace);
     --chart-3: #8a948f;
 
-    --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+    --font-display: "Fraunces Variable", "Fraunces Fallback", "Iowan Old Style", Georgia, serif;
     --font-text: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-mono: ui-monospace, Menlo, Consolas, monospace;
     /* kept for components written against the old names */
@@ -531,7 +531,6 @@
   }
   .btn-primary:hover {
     border-color: var(--signal);
-    filter: brightness(1.08);
   }
   .btn-small {
     min-height: 44px;
@@ -921,11 +920,6 @@
   }
   .table-wrap {
     overflow-x: auto;
-  }
-  /* an interactive chart (bklit-ui island) replaces the static SVG once it has loaded */
-  .figure:has([data-live]) > .chart-group,
-  .figure:has([data-live]) > .legend {
-    display: none;
   }
   .equation {
     display: flex;
@@ -1689,6 +1683,31 @@
   inherits: false;
   initial-value: 100%;
 }
+/* Lenis smooth scroll (src/lib/smooth-scroll.ts adds these classes). This is lenis/dist/lenis.css, kept
+   here so it is not a separate request and a fine-pointer visitor needs no extra stylesheet. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+.lenis.lenis-autoToggle {
+  transition-property: overflow;
+  transition-duration: 1ms;
+  transition-behavior: allow-discrete;
+}
+
 @layer motion {
   .traced::after {
     transform: scaleY(1);
@@ -1735,41 +1754,75 @@
       animation-timing-function: var(--ease-out);
     }
 
-    /* motion: buttons and links. Hover and keyboard focus energise, a press answers the click */
-    .btn,
-    .site-nav a {
-      transition:
-        border-color 0.15s ease,
-        color 0.15s ease,
-        background-color 0.15s ease,
-        box-shadow 0.2s ease,
-        filter 0.2s ease,
-        transform 0.12s ease;
+    /* motion: buttons and links. Hover and keyboard focus energise, a press answers the click.
+       Only opacity and transform ever animate. A button carries two pseudo-elements that rest invisible:
+       ::before is a tint under the label (hover and focus fade it in) and ::after is the 3 px ring
+       around the border box (it fades in and out, instead of a box-shadow growing). Nothing here
+       transitions box-shadow, filter, colour or border-colour. */
+    .btn {
+      position: relative;
+      isolation: isolate;
     }
-    .btn:focus-visible {
-      background-color: color-mix(in srgb, var(--signal-trace) 12%, transparent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal-trace) 22%, transparent);
+    .btn::before,
+    .btn::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
     }
-    .btn-primary:focus-visible {
-      background-color: var(--signal);
-      filter: brightness(1.14);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal-trace) 35%, transparent);
+    .btn::before {
+      z-index: -1;
+      inset: -1px;
+      border-radius: inherit;
+      background: color-mix(in srgb, var(--signal-trace) 12%, transparent);
     }
-    .scope-panel .btn-primary:focus-visible {
-      background-color: #6fd3e0;
+    .btn::after {
+      inset: -4px;
+      border: 3px solid color-mix(in srgb, var(--signal-trace) 22%, transparent);
+      border-radius: 5px;
+    }
+    .btn-primary::before {
+      background: rgb(255 255 255 / 0.14);
+    }
+    .btn-primary::after {
+      border-color: color-mix(in srgb, var(--signal-trace) 35%, transparent);
+    }
+    .btn {
+      transition: transform 0.12s ease;
+    }
+    .btn:focus-visible::before,
+    .btn:focus-visible::after {
+      opacity: 1;
     }
     .btn:active {
       transform: translateY(1px) scale(0.97);
-      box-shadow: none;
-      filter: brightness(0.96);
       transition-duration: 0.05s;
     }
-    /* the CV button in the header: a bar of trace colour rises along its foot */
-    .header-cv {
-      box-shadow: inset 0 0 0 0 var(--signal-trace);
+    .btn:active::after {
+      opacity: 0;
+      transition-duration: 0.05s;
     }
-    .header-cv:focus-visible {
-      box-shadow: inset 0 -3px 0 0 var(--signal-trace);
+    /* the CV button in the header: a bar of trace colour rises along its foot (a scaled bar, in place of
+       the tint) */
+    .header-cv::before {
+      inset: auto -1px -1px;
+      height: 3px;
+      border-radius: 0;
+      background: var(--signal-trace);
+      opacity: 1;
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform 0.2s ease;
+    }
+    .header-cv:focus-visible::before {
+      transform: scaleY(1);
+    }
+    @media (forced-colors: active) {
+      .btn::before,
+      .btn::after {
+        display: none;
+      }
     }
     /* text links: the rest underline dims, a full-strength line draws in from the left on keyboard
        focus always, and on hover only for fine pointers */
@@ -1789,20 +1842,15 @@
       text-decoration-thickness: 1px;
     }
     @media (hover: hover) and (pointer: fine) {
-      .btn:hover {
-        background-color: color-mix(in srgb, var(--signal-trace) 12%, transparent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal-trace) 22%, transparent);
+      .btn:hover::before,
+      .btn:hover::after {
+        opacity: 1;
       }
-      .btn-primary:hover {
-        background-color: var(--signal);
-        filter: brightness(1.14);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal-trace) 35%, transparent);
+      .btn:active:hover::after {
+        opacity: 0;
       }
-      .scope-panel .btn-primary:hover {
-        background-color: #6fd3e0;
-      }
-      .header-cv:hover {
-        box-shadow: inset 0 -3px 0 0 var(--signal-trace);
+      .header-cv:hover::before {
+        transform: scaleY(1);
       }
       :is(main, .site-footer) a:not([class]):hover,
       .footer-links a:hover,
@@ -1894,18 +1942,7 @@
       animation: mv-fade 0.2s var(--ease-out) 0.3s backwards;
     }
 
-    /* Without CSS scroll-driven animations, scroll.ts scrubs --fill with GSAP ScrollTrigger and marks the wire .gs-trace */
-    .traced.gs-trace::after {
-      transform: none;
-      background: linear-gradient(
-        to bottom,
-        var(--signal-trace) 0,
-        var(--signal-trace) calc(var(--fill) - 20px),
-        var(--trace-head) var(--fill),
-        transparent var(--fill)
-      );
-    }
-
+    /* Browsers without CSS scroll-driven animations keep the finished, fully lit wire (no script fallback). */
     @supports (animation-timeline: view()) {
       /* The signal trace draws as you scroll through the section */
       /* motion: trace. The lit part ends in a bright head at the leading edge, like current arriving */
@@ -1983,7 +2020,7 @@
     }
     /* Chart marks: see "motion: figures" below (class-based, staggered) */
 
-    /* motion: trace nodes. One ring flashes when the trace reaches a node (class set once by BaseLayout) */
+    /* motion: trace nodes. One ring flashes when the trace reaches a node (class set once by motion.ts) */
     .node > .node-mark::after {
       content: "";
       position: absolute;
@@ -2010,7 +2047,7 @@
       animation-delay: 0.24s;
     }
 
-    /* motion: probe readouts. The accent bar sweeps in and the value counts up once (BaseLayout script) */
+    /* motion: probe readouts. The accent bar sweeps in and the value counts up once (motion.ts) */
     .stat.is-armed::before {
       transform: scaleX(0);
       transform-origin: left center;
@@ -2025,9 +2062,14 @@
     .stat-value .sv-live {
       position: absolute;
       inset: 0;
-    }
-    .stat-value .sv-final {
       opacity: 0;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .stat-value.is-counting .sv-final {
+      opacity: 0;
+    }
+    .stat-value.is-counting .sv-live {
+      opacity: 1;
     }
 
     /* motion: scope panel. A single power-on sweep crosses the grid on load */
@@ -2111,9 +2153,6 @@
       .traced::after {
         animation: none;
         background: Highlight;
-      }
-      .stat-value .sv-final {
-        opacity: 1;
       }
     }
   }
@@ -2341,6 +2380,27 @@
     }
     .figure.rv-in .legend {
       animation: mv-fade 0.25s var(--ease-out) 0.4s backwards;
+    }
+
+    /* Read-out on the efficiency bars (the static chart replaced a live React one): pointing at a bar
+       holds it at full strength, dims the others and sets its value label bold. The values are always
+       printed at the bar ends, so this is a convenience for a pointer, never the only way to read them.
+       Only opacity animates. Bars and labels share an index class (i-0, i-1 ...) from charts.ts. */
+    @media (hover: hover) and (pointer: fine) {
+      .chart .readout .grow-x rect {
+        transition: opacity 0.15s ease;
+      }
+      .chart .readout:has(.grow-x rect:hover) .grow-x rect:not(:hover) {
+        opacity: 0.4;
+      }
+      .chart .readout:has(.grow-x .i-0:hover) .lbl .i-0,
+      .chart .readout:has(.grow-x .i-1:hover) .lbl .i-1,
+      .chart .readout:has(.grow-x .i-2:hover) .lbl .i-2,
+      .chart .readout:has(.grow-x .i-3:hover) .lbl .i-3,
+      .chart .readout:has(.grow-x .i-4:hover) .lbl .i-4,
+      .chart .readout:has(.grow-x .i-5:hover) .lbl .i-5 {
+        font-weight: 700;
+      }
     }
 
     /* motion: equations. A soft highlight sweeps across once. */
@@ -2940,6 +3000,14 @@
     }
     .traced {
       padding-left: 0;
+    }
+    /* A page printed straight after a reveal shows the finished picture, never an entrance caught at its
+       first frame (the reveals add rv-in on beforeprint, and their animations start from hidden). */
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
     }
     .page {
       padding-block: 0;

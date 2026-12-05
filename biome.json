@@ -25,8 +25,6 @@
       "!!**/dist",
       "!!**/.astro",
       "!!**/.vercel",
-      "!!**/src/components/bklit",
-      "!!**/src/styles/bklit.css",
       "!!**/node_modules",
       "!!**/.lighthouseci",
       "!!**/test-results",
