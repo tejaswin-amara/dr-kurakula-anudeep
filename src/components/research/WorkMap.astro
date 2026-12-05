@@ -1,0 +1,117 @@
+---
+// "How the work connects" (docs/REBUILD_PLAN.md section 8.2): a static map of the threads, methods, papers
+// and patents, laid out at build time (src/lib/workgraph.ts). No hover choreography and no script: each item
+// is a link, and "Connections as a list" is the text equivalent that is also the keyboard route (the 25 or
+// so drawn links stay out of the tab order so a keyboard user is not made to tab through the picture).
+// Below 40rem of plate a simpler map (threads and methods) replaces the full one.
+import { getCollection } from "astro:content";
+import {
+  buildWorkGraph,
+  connectionsOf,
+  FRAME_NARROW,
+  FRAME_WIDE,
+  layoutWorkGraph,
+  narrowGraph,
+} from "../../lib/workgraph";
+
+const publications = (await getCollection("publications")).map((e) => e.data);
+const patents = (await getCollection("patents")).map((e) => e.data);
+const full = buildWorkGraph({ publications, patents });
+const connections = connectionsOf(full);
+const kindOf = new Map(full.nodes.map((n) => [n.id, n.kind]));
+const variants = [
+  { key: "w", cls: "wm-wide", W: FRAME_WIDE.w, H: FRAME_WIDE.h, narrow: false, graph: full },
+  {
+    key: "n",
+    cls: "wm-narrow",
+    W: FRAME_NARROW.w,
+    H: FRAME_NARROW.h,
+    narrow: true,
+    graph: narrowGraph(full),
+  },
+].map((v) => ({ ...v, ...layoutWorkGraph(v.graph, v.W, v.H, { narrow: v.narrow }) }));
+const rel = (v: number, o: number) => Math.round((v - o) * 10) / 10;
+const descId = (id: string) => `wm-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
+---
+
+<figure class="workmap plate rounded-panel bg-surface p-4 sm:p-6" aria-label="Map of work">
+  {variants.map((v) => (
+    <svg
+      class:list={["wm-svg", v.cls]}
+      viewBox={`0 0 ${v.W} ${v.H}`}
+      role="group"
+      aria-label={`${v.nodes.length} items and how they connect`}
+    >
+      <g aria-hidden="true">
+        {v.edges.map((e) => (
+          <path
+            class:list={["wm-edge", kindOf.get(e.source) === "thread" && kindOf.get(e.target) === "thread" && "wm-spine"]}
+            d={e.d}
+          />
+        ))}
+      </g>
+      <g>
+        {v.nodes.map((n) => (
+          <a
+            class:list={["wm-node", `k-${n.kind}`]}
+            href={n.href}
+            tabindex="-1"
+            aria-label={`${n.label}. ${n.name}`}
+            aria-describedby={descId(n.id)}
+            data-id={n.id}
+          >
+            <g transform={`translate(${n.x} ${n.y})`}>
+              <circle class="wm-hit" r={Math.max(n.r + 10, v.narrow ? 26 : 18)} />
+              {n.leader && (
+                <line
+                  class="wm-leader"
+                  x1={rel(n.leader.x1, n.x)}
+                  y1={rel(n.leader.y1, n.y)}
+                  x2={rel(n.leader.x2, n.x)}
+                  y2={rel(n.leader.y2, n.y)}
+                />
+              )}
+              {n.kind === "thread" && <circle class="wm-halo" r={n.r + 8} />}
+              {n.kind === "patent" ? (
+                <path class="wm-dot" d={`M0 ${-n.r}L${n.r} 0L0 ${n.r}L${-n.r} 0Z`} />
+              ) : (
+                <circle class="wm-dot" r={n.r} />
+              )}
+              {n.kind === "thread" && <circle class="wm-core" r="6" />}
+              <circle class="wm-ring" r={n.r + 7} />
+              <text
+                class="wm-label"
+                x={rel(n.lx, n.x)}
+                y={rel(n.ly, n.y)}
+                text-anchor={n.anchor}
+                aria-hidden="true"
+              >
+                {n.lines.length === 1
+                  ? n.lines[0]
+                  : n.lines.map((l, k) => <tspan x={rel(n.lx, n.x)} dy={k === 0 ? 0 : "1.15em"}>{k < n.lines.length - 1 ? `${l} ` : l}</tspan>)}
+              </text>
+            </g>
+          </a>
+        ))}
+      </g>
+    </svg>
+  ))}
+  <figcaption class="mt-4 font-sans text-caption text-muted">
+    <ul class="mb-3 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0 text-ui text-ink" aria-label="Legend">
+      <li><span class="wm-key k-thread"></span>Research thread</li>
+      <li><span class="wm-key k-method"></span>Method or tool</li>
+      <li class="wm-wide-only"><span class="wm-key k-paper"></span>Paper</li>
+      <li class="wm-wide-only"><span class="wm-key k-patent"></span>Patent</li>
+    </ul>
+    <details class="wm-text">
+      <summary class="cursor-pointer text-ui text-signal">Connections as a list</summary>
+      <ul class="mt-3 grid gap-2 text-ui text-ink">
+        {full.nodes.map((n) => (
+          <li>
+            <a class="underline underline-offset-[0.18em]" href={n.href}>{n.label}</a><span id={descId(n.id)} class="text-muted">Connects to {(connections.get(n.id) ?? []).join("; ")}.</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </figcaption>
+</figure>

@@ -2,11 +2,11 @@
 // Research index (docs/REBUILD_PLAN.md section 8.2): the three threads as larger entries (summary, headline
 // results, an at-a-glance figure on a plate), then the static map of how the work connects.
 import ResearchMini from "../../components/research/ResearchMini.astro";
+import WorkMap from "../../components/research/WorkMap.astro";
 import KeyResult from "../../components/site/KeyResult.astro";
 import PageHeader from "../../components/site/PageHeader.astro";
 import Section from "../../components/site/Section.astro";
 import ThreadGlyph from "../../components/site/ThreadGlyph.astro";
-import WorkGraphHero from "../../components/site/WorkGraphHero.astro";
 import patents from "../../data/patents.json";
 import { textLink } from "../../design/recipes";
 import SiteLayout from "../../layouts/SiteLayout.astro";
@@ -83,7 +83,7 @@ const related = (k: "hess" | "twin" | "iot") => {
       title="How the work connects"
       intro="The three threads, the methods and tools they share, and the papers and patents that came from them. Each item links to its page."
     >
-      <WorkGraphHero />
+      <WorkMap />
     </Section>
   </div>
 </SiteLayout>
