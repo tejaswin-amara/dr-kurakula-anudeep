@@ -27,8 +27,6 @@ function build(svg: SVGSVGElement): Animation[] {
   const byKind = (k: Kind) => q<SVGAElement>(svg, `.hg-node.k-${k}`);
   const dots = (n: Element) => q(n, ".hg-dot, .hg-halo");
 
-  for (const el of q(svg, ".hg-land")) add(el, fade, 0, 700);
-
   const threads = byKind("thread");
   threads.forEach((n, i) => {
     for (const d of dots(n)) add(d, pop, 100 + i * 140, 500);
