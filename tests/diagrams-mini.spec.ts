@@ -5,7 +5,8 @@ import results from "../src/data/results.json" with { type: "json" };
 
 // The "at a glance" diagrams beside each research thread (home page and /research).
 
-const ROUTES = ["/", "/research/"];
+// The v2 home page no longer carries the mini figures; they stay on /research until Phase 4.
+const ROUTES = ["/research/"];
 const KINDS = ["efficiency", "twin", "iot"] as const;
 const passive = results.efficiencyProgression.find((d) => d.label === "Passive topology");
 const hil = results.efficiencyProgression.find((d) => d.platform.startsWith("HIL"));
@@ -212,7 +213,7 @@ test("one-shot reveal: waits below the fold, then plays once and ends finished",
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "webdriver", { get: () => false }),
   );
-  await page.goto("/");
+  await page.goto("/research/");
   const last = page.locator(".circuit-item").last();
   await expect(last).toHaveClass(/rv-wait/);
   await last.scrollIntoViewIfNeeded();
@@ -233,7 +234,7 @@ test.describe("mini diagrams: signal flow", () => {
   test("every connector has a pulse that sits inside the viewBox and is invisible at rest", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/research/");
     const bad = await page.evaluate(() => {
       const out: string[] = [];
       for (const svg of document.querySelectorAll<SVGSVGElement>(".mini svg.mini-svg")) {
@@ -262,7 +263,7 @@ test.describe("mini diagrams: signal flow", () => {
     await page.addInitScript(() =>
       Object.defineProperty(navigator, "webdriver", { get: () => false }),
     );
-    await page.goto("/");
+    await page.goto("/research/");
     const bad = await page.evaluate(() =>
       Array.from(document.querySelectorAll(".mini .mini-pulse, .mini .md-box, .mini .md-needle"))
         .filter((el) => {
@@ -287,7 +288,7 @@ async function loopPage(
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "webdriver", { get: () => false }),
   );
-  await page.goto("/");
+  await page.goto("/research/");
   const first = page.locator(".circuit-item").first();
   await first.scrollIntoViewIfNeeded();
   return { ctx, page, first };

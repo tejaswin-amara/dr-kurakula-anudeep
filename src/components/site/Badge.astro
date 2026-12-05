@@ -1,0 +1,8 @@
+---
+import { type BadgeVariants, badge } from "../../design/recipes";
+
+type Props = BadgeVariants & { class?: string };
+const { tone, class: className } = Astro.props;
+---
+
+<span class={badge({ tone, class: className })}><slot /></span>

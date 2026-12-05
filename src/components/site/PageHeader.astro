@@ -1,0 +1,24 @@
+---
+// Interior page opening: eyebrow, the page's only h1, a standfirst, and an optional figure on the right.
+interface Props {
+  title: string;
+  eyebrow?: string;
+  standfirst?: string;
+}
+const { title, eyebrow, standfirst } = Astro.props;
+const hasAside = Astro.slots.has("aside");
+---
+
+<header class="frame grid gap-10 py-14 md:py-20 lg:grid-cols-12 lg:items-end">
+  <div class:list={[hasAside ? "lg:col-span-7" : "lg:col-span-9"]}>
+    {eyebrow && <p class="mb-4 text-ui font-medium text-signal">{eyebrow}</p>}
+    <h1 class="text-h1 text-ink">{title}</h1>
+    {standfirst && <p class="mt-5 max-w-reading font-serif text-lead text-muted">{standfirst}</p>}
+    <slot />
+  </div>
+  {hasAside && (
+    <div class="lg:col-span-5">
+      <slot name="aside" />
+    </div>
+  )}
+</header>

@@ -1,0 +1,38 @@
+---
+import { type ButtonVariants, button } from "../../design/recipes";
+
+type Props = ButtonVariants & {
+  /** Renders a link when set; otherwise a button. */
+  href?: string;
+  type?: "button" | "submit";
+  disabled?: boolean;
+  class?: string;
+  id?: string;
+  [key: `data-${string}`]: string | undefined;
+  [key: `aria-${string}`]: string | undefined;
+};
+
+const {
+  href,
+  type = "button",
+  disabled,
+  intent,
+  size,
+  static: isStatic,
+  class: className,
+  ...rest
+} = Astro.props;
+const classes = button({ intent, size, static: isStatic, class: className });
+---
+
+{
+  href ? (
+    <a href={href} class={classes} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button type={type} class={classes} disabled={disabled} {...rest}>
+      <slot />
+    </button>
+  )
+}

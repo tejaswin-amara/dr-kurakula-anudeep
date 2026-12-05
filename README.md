@@ -3,6 +3,9 @@
 Static academic portfolio built with **Astro** and deployed on **Cloudflare Workers Static Assets**.
 
 - **Live URL:** https://dr-kurakula-anudeep.tejaswinamara.workers.dev
+- **Vercel planned origin:** https://dr-kurakula-anudeep.vercel.app
+
+The site is being rebuilt as v2 (new editorial design, a grounded research assistant, hosting on Vercel). See [the rebuild plan](docs/REBUILD_PLAN.md) and ADRs 0007 to 0009. Until the hosting migration lands, the Cloudflare address above stays live.
 
 ## Quick Start
 
