@@ -1,6 +1,6 @@
 # ADR 0009: Hosting on Vercel
 
-- **Status:** Accepted (owner decision); migration is Phase 5b of `docs/REBUILD_PLAN.md`
+- **Status:** Accepted (owner decision); code and config landed, first production deploy pending owner setup
 - **Date:** 2026-12-05
 - **Supersedes:** ADR 0002 (Cloudflare Workers Static Assets) once the migration lands
 

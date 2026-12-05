@@ -1,6 +1,6 @@
 # ADR 0008: Grounded research assistant (CopilotKit, AG-UI, Gemini)
 
-- **Status:** Accepted (owner decision); implementation pending the spike in `docs/REBUILD_PLAN.md` §9.2
+- **Status:** Accepted (owner decision); implemented with plain AG-UI over `fetch` (the plan's fallback), tested with mocks only
 - **Date:** 2026-12-05
 - **Amends:** AGENTS.md rule 1 and ADR 0006 (React on the site)
 
