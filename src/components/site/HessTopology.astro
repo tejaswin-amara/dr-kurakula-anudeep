@@ -1,0 +1,63 @@
+---
+// Home hero figure: the passive battery and supercapacitor topology of the doctoral thesis, under a
+// supervisory controller with a current limit, serving grid, traction and PV operation. Labels and values
+// come from paper-facts.json. The thesis does not name which branch is limited, so the controller is drawn
+// supervising both. Phase 4 adds a one-time draw-in (data-hero-* hooks); the static drawing is final.
+import facts from "../../data/paper-facts.json";
+
+const { battery, supercapacitor } = facts.pack;
+const NB = "\u00a0";
+const batteryValue = `${battery.volts}${NB}V, ${battery.ampHours}${NB}Ah`;
+const capValue = `${supercapacitor.volts}${NB}V, ${supercapacitor.farads}${NB}F`;
+const limit = `${facts.supervisoryLimitAmps}${NB}A current limit`;
+const desc = `A ${battery.chemistry} battery (${batteryValue}) and a supercapacitor (${capValue}) share one DC bus without extra power converters. A supervisory controller with a ${limit} watches both branches. The bus serves grid, traction and PV operation.`;
+---
+
+<figure class="flex flex-col gap-4" data-hero-figure>
+  <svg
+    viewBox="0 0 360 276"
+    class="h-auto w-full max-w-[30rem] overflow-visible"
+    role="img"
+    aria-labelledby="hess-fig-title hess-fig-desc"
+  >
+    <title id="hess-fig-title">Passive battery and supercapacitor storage under supervisory control</title>
+    <desc id="hess-fig-desc">{desc}</desc>
+
+    <g class="fill-none stroke-ink" stroke-width="1.75" stroke-linecap="round" data-hero-wires>
+      <path d="M40 84H330M40 224H330" />
+      <path d="M90 84V140M90 152V224" />
+      <path d="M190 84V142M190 154V224" />
+      <path d="M300 84V128M300 180V224" />
+    </g>
+
+    <g class="fill-none stroke-ink" stroke-linecap="round">
+      <path d="M68 140H112" stroke-width="2.5" />
+      <path d="M80 152H100" stroke-width="5" />
+      <path d="M172 142H208M172 154H208" stroke-width="2.5" />
+      <rect x="270" y="128" width="60" height="52" rx="6" stroke-width="1.75" />
+    </g>
+
+    <g data-hero-control>
+      <rect x="62" y="4" width="236" height="50" rx="8" class="fill-signal-soft stroke-signal" stroke-width="1.5" />
+      <path d="M90 54V112M190 54V112" class="fill-none stroke-signal" stroke-width="1.5" stroke-dasharray="4 4" />
+      <circle cx="90" cy="112" r="4" class="fill-signal" />
+      <circle cx="190" cy="112" r="4" class="fill-signal" />
+    </g>
+
+    <g class="fill-ink font-sans" text-anchor="middle">
+      <text x="180" y="25" class="text-[15px] font-semibold">Supervisory controller</text>
+      <text x="180" y="44" class="fill-muted text-[13px]">{limit}</text>
+      <text x="300" y="159" class="text-[14px] font-medium">Load</text>
+      <text x="90" y="248" class="text-[14px] font-medium">{battery.chemistry} battery</text>
+      <text x="90" y="266" class="fill-muted text-[13px]">{batteryValue}</text>
+      <text x="190" y="248" class="text-[14px] font-medium">Supercapacitor</text>
+      <text x="190" y="266" class="fill-muted text-[13px]">{capValue}</text>
+      <text x="300" y="248" class="text-[14px] font-medium">Grid, traction</text>
+      <text x="300" y="266" class="fill-muted text-[13px]">and PV</text>
+    </g>
+  </svg>
+  <figcaption class="max-w-[30rem] text-caption text-muted">
+    The storage pack studied in the doctoral thesis: passive, with protection added by control rather
+    than by extra converters.
+  </figcaption>
+</figure>

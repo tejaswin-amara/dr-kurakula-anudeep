@@ -4,7 +4,8 @@ import { expect, test } from "@playwright/test";
 // labels are legible at the rendered scale, and nothing scrolls sideways.
 test.use({ reducedMotion: "reduce" });
 
-const pages = ["/about", "/", "/publications", "/teaching", "/cv"];
+// The v2 home page has no signal trace; legacy pages keep it until they are rebuilt.
+const pages = ["/about", "/publications", "/teaching", "/cv"];
 const sizes = [
   { name: "phone", width: 390, height: 844 },
   { name: "desktop", width: 1440, height: 900 },
@@ -48,7 +49,7 @@ for (const size of sizes) {
     }
 
     test("work map labels render at 12 px or more", async ({ page }) => {
-      await page.goto("/");
+      await page.goto("/research");
       const sizesPx = await page.evaluate(() => {
         const svg = [...document.querySelectorAll<SVGSVGElement>("svg.wm-svg")].find(
           (s) => s.getBoundingClientRect().width > 0,
@@ -65,19 +66,26 @@ for (const size of sizes) {
   });
 }
 
-test("hero actions are visible without scrolling at 1440x900", async ({ page }) => {
+test("home hero: the name and primary action are visible without scrolling at 1440x900", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  for (const sel of [".hero .btn-primary", ".hero .hero-link"]) {
-    const box = await page.locator(sel).boundingBox();
-    expect(box, sel).not.toBeNull();
-    expect((box?.y ?? 0) + (box?.height ?? 0), sel).toBeLessThanOrEqual(900);
+  for (const loc of [
+    page.locator("h1"),
+    page.getByRole("link", { name: "Read the research" }),
+    page.getByRole("img", { name: /battery and supercapacitor/ }),
+  ]) {
+    const box = await loc.boundingBox();
+    expect(box).not.toBeNull();
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(900);
   }
 });
 
+// The work map moved from the home hero to the /research hero (docs/REBUILD_PLAN.md section 8.2).
 test("hero map and legend share one column", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/research");
   const svg = await page.locator("svg.wm-wide").boundingBox();
   const legend = await page.locator(".wm-legend").boundingBox();
   expect(svg && legend).toBeTruthy();
@@ -91,14 +99,14 @@ for (const [width, height] of [
   [1366, 768],
   [1440, 900],
 ] as const) {
-  test.describe(`hero at ${width}x${height}`, () => {
+  test.describe(`research hero at ${width}x${height}`, () => {
     test.beforeEach(async ({ page }) => {
       await page.setViewportSize({ width, height });
-      await page.goto("/");
+      await page.goto("/research");
     });
 
-    test("buttons, map and legend sit fully above the fold", async ({ page }) => {
-      for (const sel of [".hero .btn-primary", ".hero .hero-link", "svg.wm-wide", ".wm-legend"]) {
+    test("map and legend sit fully above the fold", async ({ page }) => {
+      for (const sel of ["svg.wm-wide", ".wm-legend"]) {
         const box = await page.locator(sel).boundingBox();
         expect(box, sel).not.toBeNull();
         expect((box?.y ?? 0) + (box?.height ?? 0), `${sel} bottom`).toBeLessThanOrEqual(height);

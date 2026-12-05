@@ -64,4 +64,15 @@ const experience = defineCollection({
   }),
 });
 
-export const collections = { publications, patents, experience };
+const news = defineCollection({
+  loader: file("src/data/news.json"),
+  schema: z.object({
+    id: z.string(),
+    /** "YYYY-MM" when the month is on record, otherwise "YYYY". */
+    date: z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/),
+    text: z.string(),
+    href: z.string().startsWith("/").optional(),
+  }),
+});
+
+export const collections = { publications, patents, experience, news };

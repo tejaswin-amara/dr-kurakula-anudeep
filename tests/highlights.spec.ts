@@ -1,29 +1,28 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("home shows two featured role cards with links", async ({ page }) => {
+test("home leads with the three key results, read from the data", async ({ page }) => {
   await page.goto("/");
-  const cards = page.locator(".feat");
-  await expect(cards).toHaveCount(2);
-  for (const card of await cards.all()) {
-    await expect(card.locator(".feat-flag")).toHaveText("Featured");
-  }
-  const drdo = page.locator('.feat[data-featured="drdo-cars-jrf"]');
-  await expect(drdo).toContainText("Junior Research Fellow");
-  await expect(drdo).toContainText("Sandip S. Deshmukh");
-  await expect(drdo).toContainText("Centre for Advanced Systems");
-  await expect(drdo.locator("a.feat-link")).toHaveAttribute("href", "/research/embedded-iot");
-  const phd = page.locator('.feat[data-featured="bits-phd-ta"]');
-  await expect(phd).toContainText("97.34%");
-  await expect(phd.locator("a.feat-link")).toHaveAttribute("href", "/research/hess-protection");
+  const results = page.locator('section[aria-labelledby="results-heading"] dd');
+  await expect(results.filter({ hasText: "97.34%" })).toHaveCount(1);
+  await expect(results.filter({ hasText: "582152" })).toHaveCount(1);
+  await expect(page.locator("main")).not.toContainText("Research Associate");
+  await expect(page.locator("main")).toContainText(
+    "8 published papers, 4 accepted and 1 under review.",
+  );
 });
 
-test("featured section sits between Research and the numbers", async ({ page }) => {
+test("home patents, awards and projects link to their source pages", async ({ page }) => {
   await page.goto("/");
+  const section = page.locator('section[aria-labelledby="highlights-heading"]');
+  await expect(section.locator('a[href="/publications#patents"]')).toContainText("582152");
+  await expect(section.locator('a[href="/publications"]')).toContainText("ICEFEET 2024");
+  await expect(section.locator('a[href="/research/embedded-iot"]')).toContainText(
+    "Centre for Advanced Systems",
+  );
+  await expect(section.locator('a[href="/teaching"]')).toContainText("KL University");
   const heads = await page.locator("main h2").allTextContents();
-  const i = heads.indexOf("Research roles at BITS Pilani");
-  expect(i).toBeGreaterThan(heads.indexOf("Research"));
-  expect(i).toBeLessThan(heads.indexOf("Published, granted, funded"));
+  expect(heads.indexOf("Patents, awards and projects")).toBeGreaterThan(heads.indexOf("Research"));
 });
 
 test("about marks exactly the two featured appointments", async ({ page }) => {
