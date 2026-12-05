@@ -1,0 +1,10 @@
+{
+  "description": "I can’t determine the app’s purpose or audience from setup instructions alone; they describe deployment configuration, not the application’s functionality.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
