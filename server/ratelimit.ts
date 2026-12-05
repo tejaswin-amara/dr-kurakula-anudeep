@@ -40,3 +40,6 @@ export function createLimiter(
 
 export const ASSISTANT_LIMIT = { name: "assistant", limit: 10, windowSeconds: 60 };
 export const LOGIN_LIMIT = { name: "login", limit: 5, windowSeconds: 60 };
+
+/** True when the Upstash settings are present (the health check hides the assistant otherwise). */
+export const limiterConfigured = (env: Env) => upstashSettings(env) !== null;
