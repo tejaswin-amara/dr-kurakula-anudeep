@@ -1,15 +1,14 @@
 ---
-import "../styles/diagrams-mini.css";
 // "At a glance" diagrams for the research list (home page and /research). Each one explains a thread's
 // paper in a few seconds: labelled parts, arrows, real numbers from results.json and patents.json.
 // Each figure is a small picture (icons, a gauge, bars), not a table. Two build-time layouts per figure (wide, and a vertical re-flow below 40rem) so SVG text never
-// drops under 12 px. The `mini-*` mark classes are the hooks for the triggered reveal in
-// diagrams-mini.css (the .circuit-item gets rv-in from inview.ts). Each arrow has a `mini-pulse` twin: a
-// short bright dash that travels it once, in order, as the stages light up.
-import patents from "../data/patents.json";
-import results from "../data/results.json";
-import HealthGauge from "./diagrams/HealthGauge.astro";
-import MiniIcon from "./diagrams/MiniIcon.astro";
+// drops under 12 px. The `mini-*` mark classes are the hooks for the one-shot entrance in research.css
+// (the figure gets rv-in from inview.ts).
+import facts from "../../data/paper-facts.json";
+import patents from "../../data/patents.json";
+import results from "../../data/results.json";
+import HealthGauge from "../diagrams/HealthGauge.astro";
+import MiniIcon from "../diagrams/MiniIcon.astro";
 
 interface Props {
   kind: "efficiency" | "twin" | "iot";
@@ -39,26 +38,31 @@ const decades = [0.01, 0.1, 1, 10, 100, 1000];
 const logAt = (mae: number, x0: number, perDecade: number) =>
   x0 + (Math.log10(mae) + 2) * perDecade;
 
-const boards = ["Raspberry Pi", "STM32 Nucleo-L432KC", "Arduino", "ESP32"];
+const boards = facts.boards;
+const { battery: bat, supercapacitor: cap } = facts.pack;
+const nModels = reg.length;
+const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const nWord = WORDS[nModels] ?? String(nModels);
+const nWordCap = nWord[0].toUpperCase() + nWord.slice(1);
+const dmaLo = `${facts.dma.minC < 0 ? MINUS : ""}${Math.abs(facts.dma.minC)}`;
 
 const copy = {
   efficiency: {
     title: "At a glance: what the controller does",
     caption:
       "The Fuzzy-RL controller sits between the passive pack and everything it feeds. The bars compare efficiency without it and with it.",
-    sr: `A passive pack, a 12.8 V lithium iron phosphate battery with an 8 V 10 F supercapacitor, feeds the load, grid and PV through a Fuzzy-RL controller. Average efficiency is ${pct(passive.value)} for the passive pack and ${pct(hil.value)} with the Fuzzy-RL controller on dSPACE hardware, a gain of ${gain} percentage points.`,
+    sr: `A passive pack, a ${bat.volts} V lithium iron phosphate battery with an ${cap.volts} V ${cap.farads} F supercapacitor, feeds the load, grid and PV through a Fuzzy-RL controller. Average efficiency is ${pct(passive.value)} for the passive pack and ${pct(hil.value)} with the Fuzzy-RL controller on dSPACE hardware, a gain of ${gain} percentage points.`,
   },
   twin: {
     title: "At a glance: from rubber test to health index",
-    caption:
-      "Eight regression models were compared. Each dot is one model's error, so the left end is the best model and the right end the worst.",
-    sr: `Rubber casing tested from ${MINUS}140${DEG} to 100${DEG} by dynamic mechanical analysis, then eight models compared, then a health index drawn as a gauge with the states Danger, Caution and Safe. Mean absolute error runs from ${bestMae} for ${bestName} (best) to ${worstMae} for ${worst.model} (worst), on a log scale where lower is better.`,
+    caption: `${nWordCap} regression models were compared. Each dot is one model's error, so the left end is the best model and the right end the worst.`,
+    sr: `Rubber casing tested from ${dmaLo}${DEG} to ${facts.dma.maxC}${DEG} by dynamic mechanical analysis, then ${nWord} models compared, then a health index drawn as a gauge with the states Danger, Caution and Safe. Mean absolute error runs from ${bestMae} for ${bestName} (best) to ${worstMae} for ${worst.model} (worst), on a log scale where lower is better.`,
   },
   iot: {
     title: "At a glance: from sensor nodes to stored-article health",
     caption:
       "Embedded boards carry the sensing for DRDO-CARS, where regression models track the health of stored defence articles.",
-    sr: `Sensor nodes run on four boards, ${boards.join(", ")}, programmed in Embedded C. Eight regression models then estimate the health of stored defence articles for the DRDO-CARS project. Granted patent No. ${granted.grantNo}.`,
+    sr: `Sensor nodes run on four boards, ${boards.join(", ")}, programmed in Embedded C. ${nWordCap} regression models then estimate the health of stored defence articles for the DRDO-CARS project. Granted patent No. ${granted.grantNo}.`,
   },
 }[kind];
 
@@ -67,7 +71,7 @@ const W = { wide: 340, narrow: 300 };
 const marker = (k: string) => `url(#${k}-a)`;
 ---
 
-<figure class={`mini mini-${kind}`}>
+<figure class={`mini rfig mini-${kind}`}>
   <p class="mini-title" id={`${id}-t`}>{copy.title}</p>
 
   {kind === "efficiency" && (
@@ -86,12 +90,11 @@ const marker = (k: string) => `url(#${k}-a)`;
           <MiniIcon name="battery" x={12} y={10} size={30} />
           <MiniIcon name="supercap" x={48} y={10} size={30} />
           <text class="md-t md-b" x="10" y="58">Passive pack</text>
-          <text class="md-t" x="10" y="74">12.8 V LFP battery</text>
-          <text class="md-t" x="10" y="90">+ 8 V 10 F</text>
+          <text class="md-t" x="10" y="74">{bat.volts} V {bat.chemistry} battery</text>
+          <text class="md-t" x="10" y="90">+ {cap.volts} V {cap.farads} F</text>
           <text class="md-t" x="10" y="106">supercapacitor</text>
         </g>
         <path class="md-arrow mini-link i-1" d="M132 58 H148" marker-end={marker(`${id}-w`)} />
-        <path class="mini-pulse i-1" d="M132 58 H148" pathLength="1" />
         <g class="md-block i-2">
           <rect class="md-box md-key" x="150" y="2" width="86" height="112" rx="3" />
           <MiniIcon name="chip" x={179} y={12} size={30} accent />
@@ -99,7 +102,6 @@ const marker = (k: string) => `url(#${k}-a)`;
           <text class="md-t md-b" x="193" y="83" text-anchor="middle">controller</text>
         </g>
         <path class="md-arrow mini-link i-3" d="M238 58 H254" marker-end={marker(`${id}-w`)} />
-        <path class="mini-pulse i-3" d="M238 58 H254" pathLength="1" />
         <g class="md-block i-4">
           <rect class="md-box" x="256" y="2" width="82" height="112" rx="3" />
           <MiniIcon name="car" x={261} y={14} size={22} />
@@ -129,20 +131,18 @@ const marker = (k: string) => `url(#${k}-a)`;
         <g class="md-block i-0">
           <rect class="md-box" x="2" y="2" width="296" height="68" rx="3" />
           <text class="md-t md-b" x="12" y="22">Passive pack</text>
-          <text class="md-t" x="12" y="40">12.8 V LFP battery and</text>
-          <text class="md-t" x="12" y="58">8 V 10 F supercapacitor</text>
+          <text class="md-t" x="12" y="40">{bat.volts} V {bat.chemistry} battery and</text>
+          <text class="md-t" x="12" y="58">{cap.volts} V {cap.farads} F supercapacitor</text>
           <MiniIcon name="battery" x={236} y={20} size={28} />
           <MiniIcon name="supercap" x={266} y={20} size={28} />
         </g>
         <path class="md-arrow mini-link i-1" d="M150 72 V88" marker-end={marker(`${id}-n`)} />
-        <path class="mini-pulse i-1" d="M150 72 V88" pathLength="1" />
         <g class="md-block i-2">
           <rect class="md-box md-key" x="2" y="90" width="296" height="36" rx="3" />
           <MiniIcon name="chip" x={12} y={94} size={28} accent />
           <text class="md-t md-b" x="50" y="113">Fuzzy-RL controller</text>
         </g>
         <path class="md-arrow mini-link i-3" d="M150 128 V144" marker-end={marker(`${id}-n`)} />
-        <path class="mini-pulse i-3" d="M150 128 V144" pathLength="1" />
         <g class="md-block i-4">
           <rect class="md-box" x="2" y="146" width="296" height="36" rx="3" />
           <text class="md-t" x="12" y="169">Load, grid and PV</text>
@@ -178,19 +178,17 @@ const marker = (k: string) => `url(#${k}-a)`;
           <MiniIcon name="thermometer" x={39} y={12} size={26} />
           <MiniIcon name="curve" x={69} y={12} size={26} />
           <text class="md-t md-b" x="10" y="58">Rubber casing</text>
-          <text class="md-t" x="10" y="75">tested {MINUS}140 to</text>
-          <text class="md-t" x="10" y="92">100{DEG} (DMA)</text>
+          <text class="md-t" x="10" y="75">tested {dmaLo} to</text>
+          <text class="md-t" x="10" y="92">{facts.dma.maxC}{DEG} (DMA)</text>
         </g>
         <path class="md-arrow mini-link i-1" d="M108 56 H122" marker-end={marker(`${id}-w`)} />
-        <path class="mini-pulse i-1" d="M108 56 H122" pathLength="1" />
         <g class="md-block i-2">
           <rect class="md-box" x="124" y="2" width="92" height="108" rx="3" />
           <MiniIcon name="network" x={155} y={14} size={30} />
-          <text class="md-t md-b" x="170" y="66" text-anchor="middle">8 models</text>
+          <text class="md-t md-b" x="170" y="66" text-anchor="middle">{nModels} models</text>
           <text class="md-t md-b" x="170" y="83" text-anchor="middle">compared</text>
         </g>
         <path class="md-arrow mini-link i-3" d="M218 56 H232" marker-end={marker(`${id}-w`)} />
-        <path class="mini-pulse i-3" d="M218 56 H232" pathLength="1" />
         <g class="md-block i-4">
           <rect class="md-box md-key" x="234" y="2" width="104" height="108" rx="3" />
           <HealthGauge cx={286} cy={46} r={28} />
@@ -236,17 +234,15 @@ const marker = (k: string) => `url(#${k}-a)`;
           <MiniIcon name="slab" x={8} y={9} size={26} />
           <MiniIcon name="thermometer" x={36} y={9} size={26} />
           <text class="md-t md-b" x="70" y="22">Rubber casing tested</text>
-          <text class="md-t" x="70" y="39">{MINUS}140 to 100{DEG} (DMA)</text>
+          <text class="md-t" x="70" y="39">{dmaLo} to {facts.dma.maxC}{DEG} (DMA)</text>
         </g>
         <path class="md-arrow mini-link i-1" d="M150 50 V62" marker-end={marker(`${id}-n`)} />
-        <path class="mini-pulse i-1" d="M150 50 V62" pathLength="1" />
         <g class="md-block i-2">
           <rect class="md-box" x="2" y="64" width="296" height="34" rx="3" />
           <MiniIcon name="network" x={10} y={68} size={26} />
-          <text class="md-t md-b" x="46" y="86">8 models compared</text>
+          <text class="md-t md-b" x="46" y="86">{nModels} models compared</text>
         </g>
         <path class="md-arrow mini-link i-3" d="M150 100 V112" marker-end={marker(`${id}-n`)} />
-        <path class="mini-pulse i-3" d="M150 100 V112" pathLength="1" />
         <g class="md-block i-4">
           <rect class="md-box md-key" x="2" y="114" width="296" height="56" rx="3" />
           <HealthGauge cx={44} cy={152} r={22} />
@@ -306,7 +302,6 @@ const marker = (k: string) => `url(#${k}-a)`;
               ))}
             </g>
             <path class="md-arrow mini-link i-1" d={`M${w / 2} 32 V46`} marker-end={marker(k)} />
-            <path class="mini-pulse i-1" d={`M${w / 2} 32 V46`} pathLength="1" />
             <text class="md-t md-g md-late" x="2" y="62">Four boards, programmed in Embedded C</text>
             {boards.map((b, n) => {
               const bx = n % 2 === 0 ? 2 : x2;
@@ -320,15 +315,13 @@ const marker = (k: string) => `url(#${k}-a)`;
               );
             })}
             <path class="md-arrow mini-link i-6" d={`M${w / 2} 164 V178`} marker-end={marker(k)} />
-            <path class="mini-pulse i-6" d={`M${w / 2} 164 V178`} pathLength="1" />
             <g class="md-block i-7">
               <rect class="md-box" x="2" y="180" width={modelsW} height="44" rx="3" />
-              <text class="md-t md-b" x="12" y="199">8 regression</text>
+              <text class="md-t md-b" x="12" y="199">{nModels} regression</text>
               <text class="md-t md-b" x="12" y="215">models</text>
               {v === "wide" && <MiniIcon name="network" x={modelsW - 30} y={190} size={24} />}
             </g>
             <path class="md-arrow mini-link i-8" d={`M${modelsW + 4} 202 H${modelsW + 20}`} marker-end={marker(k)} />
-            <path class="mini-pulse i-8" d={`M${modelsW + 4} 202 H${modelsW + 20}`} pathLength="1" />
             <g class="md-block i-9">
               <rect class="md-box md-key" x={modelsW + 22} y="180" width={w - modelsW - 24} height="44" rx="3" />
               <text class="md-t md-b" x={modelsW + 32} y="199">Health of stored</text>

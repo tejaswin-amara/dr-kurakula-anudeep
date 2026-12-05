@@ -1,0 +1,52 @@
+---
+// A build-time chart on a figure plate: numbered caption, the chart (wide and narrow variants, drawn at
+// build time by src/lib/charts.ts), a legend, the data in a disclosure and a source line.
+// The plate is a size container, so the narrow variant follows the plate, not the screen.
+interface Props {
+  number: string;
+  title: string;
+  svg: string;
+  /** Narrow (phone) rendering of the same chart; shown when the plate is under 40rem. */
+  svgNarrow?: string;
+  alt: string;
+  source: string;
+  legend?: readonly { label: string; series: 1 | 2 | 3 }[];
+  /** Plain data table in a details disclosure. */
+  table?: { head: string[]; rows: (string | number)[][] };
+}
+const { number, title, svg, svgNarrow, alt, source, legend, table } = Astro.props;
+---
+
+<figure class="rfig plate my-10 sm:rounded-panel sm:bg-surface sm:p-6">
+  <figcaption class="mb-4 max-w-[44rem] font-sans text-ui text-ink">
+    <strong>Figure {number}.</strong> {title}
+  </figcaption>
+  <div class="chart-group" role="img" aria-label={alt}>
+    <div class:list={["chart", svgNarrow && "chart-wide"]} set:html={svg} />
+    {svgNarrow && <div class="chart chart-narrow" set:html={svgNarrow} />}
+  </div>
+  {legend && (
+    <ul class="legend my-3 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0 font-sans text-ui" aria-label="Legend">
+      {legend.map((item) => (
+        <li><span class={`swatch swatch-${item.series}`}></span>{item.label}</li>
+      ))}
+    </ul>
+  )}
+  {table && (
+    <details class="mt-2">
+      <summary>Show data as a table</summary>
+      <div class="table-wrap mt-3" data-scroll-label={`Data for figure ${number}, scrollable`}>
+        <table>
+          <caption class="sr-only">Data for figure {number}: {title}</caption>
+          <thead><tr>{table.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>
+            {table.rows.map((r) => (
+              <tr>{r.map((c, i) => (i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>))}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )}
+  <p class="source">Source: {source}</p>
+</figure>

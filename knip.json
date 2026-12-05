@@ -2,6 +2,26 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["src/pages/**/*.astro", "scripts/**/*.mjs", "tests/**/*.ts"],
   "project": ["src/**/*.{ts,tsx,astro}", "scripts/**/*.mjs", "tests/**/*.ts", "worker/**/*.mjs"],
-  "ignore": ["src/components/bklit/**"],
-  "ignoreDependencies": ["tailwindcss"]
+  "ignore": [
+    "src/components/bklit/**",
+    "src/components/EfficiencyBars.tsx",
+    "src/components/ResearchCircuit.astro",
+    "src/components/StatTile.astro",
+    "src/lib/anime-lite.ts",
+    "src/lib/live-charts.ts",
+    "src/lib/miniflow.ts"
+  ],
+  "ignoreDependencies": [
+    "tailwindcss",
+    "animejs",
+    "clsx",
+    "d3-scale",
+    "d3-shape",
+    "motion",
+    "react-dom",
+    "tailwind-merge",
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/react-dom"
+  ]
 }
