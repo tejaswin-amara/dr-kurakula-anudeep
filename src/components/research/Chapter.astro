@@ -1,0 +1,23 @@
+---
+// One chapter of a case study: opens on the signal line (node dot and hairline), then the heading
+// and the prose. `no` is a thesis chapter number; sections that are not thesis chapters leave it out.
+interface Props {
+  id: string;
+  title: string;
+  no?: string;
+}
+const { id, title, no } = Astro.props;
+---
+
+<section id={id} class="chapter py-10 md:py-12" aria-labelledby={`${id}-heading`}>
+  <div class="mb-5 flex items-center gap-3" aria-hidden="true">
+    <span class="size-2 rounded-full bg-signal"></span>
+    <span class="h-px flex-1 bg-rule"></span>
+  </div>
+  <h2 id={`${id}-heading`} class="mb-5 max-w-[34ch] text-h2 text-ink">
+    {no && <span class="text-muted">Chapter {no}.</span>}{no && " "}{title}
+  </h2>
+  <div class="chapter-body">
+    <slot />
+  </div>
+</section>

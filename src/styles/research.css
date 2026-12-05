@@ -1,0 +1,904 @@
+/* Research routes (v2): case-study prose, figure plates, build-time charts, paper diagrams, result pictures,
+   the work map and the one-shot figure entrance. Imported by site.css, so it is part of the Tailwind pass and
+   sits in the same cascade layers (utilities still win). Colours come from tokens.css only, so light and
+   dark share one set of rules. Nothing here sets a style attribute (strict CSP). */
+@layer components {
+  :root {
+    /* chart series: signal, battery, and a neutral for baselines */
+    --chart-1: var(--signal);
+    --chart-2: var(--battery-fill);
+    --chart-3: var(--muted);
+    /* strokes that outline boxes inside figures */
+    --fig-line: var(--muted);
+  }
+
+  /* ------------------------------------------------------------- chapters */
+  .chapter-body {
+    font-family: var(--font-serif);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  .chapter-body > * + * {
+    margin-top: 1.1em;
+  }
+  .chapter-body > :is(p, ul, ol, h3) {
+    max-width: 68ch;
+  }
+  .chapter-body > h3 {
+    margin-top: 2rem;
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+  }
+  .chapter-body > h3 + p {
+    margin-top: 0.6rem;
+  }
+  .chapter-body > :is(p, ul, ol) a {
+    color: var(--signal);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in oklch, var(--signal) 45%, transparent);
+    transition: text-decoration-color 150ms ease-out;
+  }
+  .chapter-body > :is(p, ul, ol) a:hover {
+    text-decoration-color: var(--signal);
+  }
+  .chapter-body > ul {
+    list-style: disc;
+    padding-inline-start: 1.25rem;
+  }
+  .chapter-body > ul > li + li {
+    margin-top: 0.6rem;
+  }
+  .chapter-body > ul > li::marker {
+    color: var(--muted);
+  }
+  .chapter-body .meta {
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: var(--text-ui);
+  }
+
+  /* ----------------------------------------------------------- table of contents */
+  @media (width >= 64rem) {
+    .toc summary {
+      display: none;
+    }
+  }
+
+  /* ------------------------------------------------------------- figure plates */
+  .plate {
+    container-type: inline-size;
+  }
+  .plate {
+    font-family: var(--font-sans);
+  }
+  .plate figcaption strong {
+    font-weight: 600;
+  }
+  .chart-group {
+    max-width: 44rem;
+  }
+  .chart svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+  }
+  .chart svg text,
+  .chart svg tspan {
+    white-space: pre;
+  }
+  .chart-narrow {
+    display: none;
+  }
+  .chart-narrow svg {
+    font-size: 12px;
+  }
+  @container (width < 40rem) {
+    .chart-wide {
+      display: none;
+    }
+    .chart-narrow {
+      display: block;
+    }
+  }
+  .legend .swatch {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin-inline-end: 0.4rem;
+    border-radius: 2px;
+    vertical-align: -0.05em;
+  }
+  .swatch-1 {
+    background: var(--chart-1);
+  }
+  .swatch-2 {
+    background: var(--chart-2);
+  }
+  .swatch-3 {
+    background: var(--chart-3);
+  }
+  .plate details > summary {
+    cursor: pointer;
+    color: var(--signal);
+    font-size: var(--text-ui);
+    min-height: 1.5rem;
+  }
+  .plate table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-ui);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .plate th,
+  .plate td {
+    padding: 0.55rem 0.9rem 0.55rem 0;
+    border-bottom: 1px solid var(--rule);
+    text-align: start;
+    vertical-align: top;
+  }
+  .plate th {
+    font-weight: 600;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .plate .source {
+    margin-top: 1rem;
+    max-width: 44rem;
+    color: var(--muted);
+    font-size: var(--text-caption);
+  }
+
+  /* ------------------------------------------------------------- equations */
+  .equation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block: 2rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .eq-body {
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .equation math {
+    font-size: 1.2rem;
+  }
+  /* KaTeX sets a prime as a raised script of a small glyph; Chromium shrinks and raises it twice. */
+  .equation .eq-prime {
+    transform: scale(1.6);
+    transform-origin: 0 100%;
+  }
+  .eq-label {
+    flex: none;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+  }
+
+  /* ------------------------------------------------------------- paper diagrams */
+  .pd-group {
+    max-width: 46rem;
+  }
+  .pd {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+  .pd-narrow {
+    display: none;
+    max-width: 28rem;
+  }
+  /* The wide drawing needs about 40rem of plate to keep its text at 12 px or more; the vertical
+     drawing takes over below that, whatever the screen. */
+  @container (width < 40rem) {
+    .pd-wide {
+      display: none;
+    }
+    .pd-narrow {
+      display: block;
+    }
+  }
+  .pd text {
+    fill: var(--ink);
+    font-size: 14px;
+    white-space: pre;
+  }
+  .pd .t-h {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .pd .t-s {
+    font-size: 14px;
+  }
+  .pd .t-bold {
+    font-weight: 650;
+  }
+  .pd .t-lab {
+    font-size: 14px;
+    font-weight: 600;
+    fill: var(--muted);
+  }
+  .pd .t-amber {
+    fill: var(--battery);
+  }
+  .pd .t-on {
+    fill: var(--paper);
+  }
+  /* square corners are hardware, rounded corners are software, the amber frame is the casing */
+  .pd .boxf {
+    fill: none;
+    stroke: var(--battery-fill);
+    stroke-width: 3;
+  }
+  .pd .hw,
+  .pd .sw,
+  .pd .keybox {
+    fill: var(--paper);
+    stroke: var(--fig-line);
+    stroke-width: 1.25;
+  }
+  .pd .hw.sub {
+    fill: var(--surface);
+  }
+  .pd .badge,
+  .pd .busbar {
+    fill: var(--signal);
+    stroke: none;
+  }
+  .pd .frame-project {
+    stroke: var(--fig-line);
+    stroke-width: 1.25;
+    stroke-dasharray: 8 5;
+  }
+  .pd .zone-hw,
+  .pd .zone-sw {
+    fill: color-mix(in oklch, var(--ink) 5%, var(--surface));
+  }
+  .pd .board,
+  .pd .inner,
+  .pd .chip rect {
+    fill: var(--paper);
+    stroke: var(--fig-line);
+    stroke-width: 1.25;
+  }
+  .pd .chip rect {
+    stroke-width: 1;
+    rx: 5;
+  }
+  .pd .num {
+    fill: var(--signal);
+  }
+  .pd .keybox {
+    fill: none;
+    stroke: var(--rule);
+  }
+  /* solid = energy, dashed = control signal, dotted = data */
+  .pd .ln {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .pd .ln-energy {
+    stroke: var(--signal);
+    stroke-width: 3;
+  }
+  .pd .ln-control {
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-dasharray: 7 5;
+  }
+  .pd .ln-data {
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-dasharray: 1 5;
+  }
+  .pd .rail {
+    stroke-width: 3;
+  }
+  .pd .mk-energy path {
+    fill: var(--signal);
+  }
+  .pd .mk-data path {
+    fill: var(--ink);
+  }
+  .pd .mk-control path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: none;
+  }
+  .pd-note {
+    margin-top: 0.75rem;
+    max-width: 44rem;
+    font-size: var(--text-ui);
+  }
+  .pd-note a {
+    color: var(--signal);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .pd-text {
+    margin-top: 1rem;
+    max-width: 44rem;
+  }
+  .pd-text ol {
+    margin-top: 0.5rem;
+    padding-inline-start: 1.4rem;
+    list-style: decimal;
+  }
+  .pd-text li + li {
+    margin-top: 0.4rem;
+  }
+
+  /* ------------------------------------------------------------- "at a glance" figures */
+  .mini {
+    margin: 0;
+    width: 100%;
+    max-width: 26rem;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+  .mini .mini-title {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .mini .mini-caption {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    line-height: 1.45;
+  }
+  .mini-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .mini-narrow {
+    display: none;
+    max-width: 21rem;
+  }
+  @media (width < 40rem) {
+    .mini-wide {
+      display: none;
+    }
+    .mini-narrow {
+      display: block;
+    }
+  }
+  .mini-svg .md-t {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    fill: var(--ink);
+  }
+  .mini-svg .md-b {
+    font-weight: 650;
+  }
+  .mini-svg .md-g {
+    fill: var(--muted);
+  }
+  .mini-svg .md-gain {
+    fill: var(--signal);
+    font-weight: 650;
+  }
+  .md-box {
+    fill: var(--paper);
+    stroke: var(--fig-line);
+    stroke-width: 1.25;
+  }
+  .md-box.md-key {
+    stroke: var(--signal);
+    stroke-width: 2;
+  }
+  .md-arrow {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+  .md-head {
+    fill: var(--muted);
+  }
+  .md-track {
+    fill: var(--surface);
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .md-bar {
+    fill: var(--signal);
+  }
+  .md-bar.md-bar-base {
+    fill: var(--muted);
+  }
+  .md-axis,
+  .md-tick,
+  .md-leader {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.25;
+  }
+  .md-leader {
+    stroke-dasharray: 2 2;
+  }
+  .md-dot {
+    fill: var(--muted);
+    stroke: var(--paper);
+    stroke-width: 1;
+  }
+  .md-dot.md-best {
+    fill: var(--signal);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .md-dot.md-worst {
+    fill: var(--battery-fill);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .md-node {
+    fill: var(--paper);
+    stroke: var(--signal);
+    stroke-width: 2;
+  }
+  .md-patent {
+    fill: var(--paper);
+    stroke: var(--battery);
+    stroke-width: 1.5;
+  }
+  .md-check {
+    fill: none;
+    stroke: var(--battery);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .md-ic {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .md-ic .f {
+    fill: var(--muted);
+    stroke: none;
+  }
+  .md-ic.md-ic-key {
+    stroke: var(--signal);
+  }
+  .md-ic.md-ic-key .f {
+    fill: var(--signal);
+  }
+  .md-gauge path {
+    fill: none;
+    stroke-width: 7;
+  }
+  .md-g-danger {
+    stroke: var(--danger);
+  }
+  .md-g-caution {
+    stroke: var(--battery-fill);
+  }
+  .md-g-safe {
+    stroke: var(--signal);
+  }
+  .md-gauge .md-needle {
+    stroke: var(--ink);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+  }
+  .md-hub {
+    fill: var(--ink);
+  }
+
+  /* ------------------------------------------------------------- result pictures */
+  .vp-icon {
+    border-radius: var(--radius-control);
+    background: var(--surface);
+  }
+  .vp-bar,
+  .vp-bar::-webkit-progress-bar {
+    background: var(--surface);
+  }
+  .vp-bar {
+    appearance: none;
+    width: 100%;
+    height: 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .vp-before::-webkit-progress-value,
+  .vp-fit::-webkit-progress-value {
+    background: var(--chart-3);
+    min-width: 3px;
+  }
+  .vp-before::-moz-progress-bar,
+  .vp-fit::-moz-progress-bar {
+    background: var(--chart-3);
+    min-width: 3px;
+  }
+  .vp-after::-webkit-progress-value {
+    background: var(--signal);
+    min-width: 3px;
+  }
+  .vp-after::-moz-progress-bar {
+    background: var(--signal);
+    min-width: 3px;
+  }
+
+  /* ------------------------------------------------------------- work map */
+  .wm-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--font-sans);
+  }
+  .wm-narrow {
+    display: none;
+  }
+  @container (width < 40rem) {
+    .wm-wide {
+      display: none;
+    }
+    .wm-narrow {
+      display: block;
+      max-width: 22rem;
+      margin-inline: auto;
+    }
+    .wm-wide-only {
+      display: none;
+    }
+  }
+  .wm-edge {
+    fill: none;
+    stroke: var(--rule);
+    stroke-width: 1.5;
+  }
+  .wm-edge.wm-spine {
+    stroke: var(--battery-fill);
+    stroke-width: 2;
+  }
+  .wm-hit {
+    fill: transparent;
+    pointer-events: all;
+  }
+  .wm-node {
+    cursor: pointer;
+    outline: none;
+  }
+  .wm-node:focus-visible .wm-ring,
+  .wm-node:hover .wm-ring {
+    opacity: 1;
+  }
+  .wm-ring {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 2;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease-out;
+  }
+  .wm-dot {
+    fill: var(--paper);
+    stroke-width: 2.5;
+  }
+  .k-thread .wm-dot {
+    stroke: var(--signal);
+    stroke-width: 3;
+  }
+  .wm-halo {
+    fill: var(--signal-soft);
+  }
+  .wm-core {
+    fill: var(--signal);
+  }
+  .k-method .wm-dot {
+    stroke: var(--signal);
+    stroke-width: 2;
+  }
+  .k-paper .wm-dot {
+    fill: var(--ink);
+    stroke: none;
+  }
+  .k-patent .wm-dot {
+    fill: var(--battery-fill);
+    stroke: none;
+  }
+  .wm-leader {
+    stroke: var(--muted);
+    stroke-width: 1.2;
+  }
+  .wm-label {
+    fill: var(--ink);
+    font-size: 14.5px; /* LOOK_WIDE.textSize in workgraph.ts; drawn at 0.96 or more, so 13 px or more */
+    font-weight: 500;
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 8px; /* wires pass under the text without cutting through it */
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .k-patent .wm-label {
+    fill: var(--battery);
+  }
+  .k-thread .wm-label {
+    stroke-width: 10px;
+    font-family: var(--font-serif);
+    font-size: 17.5px; /* LOOK_WIDE.threadSize */
+    font-weight: 600;
+  }
+  .wm-narrow .wm-label {
+    font-size: 14px;
+  }
+  .wm-narrow .k-thread .wm-label {
+    font-size: 17px;
+  }
+  .wm-key {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-inline-end: 0.4rem;
+    border: 2px solid var(--signal);
+    border-radius: 50%;
+    background: var(--paper);
+    vertical-align: -0.05em;
+  }
+  .wm-key.k-method {
+    border-width: 2px;
+  }
+  .wm-key.k-thread {
+    background: var(--signal);
+  }
+  .wm-key.k-paper {
+    border-color: var(--ink);
+    background: var(--ink);
+  }
+  .wm-key.k-patent {
+    border-color: var(--battery-fill);
+    border-radius: 2px;
+    background: var(--battery-fill);
+    rotate: 45deg;
+  }
+  .wm-text a {
+    color: var(--signal);
+    margin-inline-end: 0.35rem;
+  }
+  .wm-text a::after {
+    content: ":";
+  }
+
+  /* ------------------------------------------------------------- forced colours */
+  @media (forced-colors: active) {
+    :root {
+      --chart-1: Highlight;
+      --chart-2: LinkText;
+      --chart-3: GrayText;
+    }
+    .chart svg {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+    .legend .swatch {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+    }
+    .swatch-2 {
+      border-radius: 50%;
+    }
+  }
+}
+
+/* One-shot figure entrance. The finished figure is the default: nothing here applies without JavaScript,
+   under reduced motion, in print or in an automated browser (src/lib/inview.ts adds rv-wait only to
+   figures below the fold, and rv-in when one is reached). Each entrance ends within 1.2 s and never
+   repeats. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    /* stagger index, numbered at build time as classes, so no inline style is needed */
+    .i-0 {
+      --i: 0;
+    }
+    .i-1 {
+      --i: 1;
+    }
+    .i-2 {
+      --i: 2;
+    }
+    .i-3 {
+      --i: 3;
+    }
+    .i-4 {
+      --i: 4;
+    }
+    .i-5 {
+      --i: 5;
+    }
+    .i-6 {
+      --i: 6;
+    }
+    .i-7 {
+      --i: 7;
+    }
+    .i-8 {
+      --i: 8;
+    }
+    .i-9 {
+      --i: 9;
+    }
+    .i-10 {
+      --i: 10;
+    }
+    .i-11 {
+      --i: 11;
+    }
+    .i-12 {
+      --i: 12;
+    }
+
+    .chart .grow-x rect,
+    .chart .grow-y rect,
+    .chart .pop circle,
+    .mini .mini-bar,
+    .mini :is(.mini-dot, .mini-node) {
+      transform-box: fill-box;
+    }
+    .chart .grow-x rect,
+    .mini .mini-bar {
+      transform-origin: left center;
+    }
+    .chart .grow-y rect {
+      transform-origin: center bottom;
+    }
+    .chart .pop circle,
+    .mini :is(.mini-dot, .mini-node) {
+      transform-origin: center;
+    }
+    .mini .mini-link {
+      --len: 40;
+    }
+    .mini .mini-rule {
+      --len: 320;
+    }
+
+    /* before the figure is reached */
+    .rfig.rv-wait .chart .grow-x rect,
+    .rfig.rv-wait .mini-bar {
+      transform: scaleX(0);
+    }
+    .rfig.rv-wait .chart .grow-y rect {
+      transform: scaleY(0);
+    }
+    .rfig.rv-wait .chart .pop circle,
+    .rfig.rv-wait .mini :is(.mini-dot, .mini-node) {
+      transform: scale(0);
+    }
+    .rfig.rv-wait .chart .draw line,
+    .rfig.rv-wait .chart .draw path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .rfig.rv-wait .mini-rule {
+      stroke-dasharray: var(--len);
+      stroke-dashoffset: var(--len);
+    }
+    .rfig.rv-wait .chart .lbl text,
+    .rfig.rv-wait .legend,
+    .rfig.rv-wait .nd,
+    .rfig.rv-wait .arr,
+    .rfig.rv-wait .mini :is(.md-block, .md-late, .mini-link) {
+      opacity: 0;
+    }
+
+    /* the entrance: marks first, labels and legend just behind; delays follow the square root of the
+       index so the stagger is not uniform; fill mode is backwards, so the end state is the natural one */
+    .rfig.rv-in .chart .grow-x rect {
+      animation: rf-grow-x 0.4s var(--ease-soft) backwards;
+      animation-delay: calc(sqrt(var(--i, 0)) * 90ms);
+    }
+    .rfig.rv-in .chart .grow-y rect {
+      animation: rf-grow-y 0.4s var(--ease-soft) backwards;
+      animation-delay: calc(sqrt(var(--i, 0)) * 90ms);
+    }
+    .rfig.rv-in .chart .pop circle {
+      animation: rf-pop 0.3s var(--ease-soft) backwards;
+      animation-delay: calc(sqrt(var(--i, 0)) * 90ms);
+    }
+    .rfig.rv-in .chart .draw line,
+    .rfig.rv-in .chart .draw path {
+      stroke-dasharray: 1;
+      animation: rf-draw 0.4s var(--ease-soft) backwards;
+      animation-delay: calc(sqrt(var(--i, 0)) * 90ms);
+    }
+    .rfig.rv-in .chart .draw ~ .pop circle {
+      animation-delay: calc(sqrt(var(--i, 0)) * 90ms + 0.2s);
+    }
+    .rfig.rv-in .chart .lbl text {
+      animation: rf-fade 0.25s var(--ease-soft) backwards;
+      animation-delay: calc(0.3s + sqrt(var(--i, 0)) * 60ms);
+    }
+    .rfig.rv-in .legend {
+      animation: rf-fade 0.25s var(--ease-soft) 0.4s backwards;
+    }
+    .rfig.rv-in .nd,
+    .rfig.rv-in .arr {
+      animation: rf-fade 0.3s var(--ease-soft) backwards;
+      animation-delay: calc(sqrt(var(--i, 0)) * 150ms);
+    }
+    .rfig.rv-in .mini .md-block {
+      animation: rf-fade 0.3s var(--ease-soft) backwards;
+      animation-delay: calc(0.1s + sqrt(var(--i, 0)) * 90ms);
+    }
+    .rfig.rv-in .mini .mini-link {
+      animation: rf-fade 0.25s var(--ease-soft) backwards;
+      animation-delay: calc(0.2s + sqrt(var(--i, 0)) * 90ms);
+    }
+    .rfig.rv-in .mini .mini-rule {
+      animation: rf-draw-len 0.3s var(--ease-soft) 0.3s backwards;
+    }
+    .rfig.rv-in .mini .mini-bar {
+      animation: rf-grow-x 0.45s var(--ease-soft) backwards;
+      animation-delay: calc(0.3s + sqrt(var(--i, 0)) * 70ms);
+    }
+    .rfig.rv-in .mini :is(.mini-dot, .mini-node) {
+      animation: rf-pop 0.3s var(--ease-soft) backwards;
+      animation-delay: calc(0.3s + sqrt(var(--i, 0)) * 70ms);
+    }
+    .rfig.rv-in .mini .md-late {
+      animation: rf-fade 0.3s var(--ease-soft) 0.55s backwards;
+    }
+
+    @keyframes rf-fade {
+      from {
+        opacity: 0;
+      }
+    }
+    @keyframes rf-grow-x {
+      from {
+        transform: scaleX(0);
+      }
+    }
+    @keyframes rf-grow-y {
+      from {
+        transform: scaleY(0);
+      }
+    }
+    @keyframes rf-pop {
+      from {
+        transform: scale(0);
+      }
+    }
+    @keyframes rf-draw {
+      from {
+        stroke-dashoffset: 1;
+      }
+    }
+    @keyframes rf-draw-len {
+      from {
+        stroke-dashoffset: var(--len);
+      }
+    }
+  }
+}

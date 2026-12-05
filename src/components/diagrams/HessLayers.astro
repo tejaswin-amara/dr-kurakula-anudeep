@@ -1,5 +1,4 @@
 ---
-import "../../styles/diagrams.css";
 // Figure: how the protection layers of the HESS thesis fit together. Wide (desktop) and narrow (phone)
 // variants are both drawn at build time; CSS shows one. Every number comes from src/data.
 import facts from "../../data/paper-facts.json";
@@ -174,7 +173,7 @@ const steps = [
     <Defs uid="hl-w" />
 
     <g class="nd casing">
-      <rect class="frame" x="6" y="6" width={W - 12} height={wideH - 12} rx="4" />
+      <rect class="boxf" x="6" y="6" width={W - 12} height={wideH - 12} rx="4" />
       <SvgText x={24} y={34} lines={["Outer layer, Chapter 7: ROCASIN rubber casing"]} cls="t-h t-amber" />
       <SvgText x={24} y={56} lines={wrap(casingLine, 90)} cls="t-b" />
     </g>
@@ -253,7 +252,7 @@ const steps = [
     <Defs uid="hl-n" />
 
     <g class="nd casing">
-      <rect class="frame" x="4" y="4" width={NW - 8} height={nH - 8} rx="4" />
+      <rect class="boxf" x="4" y="4" width={NW - 8} height={nH - 8} rx="4" />
       <SvgText x={18} y={30} lines={["Outer layer, Chapter 7:", "ROCASIN rubber casing"]} cls="t-h t-amber" />
       <SvgText x={18} y={80} lines={nHead} cls="t-b" />
     </g>

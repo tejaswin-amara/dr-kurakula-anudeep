@@ -59,7 +59,7 @@ describe("Academic data integrity and PII-absence guardrails", () => {
     // 200 s to 70 s is a 65% reduction; the thesis text's "35%" is an error (docs/THESIS_ERRATA.md).
     expect(page).not.toMatch(/-35%|by 35%|35% faster/);
     // Table 5.1: the proposed controller was simulated and validated on dSPACE hardware.
-    const ch5 = page.slice(page.indexOf("Chapter 5."), page.indexOf("Chapter 6."));
+    const ch5 = page.slice(page.indexOf('id="ch5"'), page.indexOf('id="ch6"'));
     expect(ch5).toContain("dSPACE");
     expect(ch5).not.toContain("is a MATLAB/Simulink 2023b simulation");
   });

@@ -2,10 +2,16 @@
    pages keep global.css untouched while the rebuild is in progress. Scanning is limited to v2 sources. */
 @import "tailwindcss" source(none);
 @import "./tokens.css";
+/* research routes: figures, case-study prose, work map, one-shot entrance (appended section, one file) */
+@import "./research.css";
 @source "../layouts/SiteLayout.astro";
 @source "../components/site";
 @source "../pages";
 @source "../design";
+/* research routes (case studies and the index) */
+@source "../layouts/CaseStudy.astro";
+@source "../components/research";
+@source "../components/diagrams";
 
 @theme inline {
   --color-paper: var(--paper);

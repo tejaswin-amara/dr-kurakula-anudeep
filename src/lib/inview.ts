@@ -18,6 +18,18 @@ interface RevealOptions {
 
 const observers = new Map<string, IntersectionObserver>();
 let printHooked = false;
+let sweepHooked = false;
+
+/** A jump (anchor, restored position, fast scroll) can carry an element from below the line to above the
+ * viewport between two observer callbacks; the observer then sees no change. This sweep reveals those. */
+function sweepPassed(): void {
+  for (const el of document.querySelectorAll<HTMLElement>(".rv-wait")) {
+    if (el.getBoundingClientRect().bottom < 0) {
+      el.classList.remove("rv-wait");
+      el.classList.add("rv-in");
+    }
+  }
+}
 
 function revealAllNow(): void {
   for (const el of document.querySelectorAll<HTMLElement>(".rv-wait")) {
@@ -38,6 +50,21 @@ export function reveal(
   );
   if (!targets.length) return;
 
+  if (!sweepHooked) {
+    sweepHooked = true;
+    let frame = 0;
+    addEventListener(
+      "scroll",
+      () => {
+        if (!frame)
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            sweepPassed();
+          });
+      },
+      { passive: true },
+    );
+  }
   if (!printHooked) {
     printHooked = true;
     addEventListener("beforeprint", revealAllNow);
