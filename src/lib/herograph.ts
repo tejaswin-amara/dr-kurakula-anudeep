@@ -3,7 +3,7 @@
 // beside its own dot. The layout is computed at build time; the page ships a static SVG.
 import { textWidth, type WorkEdge, type WorkNode } from "./workgraph";
 
-export const HERO_WIDE = { w: 600, h: 560 } as const;
+export const HERO_WIDE = { w: 640, h: 600 } as const;
 export const HERO_NARROW = { w: 320, h: 460 } as const;
 
 interface Box {
@@ -63,42 +63,45 @@ const ANCHOR_NARROW: Record<string, [number, number]> = {
 
 /** Hand-set places as shares of the frame, tuned so every label has room (tests/herograph.test.ts checks). */
 const HERO_PLACES_WIDE: Record<string, [number, number]> = {
-  "thread:hess": [0.36, 0.53],
-  "thread:twin": [0.79, 0.26],
-  "thread:iot": [0.72, 0.77],
-  "method:ch3": [0.16, 0.28],
-  "method:ch4": [0.26, 0.51],
-  "method:ch5": [0.33, 0.88],
-  "method:ch6": [0.55, 0.41],
-  "method:hil": [0.15, 0.35],
-  "method:rl": [0.4, 0.74],
-  "method:dma": [0.67, 0.25],
-  "method:health": [0.84, 0.16],
-  "method:ml": [0.76, 0.39],
-  "method:esp32": [0.5, 0.67],
-  "method:sensing": [0.81, 0.65],
-  "method:rpi": [0.75, 0.92],
-  "pub:ajse-2026-frl": [0.26, 0.57],
-  "pub:ieee-icefeet-2024-pcc": [0.21, 0.16],
-  "pub:ieee-ic3-2025-soc": [0.4, 0.95],
-  "pub:wiley-ente-2026-review": [0.39, 0.15],
-  "pub:wiley-est-2026-ddpg": [0.52, 0.82],
-  "pub:surrogate-rl-g2v-v2g-2026": [0.8, 0.04],
-  "pub:springer-icdsa-2026-rocasin": [0.86, 0.2],
-  "pub:ijr-2020-irrigation": [0.9, 0.76],
-  "pub:jes-2019-theft": [0.67, 0.65],
-  "patent:patent-pv-hess-2026": [0.45, 0.37],
-  "patent:patent-digital-twin-2022": [0.86, 0.52],
+  "thread:hess": [0.758, 0.6],
+  "thread:twin": [0.592, 0.32],
+  "thread:iot": [0.448, 0.177],
+  "method:ch3": [0.663, 0.676],
+  "method:ch4": [0.642, 0.935],
+  "method:ch5": [0.63, 0.751],
+  "method:ch6": [0.266, 0.59],
+  "method:hil": [0.567, 0.797],
+  "method:dma": [0.522, 0.378],
+  "method:rl": [0.365, 0.875],
+  "method:esp32": [0.141, 0.302],
+  "method:health": [0.586, 0.422],
+  "method:ml": [0.501, 0.301],
+  "method:sensing": [0.541, 0.171],
+  "method:rpi": [0.394, 0.06],
+  "pub:ajse-2026-frl": [0.583, 0.893],
+  "pub:ieee-ic3-2025-soc": [0.638, 0.826],
+  "pub:ieee-icefeet-2024-pcc": [0.673, 0.605],
+  "pub:ijr-2020-irrigation": [0.328, 0.075],
+  "pub:jes-2019-theft": [0.476, 0.092],
+  "pub:springer-icdsa-2026-rocasin": [0.491, 0.442],
+  "pub:surrogate-rl-g2v-v2g-2026": [0.311, 0.526],
+  "pub:wiley-ente-2026-review": [0.855, 0.666],
+  "pub:wiley-est-2026-ddpg": [0.296, 0.865],
+  "patent:patent-digital-twin-2022": [0.608, 0.224],
+  "patent:patent-pv-hess-2026": [0.243, 0.509],
 };
 const HERO_PLACES_NARROW: Record<string, [number, number]> = {
-  "thread:hess": [0.32, 0.18],
-  "thread:twin": [0.68, 0.5],
-  "thread:iot": [0.34, 0.84],
-  "method:hil": [0.2, 0.24],
-  "method:rl": [0.23, 0.44],
-  "method:ml": [0.53, 0.45],
-  "method:sensing": [0.26, 0.74],
+  "thread:hess": [0.406, 0.233],
+  "thread:twin": [0.377, 0.399],
+  "thread:iot": [0.437, 0.653],
+  "method:hil": [0.525, 0.13],
+  "method:rl": [0.331, 0.113],
+  "method:ml": [0.307, 0.533],
+  "method:sensing": [0.679, 0.884],
 };
+
+/** Clear space the layout keeps around every label (frame units); tests/herograph.test.ts asserts it. */
+export const LABEL_GAP = 6;
 
 const hit = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 const pad = (b: Box, p: number): Box => ({
@@ -222,6 +225,37 @@ export function layoutHeroGraph(
     pos.set(n.id, spot);
   }
 
+  const edgeGeom = graph.edges.map((e, i) => {
+    const a = pos.get(e.source) as { x: number; y: number };
+    const b = pos.get(e.target) as { x: number; y: number };
+    const ra = rOf(nodesById.get(e.source) as WorkNode);
+    const rb = rOf(nodesById.get(e.target) as WorkNode);
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const sx = a.x + ux * (ra + 2);
+    const sy = a.y + uy * (ra + 2);
+    const ex = b.x - ux * (rb + 2);
+    const ey = b.y - uy * (rb + 2);
+    const bend = len * 0.12 * (i % 2 ? 1 : -1);
+    const qx = (sx + ex) / 2 - uy * bend;
+    const qy = (sy + ey) / 2 + ux * bend;
+    return { sx, sy, qx, qy, ex, ey };
+  });
+  /** Points along each wire, used to keep labels off the wires. */
+  const wirePoints = edgeGeom.map((g) =>
+    Array.from({ length: 17 }, (_, k) => {
+      const t = k / 16;
+      const u = 1 - t;
+      return {
+        x: u * u * g.sx + 2 * u * t * g.qx + t * t * g.ex,
+        y: u * u * g.sy + 2 * u * t * g.qy + t * t * g.ey,
+      };
+    }),
+  );
+
   // Labels: threads first, then by ring. Each tries the sides of its own dot, preferring the outward one.
   const order = [...graph.nodes].sort(
     (a, b) =>
@@ -263,24 +297,28 @@ export function layoutHeroGraph(
         switch (dir) {
           case "r":
             return {
+              dist: gap,
               anchor: "start" as const,
               lx: p.x + g,
               box: { x0: p.x + g, y0: p.y - h / 2, x1: p.x + g + w, y1: p.y + h / 2 },
             };
           case "l":
             return {
+              dist: gap,
               anchor: "end" as const,
               lx: p.x - g,
               box: { x0: p.x - g - w, y0: p.y - h / 2, x1: p.x - g, y1: p.y + h / 2 },
             };
           case "b":
             return {
+              dist: gap,
               anchor: "middle" as const,
               lx: p.x,
               box: { x0: p.x - w / 2, y0: p.y + g, x1: p.x + w / 2, y1: p.y + g + h },
             };
           default:
             return {
+              dist: gap,
               anchor: "middle" as const,
               lx: p.x,
               box: { x0: p.x - w / 2, y0: p.y - g - h, x1: p.x + w / 2, y1: p.y - g },
@@ -295,14 +333,18 @@ export function layoutHeroGraph(
             Math.cos(out) >= 0 ? "l" : "r",
             Math.sin(out) >= 0 ? "a" : "b",
           ];
-      const candidates = [4, 10, 18].flatMap((gap) => dirs.map((d) => side(d, gap)));
+      const candidates = [4, 8, 14, 22].flatMap((gap) => dirs.map((d) => side(d, gap)));
       const score = (c: ReturnType<typeof side>) => {
         let bad = 0;
         const b = pad(c.box, 2);
-        if (b.x0 < 2 || b.y0 < 2 || b.x1 > frame.w - 2 || b.y1 > frame.h - 2) bad += 100;
-        for (const [id, d] of discBoxes) if (id !== n.id || false) if (hit(b, d)) bad += 5;
-        for (const o of placedBoxes.values()) if (hit(b, pad(o, 2))) bad += 5;
-        return bad;
+        if (b.x0 < 2 || b.y0 < 2 || b.x1 > frame.w - 2 || b.y1 > frame.h - 2) bad += 1000;
+        for (const [id, d] of discBoxes)
+          if (id !== n.id && hit(pad(c.box, LABEL_GAP), d)) bad += 100;
+        for (const o of placedBoxes.values())
+          if (hit(pad(c.box, LABEL_GAP / 2), pad(o, LABEL_GAP / 2))) bad += 100;
+        for (const w of wirePoints)
+          if (w.some((q) => q.x > b.x0 && q.x < b.x1 && q.y > b.y0 && q.y < b.y1)) bad += 12;
+        return bad + c.dist * 0.05;
       };
       let best = candidates[0];
       let bestScore = Number.POSITIVE_INFINITY;
@@ -349,24 +391,11 @@ export function layoutHeroGraph(
 
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const edges: HeroEdge[] = graph.edges.map((e, i) => {
-    const a = byId.get(e.source) as HeroNode;
-    const b = byId.get(e.target) as HeroNode;
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len;
-    const uy = dy / len;
-    const sx = a.x + ux * (a.r + 2);
-    const sy = a.y + uy * (a.r + 2);
-    const ex = b.x - ux * (b.r + 2);
-    const ey = b.y - uy * (b.r + 2);
-    const bend = len * 0.12 * (i % 2 ? 1 : -1);
-    const qx = (sx + ex) / 2 - uy * bend;
-    const qy = (sy + ey) / 2 + ux * bend;
+    const g = edgeGeom[i];
     return {
       ...e,
-      d: `M${round(sx)} ${round(sy)}Q${round(qx)} ${round(qy)} ${round(ex)} ${round(ey)}`,
-      cross: a.home !== b.home,
+      d: `M${round(g.sx)} ${round(g.sy)}Q${round(g.qx)} ${round(g.qy)} ${round(g.ex)} ${round(g.ey)}`,
+      cross: (byId.get(e.source) as HeroNode).home !== (byId.get(e.target) as HeroNode).home,
     };
   });
   return { nodes, edges };
