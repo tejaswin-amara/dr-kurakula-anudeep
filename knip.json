@@ -1,7 +1,13 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/pages/**/*.astro", "scripts/**/*.mjs", "tests/**/*.ts"],
-  "project": ["src/**/*.{ts,tsx,astro}", "scripts/**/*.mjs", "tests/**/*.ts", "worker/**/*.mjs"],
+  "entry": ["src/pages/**/*.astro", "scripts/**/*.mjs", "tests/**/*.ts", "api/**/*.ts"],
+  "project": [
+    "src/**/*.{ts,tsx,astro}",
+    "scripts/**/*.mjs",
+    "tests/**/*.ts",
+    "server/**/*.ts",
+    "api/**/*.ts"
+  ],
   "ignore": ["src/components/bklit/**"],
   "ignoreDependencies": ["tailwindcss"]
 }
