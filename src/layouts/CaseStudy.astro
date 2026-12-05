@@ -60,11 +60,6 @@ const thread = researchThreads.find((t) => t.vt === vt);
   </div>
 
   <script>
-    import { reveal } from '../lib/inview';
-
-    // Validation and data tables: rows reveal with a very short stagger the first time the table is seen.
-    reveal('.chapter > .table-wrap', { stagger: 'tbody tr', threshold: 0.15 });
-
     // Chapter rail: mark the last chapter whose heading is above the reading line (none above the first).
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.rail a'));
     const chapters = links.map((a) => document.getElementById(a.getAttribute('href')?.slice(1) ?? ''));

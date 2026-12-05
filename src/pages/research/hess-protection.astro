@@ -266,15 +266,6 @@ const chapters = [
         rows: eff.map((d) => [d.label, d.platform, d.value]),
       }}
     >
-      <div
-        slot="live"
-        data-live-chart="efficiency"
-        data-alt={effAlt}
-        data-points={JSON.stringify(
-          eff.map((d) => ({ label: `${d.label}${d.platform === "Simulation" ? "" : " (HIL)"}`, value: d.value })),
-        )}
-      >
-      </div>
     </Figure>
     <p>
       The controller also lowers the battery's share of the transient current from 41.23% to 31.09%,
@@ -361,9 +352,3 @@ const chapters = [
   </section>
 </CaseStudy>
 
-<script>
-  // The interactive chart (React and bklit-ui) loads only once its figure scrolls near the viewport.
-  import { loadLiveCharts } from "../../lib/live-charts";
-
-  loadLiveCharts();
-</script>

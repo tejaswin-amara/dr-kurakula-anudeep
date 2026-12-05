@@ -201,19 +201,3 @@ const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  // The open terminal above the contact details pings once when the band comes into view.
-  const band = document.querySelector<HTMLElement>('.contact-band');
-  if (band && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        band.classList.add('is-live');
-        io.disconnect();
-      },
-      { threshold: 0.4 },
-    );
-    io.observe(band);
-  }
-</script>
