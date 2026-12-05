@@ -2,7 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: "https://dr-kurakula-anudeep.tejaswinamara.workers.dev",
+  site: "https://dr-kurakula-anudeep.vercel.app",
   output: "static",
   vite: { plugins: [tailwindcss()] },
   trailingSlash: "ignore",

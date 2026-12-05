@@ -22,4 +22,6 @@ The owner wants visitors to be able to ask questions about the research. A chatb
 
 ## Versions
 
-Recorded here after the Context7 check in Phase 0 step 4 (CopilotKit, AG-UI packages, `@google/genai`).
+Recorded at implementation (Context7 was unavailable, so APIs were read from the installed typings): `@google/genai` 3.7.0 (`ai.models.generateContent` with `responseJsonSchema`, `abortSignal`, `thinkingConfig`), `@upstash/ratelimit` 2.2.4, `@upstash/redis` 1.41.1.
+
+Spike outcome: the front end uses plain AG-UI over `fetch` and Server-Sent Events, with its own small reader (`src/islands/assistant/protocol.ts`) and state machine, instead of CopilotKit or `@ag-ui/client`. The wire format is the AG-UI event protocol (`RUN_STARTED`, `TEXT_MESSAGE_*`, `TOOL_CALL_*`, `RUN_FINISHED`, `RUN_ERROR`), so either library can replace the reader later. The assistant chunk is about 75 KB gzip (React and its DOM runtime included), under the 150 KB budget.
