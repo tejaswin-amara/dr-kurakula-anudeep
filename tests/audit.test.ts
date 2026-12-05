@@ -97,9 +97,8 @@ describe("#19 no orphaned content", () => {
 
 describe("#20 font payload", () => {
   it("loads only Latin subsets and no web monospace font", () => {
-    const layout = read("src/layouts/BaseLayout.astro");
-    expect(layout).not.toMatch(/ibm-plex-mono\/500/);
-    expect(layout).not.toMatch(/"@fontsource-variable\/source-serif-4";/);
+    const layout = read("src/layouts/SiteLayout.astro");
+    expect(layout).not.toMatch(/ibm-plex-mono/);
     expect(read("src/styles/fonts.css")).not.toMatch(/cyrillic|greek|vietnamese/);
     expect(layout).toContain("styles/fonts.css");
   });

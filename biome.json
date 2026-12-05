@@ -28,6 +28,7 @@
     "includes": [
       "**",
       "!!**/dist",
+      "!!**/.claude",
       "!!**/.astro",
       "!!**/.figma",
       "!!**/src/components/bklit",
