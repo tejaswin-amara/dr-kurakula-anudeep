@@ -1,20 +1,23 @@
 ---
 import HessLayers from "../../components/diagrams/HessLayers.astro";
-import Chapter from "../../components/research/Chapter.astro";
-import Equation from "../../components/research/Equation.astro";
-import Figure from "../../components/research/Figure.astro";
-import ValidationPicture, {
-  type ValidationRow,
-} from "../../components/research/ValidationPicture.astro";
+import Equation from "../../components/Equation.astro";
+import Figure from "../../components/Figure.astro";
+import ValidationPicture, { type ValidationRow } from "../../components/ValidationPicture.astro";
 import results from "../../data/results.json";
 import CaseStudy from "../../layouts/CaseStudy.astro";
 import { citationParts, sortPublicationsDesc } from "../../lib/bibtex";
 import { chargingChart, efficiencyChart, modeChart } from "../../lib/charts";
 import { listedPublications } from "../../lib/publications";
-import { caseStats, relatedPaperIds } from "../../lib/research";
 import { researchThreads } from "../../lib/site";
 
-const hessPaperIds: readonly string[] = relatedPaperIds.hess;
+const hessPaperIds = [
+  "ajse-2026-frl",
+  "wiley-est-2026-ddpg",
+  "wiley-ente-2026-review",
+  "ieee-icefeet-2024-pcc",
+  "ieee-ic3-2025-soc",
+  "surrogate-rl-g2v-v2g-2026",
+];
 const relatedPapers = sortPublicationsDesc(
   (await listedPublications()).filter((p) => hessPaperIds.includes(p.id)),
 );
@@ -42,7 +45,26 @@ const supercap = charging.find((c) => c.component === "Supercapacitor");
 const rf = results.regression.find((r) => r.model.startsWith("Random forest"));
 if (!battery || !supercap || !rf)
   throw new Error("results.json: charging and regression rows are required");
+const NB = "\u00a0";
 
+const stats = [
+  { value: `${eff[3].value}%`, label: "Average HIL efficiency", detail: "Fuzzy-RL, Chapter 4" },
+  {
+    value: `${share.fuzzyRl}%`,
+    label: "Battery current share",
+    detail: `Down from ${share.passive}% in the passive topology, transient`,
+  },
+  {
+    value: `${battery.after}${NB}s`,
+    label: "Battery time to full SOC",
+    detail: `Supercapacitor ${supercap.after}${NB}s, simulation and HIL`,
+  },
+  {
+    value: `${rf.mae}`,
+    label: "Digital Twin mean absolute error (MAE)",
+    detail: "Random Forest, Chapter 7",
+  },
+];
 const MINUS = "\u2212";
 const modes = results.modeEfficiency;
 const modeLow = Math.min(...modes.map((m) => m.proposed - m.baseline));
@@ -184,14 +206,15 @@ const chapters = [
   title={researchThreads[0].title}
   subtitle="Intelligent Protection and Safeguarding of Battery–Supercapacitor Hybrid Energy Storage Systems for Electric Vehicles"
   lead="Supervised by Prof. Alivelu Manga Parimi (EEE), with co-supervision by Prof. Sandip S. Deshmukh (ME) and Prof. Parikshit Sahatiya (EEE). Initially supported by the Centre for Advanced Systems (CAS), Hyderabad, of the Defence Research and Development Organisation (DRDO), through the DRDO-CARS project."
-  stats={caseStats.hess}
+  stats={stats}
   chapters={chapters}
-  glyph="battery"
+  vt="vt-hess"
   next={{ href: "/research/component-digital-twin", title: researchThreads[1].title }}
 >
   <HessLayers number="1" />
 
-  <Chapter id="approach" title="The problem and the approach">
+  <section class="chapter" id="approach">
+    <h2>The problem and the approach</h2>
     <h3>Internal electrical protection (Chapters 3–6)</h3>
     <p>
       Keeps the low cost and simplicity of a passive 12.8&nbsp;V, 6.05&nbsp;Ah lithium iron phosphate
@@ -211,18 +234,20 @@ const chapters = [
       humidity and heat flux. A <a href="/research/component-digital-twin">component Digital Twin</a>{" "}
       monitors its health and raises Safe, Caution or Danger states.
     </p>
-  </Chapter>
+  </section>
 
-  <Chapter id="ch3" no="3" title="Static power coordination">
+  <section class="chapter" id="ch3">
+    <h2><span class="chapter-no">Chapter 3.</span>{" "}Static power coordination</h2>
     <p>
       The passive topology shares current by circuit dynamics alone, so transient loads overload one
       element. A supervisory controller limits current at 6 A and prevents overcharging and
       over-discharging without adding power-electronic converters. It was validated in simulation and
       on a dSPACE RTI 1202 (real-time interface) MicroLabBox.
     </p>
-  </Chapter>
+  </section>
 
-  <Chapter id="ch4" no="4" title="Fuzzy Reinforcement Learning">
+  <section class="chapter" id="ch4">
+    <h2><span class="chapter-no">Chapter 4.</span>{" "}Fuzzy Reinforcement Learning</h2>
     <p>
       A rule-based fuzzy layer is combined with tabular Q-learning over 10 discrete load-current
       states and 21 discrete current corrections, with learning rate α = 0.1 and discount factor
@@ -241,14 +266,25 @@ const chapters = [
         head: ["Configuration", "Platform", "Efficiency (%)"],
         rows: eff.map((d) => [d.label, d.platform, d.value]),
       }}
-    />
+    >
+      <div
+        slot="live"
+        data-live-chart="efficiency"
+        data-alt={effAlt}
+        data-points={JSON.stringify(
+          eff.map((d) => ({ label: `${d.label}${d.platform === "Simulation" ? "" : " (HIL)"}`, value: d.value })),
+        )}
+      >
+      </div>
+    </Figure>
     <p>
       The controller also lowers the battery's share of the transient current from 41.23% to 31.09%,
       which reduces battery stress.
     </p>
-  </Chapter>
+  </section>
 
-  <Chapter id="ch5" no="5" title="Sequential CC-CV charging">
+  <section class="chapter" id="ch5">
+    <h2><span class="chapter-no">Chapter 5.</span>{" "}Sequential CC-CV charging</h2>
     <p>
       Charging the battery and supercapacitor in sequence removes back-charging between them and the
       50% undercharge of the supercapacitor seen in the conventional passive topology. The
@@ -269,9 +305,10 @@ const chapters = [
         rows: results.charging.map((d) => [d.component, d.before, d.after]),
       }}
     />
-  </Chapter>
+  </section>
 
-  <Chapter id="ch6" no="6" title="Unified G2V, V2G, traction and PV control">
+  <section class="chapter" id="ch6">
+    <h2><span class="chapter-no">Chapter 6.</span>{" "}Unified G2V, V2G, traction and PV control</h2>
     <p>
       A surrogate reinforcement learning controller coordinates the storage across grid-to-vehicle,
       vehicle-to-grid, traction and PV-integrated operation. It was implemented on an ESP32 with the
@@ -292,22 +329,25 @@ const chapters = [
         rows: results.modeEfficiency.map((d) => [d.mode, d.baseline, d.proposed]),
       }}
     />
-  </Chapter>
+  </section>
 
-  <Chapter id="ch7" no="7" title="Physical protection and Digital Twin">
+  <section class="chapter" id="ch7">
+    <h2><span class="chapter-no">Chapter 7.</span>{" "}Physical protection and Digital Twin</h2>
     <p>
       The casing material was characterised by dynamic mechanical analysis (DMA) and modelled with a
       Random Forest regressor that drives a component Digital Twin. The full method and the
       eight-model benchmark are on the <a href="/research/component-digital-twin">Digital Twin page</a>.
     </p>
-  </Chapter>
+  </section>
 
-  <Chapter id="validation" title="Validation summary">
+  <section class="chapter" id="validation">
+    <h2>Validation summary</h2>
     <ValidationPicture label="Validation summary: what changed in each module" rows={validationRows} />
-  </Chapter>
+  </section>
 
-  <Chapter id="papers" title="Related publications">
-    <ul>
+  <section class="chapter" id="papers">
+    <h2>Related publications</h2>
+    <ul class="plain-list">
       {relatedPapers.map((p) => (
         <li>
           <a href={`/publications#pub-${p.id}`}>{p.title}</a>
@@ -319,5 +359,12 @@ const chapters = [
       ))}
     </ul>
     <p><a href="/publications">Full list with DOIs and BibTeX</a></p>
-  </Chapter>
+  </section>
 </CaseStudy>
+
+<script>
+  // The interactive chart (React and bklit-ui) loads only once its figure scrolls near the viewport.
+  import { loadLiveCharts } from "../../lib/live-charts";
+
+  loadLiveCharts();
+</script>

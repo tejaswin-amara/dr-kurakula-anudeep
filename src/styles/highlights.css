@@ -1,0 +1,151 @@
+/* layer order first: small stylesheets are inlined ahead of global.css and would otherwise rank components below base */
+@layer tokens, base, layout, components, pages, motion, print;
+
+/* Featured appointments (DRDO-CARS, BITS Pilani). Wrap every rule in @layer components (order is set in global.css). */
+@layer components {
+  /* The text mark. Colour is only a second cue. */
+  .feat-flag {
+    display: inline-block;
+    margin: 0 0 var(--s1);
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--amber);
+    border-radius: 2px;
+    color: var(--amber);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+  }
+
+  /* Home: two feature cards, drawn as terminals on the trace. */
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+    gap: var(--s4);
+    margin-top: var(--s3);
+  }
+  .feat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: var(--s3) var(--s3) var(--s3) calc(var(--s3) + 10px);
+    border: 1px solid var(--rule-strong);
+    border-left: 6px solid var(--amber-trace);
+    border-radius: 2px;
+    background: var(--surface);
+    min-width: 0;
+  }
+  /* terminal pad on the rail */
+  .feat::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: var(--s3);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 3px solid var(--amber-trace);
+  }
+  .feat > .feat-flag {
+    align-self: flex-start;
+  }
+  .feat h3 {
+    margin: 0;
+    font-size: 1.3125rem;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .feat-org {
+    margin: 0;
+    font-weight: 600;
+  }
+  .feat-when {
+    margin: 0;
+    color: var(--graphite);
+    font-variant-numeric: tabular-nums;
+  }
+  .feat-text {
+    margin: var(--s1) 0 0;
+    max-width: var(--measure);
+  }
+  .feat-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+    margin: var(--s1) 0 0;
+    padding-top: var(--s2);
+    border-top: 1px solid var(--rule);
+    font-size: 0.9375rem;
+  }
+  .feat-meta dt {
+    margin-top: 0.5rem;
+    color: var(--graphite);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .feat-meta dt:first-child {
+    margin-top: 0;
+  }
+  .feat-meta dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .feat-link {
+    align-self: flex-start;
+    margin-top: auto;
+    padding-top: var(--s2);
+    font-weight: 600;
+  }
+
+  /* About: timeline entries for the featured roles. */
+  .timeline > li.is-featured > div {
+    padding-left: var(--s3);
+    border-left: 4px solid var(--amber-trace);
+  }
+  .timeline > li.is-featured h3 {
+    font-size: 1.3125rem;
+  }
+  .feat-project {
+    margin: 0.5rem 0 0;
+    max-width: var(--measure);
+  }
+
+  /* CV: one column, bold marker, no colour needed. */
+  .cv-entry.is-featured > p:first-child {
+    padding-left: 0.75rem;
+    border-left: 4px solid var(--amber-trace);
+  }
+  .cv-entry.is-featured .feat-flag {
+    margin: 0 0.5rem 0 0;
+    padding: 0;
+    border: 0;
+    font-weight: 700;
+  }
+  .cv-entry.is-featured .feat-project {
+    padding-left: 0.75rem;
+    border-left: 4px solid var(--amber-trace);
+    margin-top: 0;
+  }
+
+  @media (max-width: 52rem) {
+    .timeline > li.is-featured > div {
+      padding-left: var(--s2);
+    }
+  }
+}
+
+@layer print {
+  @media print {
+    .feat-flag {
+      color: #000;
+      border-color: #000;
+    }
+    .cv-entry.is-featured > p:first-child,
+    .cv-entry.is-featured .feat-project,
+    .timeline > li.is-featured > div {
+      border-left-color: #000;
+    }
+  }
+}

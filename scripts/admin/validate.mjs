@@ -20,7 +20,6 @@ const specs = {
     orcidUrl: "s",
     linkedinUrl: "s",
     headline: "s",
-    "?statement": "s",
     biography: "s",
     researchInterests: ["s"],
     education: [{ degree: "s", institution: "s", period: "s", grade: "s", "?thesis": "s" }],
@@ -90,7 +89,6 @@ const specs = {
     charging: [{ component: "s", before: "n", after: "n" }],
     regression: [{ model: "s", split: "s", mse: "n", mae: "n", r2: "n" }],
   },
-  "news.json": [{ id: "s", date: "s", text: "s", "?href": "s" }],
   "paper-facts.json": {
     "?_source": "s",
     pack: {

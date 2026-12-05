@@ -97,8 +97,9 @@ describe("#19 no orphaned content", () => {
 
 describe("#20 font payload", () => {
   it("loads only Latin subsets and no web monospace font", () => {
-    const layout = read("src/layouts/SiteLayout.astro");
-    expect(layout).not.toMatch(/ibm-plex-mono/);
+    const layout = read("src/layouts/BaseLayout.astro");
+    expect(layout).not.toMatch(/ibm-plex-mono\/500/);
+    expect(layout).not.toMatch(/"@fontsource-variable\/source-serif-4";/);
     expect(read("src/styles/fonts.css")).not.toMatch(/cyrillic|greek|vietnamese/);
     expect(layout).toContain("styles/fonts.css");
   });
@@ -114,8 +115,7 @@ describe("#21 key figures read clearly", () => {
 
 describe("#23 links", () => {
   it("opens no links in new tabs", () => {
-    // A real `target` attribute only; `popovertarget` (native popovers) is not a link target.
-    for (const f of uiFiles) expect(read(f), f).not.toMatch(/(?<![\w-])target=["{]/);
+    for (const f of uiFiles) expect(read(f), f).not.toMatch(/target=["{]/);
   });
   it("contact page has no print tip", () => {
     expect(read("src/pages/contact.astro")).not.toMatch(/Print function/);
@@ -146,42 +146,7 @@ describe("deploy credentials are scoped to the deploy step", () => {
   });
 });
 
-describe("the Vercel deploy job is hardened and its credentials are scoped", () => {
-  const ci = readFileSync(".github/workflows/ci.yml", "utf8");
-  const job = ci.slice(ci.indexOf("\n  deploy-vercel:"));
-  const names = [...job.matchAll(/^ {6}- name: (.+)$/gm)].map((m) => m[1]);
-  const stepText = (name: string) => {
-    const start = job.indexOf(`- name: ${name}`);
-    const next = job.indexOf("\n      - name:", start + 1);
-    return job.slice(start, next === -1 ? undefined : next);
-  };
-  it("runs only on main after verify, behind a repository variable", () => {
-    expect(job).toContain("needs: [verify]");
-    expect(job).toContain("github.ref == 'refs/heads/main'");
-    expect(job).toContain("vars.VERCEL_CI_DEPLOY == 'true'");
-    expect(job).toContain("vercel@");
-    expect(job).not.toMatch(/vercel@(latest|\^|~)/);
-  });
-  it("hardens the runner, pins every action by SHA and keeps no git credentials", () => {
-    expect(stepText(names[0])).toContain("step-security/harden-runner@");
-    for (const use of job.matchAll(/uses: (\S+)@(\S+)/g))
-      expect(use[2], use[1]).toMatch(/^[0-9a-f]{40}$/);
-    expect(stepText("Checkout repository")).toContain("persist-credentials: false");
-  });
-  it("gives VERCEL_TOKEN to the pull and deploy steps only", () => {
-    const withToken = names.filter((n) => stepText(n).includes("secrets.VERCEL_TOKEN"));
-    expect(withToken).toEqual(["Pull Vercel project settings", "Deploy to Vercel"]);
-    expect(job.slice(0, job.indexOf("steps:"))).not.toContain("VERCEL_TOKEN");
-    expect(stepText("Build for Vercel (static output, functions and the CV PDF)")).not.toContain(
-      "VERCEL_TOKEN",
-    );
-  });
-  it("keeps the Cloudflare credentials out of the Vercel job", () => {
-    expect(job).not.toContain("CLOUDFLARE_");
-  });
-});
-
-describe("canonical deployment URL (ADR 0009)", () => {
+describe("canonical deployment URL", () => {
   const site = /site:\s*"([^"]+)"/.exec(read("astro.config.mjs"))?.[1] ?? "";
   const files = [
     "README.md",
@@ -189,51 +154,27 @@ describe("canonical deployment URL (ADR 0009)", () => {
     "astro.config.mjs",
     ...["docs", "src", "public", "scripts"].flatMap(walk),
   ].filter((f) => /\.(md|mjs|ts|tsx|astro|json|txt|yml|css|js)$/.test(f));
-  // The previous Cloudflare host is documented once in README.md as the legacy address, which answers
-  // with 301 redirects to the same path on the canonical origin for six months after launch.
-  const LEGACY_HOST = "dr-kurakula-anudeep.tejaswinamara.workers.dev";
-  const workersHosts = (text: string) => text.match(/(?:[\w-]+\.)+workers\.dev/gi) ?? [];
 
-  it("reads a vercel.app origin from astro.config.mjs", () => {
-    expect(site).toMatch(/^https:\/\/[\w-]+\.vercel\.app$/);
+  it("reads the site from astro.config.mjs", () => {
+    expect(site).toMatch(/^https:\/\/[^/]+\.workers\.dev$/);
   });
-  it("fails on any vercel.app host other than the canonical one", () => {
-    const host = new URL(site).host;
+  // A Vercel mirror is allowed only when README.md documents it on a line like
+  // "- **Vercel mirror:** https://<project>.vercel.app". Any other vercel.app host fails.
+  const mirror = /^- \*\*Vercel mirror:\*\* (https:\/\/[\w-]+\.vercel\.app)\s*$/m.exec(
+    read("README.md"),
+  )?.[1];
+  it("allows only the documented Vercel mirror host", () => {
+    const allowed = mirror ? new URL(mirror).host : null;
     const stray = files.flatMap((f) =>
       (read(f).match(/[\w-]+\.vercel\.app/gi) ?? [])
-        .filter((h) => h.toLowerCase() !== host)
+        .filter((h) => h.toLowerCase() !== allowed)
         .map((h) => `${f}: ${h}`),
     );
     expect(stray).toEqual([]);
   });
-  it("keeps the legacy workers.dev host out of everything but README.md and docs/", () => {
-    const outside = files
-      .filter((f) => f !== "README.md" && !f.startsWith("docs/"))
-      .flatMap((f) => workersHosts(read(f)).map((h) => `${f}: ${h}`));
-    expect(outside).toEqual([]);
-  });
-  it("allows only the documented legacy host, and README documents it as the legacy address", () => {
-    for (const f of files)
-      for (const h of workersHosts(read(f))) expect(h.toLowerCase(), f).toBe(LEGACY_HOST);
-    expect(read("README.md")).toMatch(
-      new RegExp(
-        `^- \\*\\*Legacy address:\\*\\* https://${LEGACY_HOST.replaceAll(".", "\\.")} `,
-        "m",
-      ),
-    );
-  });
-  it("uses the canonical origin as the live URL in README and SECURITY", () => {
-    expect(read("README.md")).toMatch(
-      new RegExp(`^- \\*\\*Live URL:\\*\\* ${site.replaceAll(".", "\\.")}\\s*$`, "m"),
-    );
-    expect(read("SECURITY.md")).toContain(`<${site}>`);
-  });
-  it("points the sitemap and security.txt at the canonical origin", () => {
-    expect(read("public/robots.txt")).toContain(`Sitemap: ${site}/sitemap.xml`);
-    expect(read("public/.well-known/security.txt")).toContain(
-      `Canonical: ${site}/.well-known/security.txt`,
-    );
-    expect(read("docs/slo.yml")).toContain(`url: ${site}`);
+  it("keeps canonical URLs on the primary origin even with a Vercel mirror", () => {
+    expect(read("astro.config.mjs")).not.toMatch(/vercel\.app/i);
+    expect(read("public/robots.txt")).not.toMatch(/vercel\.app/i);
   });
   it("configures vercel.json for dist and noindex admin headers", () => {
     const v = JSON.parse(read("vercel.json"));
@@ -243,6 +184,13 @@ describe("canonical deployment URL (ADR 0009)", () => {
       const get = (k: string) => h.find((x: { key: string }) => x.key === k)?.value;
       expect(get("X-Robots-Tag")).toContain("noindex");
       expect(get("Cache-Control")).toBe("no-store");
+    }
+  });
+  it("uses only the canonical workers.dev host in README and SECURITY", () => {
+    for (const f of ["README.md", "SECURITY.md"]) {
+      const hosts = read(f).match(/https:\/\/[\w.-]+\.workers\.dev/g) ?? [];
+      expect(hosts.length).toBeGreaterThan(0);
+      for (const h of hosts) expect(h).toBe(site);
     }
   });
 });

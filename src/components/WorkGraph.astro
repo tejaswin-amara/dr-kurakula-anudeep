@@ -1,0 +1,277 @@
+---
+import "../styles/workmap.css";
+// Home hero: a map of all the work, laid out at build time (src/lib/workgraph.ts).
+// Each node is a link, and the whole map is one tab stop: arrow keys move between nodes, Enter opens.
+// The map assembles as a signal spreading from the three threads: nodes switch on ring by ring (graph
+// distance, computed at build time), wires draw outward from their nearer end, then a few pulses run.
+// Pointing at or focusing a node lights its connections, and a bright dash travels them toward it.
+// The build-up, one pulse pass and one thread glow all end within 5 s, so no pause control is needed
+// (WCAG 2.2.2). Pointing at or focusing a node starts a short pulse on its wires. Nothing moves under reduced motion.
+// Below 40rem a simpler map (threads and methods) replaces the full one; a text list has every connection.
+import { getCollection } from "astro:content";
+import {
+  buildWorkGraph,
+  connectionsOf,
+  FRAME_NARROW,
+  FRAME_WIDE,
+  layoutWorkGraph,
+  narrowGraph,
+} from "../lib/workgraph";
+
+const publications = (await getCollection("publications")).map((e) => e.data);
+const patents = (await getCollection("patents")).map((e) => e.data);
+const full = buildWorkGraph({ publications, patents });
+const connections = connectionsOf(full);
+const kindOf = new Map(full.nodes.map((n) => [n.id, n.kind]));
+const variants = [
+  { key: "w", cls: "wm-wide", W: FRAME_WIDE.w, H: FRAME_WIDE.h, narrow: false, graph: full },
+  {
+    key: "n",
+    cls: "wm-narrow",
+    W: FRAME_NARROW.w,
+    H: FRAME_NARROW.h,
+    narrow: true,
+    graph: narrowGraph(full),
+  },
+].map((v) => ({ ...v, ...layoutWorkGraph(v.graph, v.W, v.H, { narrow: v.narrow }) }));
+const rel = (v: number, o: number) => Math.round((v - o) * 10) / 10;
+const descId = (id: string) => `wm-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
+---
+
+<figure class="workmap" aria-label="Map of work">
+  {variants.map((v) => (
+    <svg
+      class:list={["wm-svg", v.cls]}
+      viewBox={`0 0 ${v.W} ${v.H}`}
+      role="group"
+      aria-label={`${v.nodes.length} items and how they connect`}
+    >
+      <defs>
+        {v.edges.map((e, i) => <path id={`wm-${v.key}-${i}`} d={e.d} pathLength="1" />)}
+      </defs>
+      <g class="wm-edges" aria-hidden="true">
+        {v.edges.map((e, i) => (
+          <>
+            <use
+              href={`#wm-${v.key}-${i}`}
+              class:list={["wm-edge", e.from === e.to && "wm-same", kindOf.get(e.source) === "thread" && kindOf.get(e.target) === "thread" && "wm-spine"]}
+              data-ring={e.from}
+              data-a={e.source}
+              data-b={e.target}
+            />
+            <use
+              href={`#wm-${v.key}-${i}`}
+              class:list={["wm-pulse", e.from === e.to && "wm-same"]}
+              data-ring={e.from}
+              data-a={e.source}
+              data-b={e.target}
+            />
+          </>
+        ))}
+      </g>
+      <g class="wm-nodes">
+        {v.nodes.map((n, i) => (
+          <a
+            class:list={["wm-node", `k-${n.kind}`]}
+            href={n.href}
+            tabindex={i === 0 ? 0 : -1}
+            aria-label={`${n.label}. ${n.name}`}
+            aria-describedby={descId(n.id)}
+            data-id={n.id}
+            data-ring={n.ring}
+          >
+            <g transform={`translate(${n.x} ${n.y})`}>
+              <circle class="wm-hit" r={Math.max(n.r + 10, v.narrow ? 26 : 18)} />
+              {n.leader && (
+                <line
+                  class="wm-leader"
+                  x1={rel(n.leader.x1, n.x)}
+                  y1={rel(n.leader.y1, n.y)}
+                  x2={rel(n.leader.x2, n.x)}
+                  y2={rel(n.leader.y2, n.y)}
+                />
+              )}
+              <circle class="wm-flash" r={n.r + 3} />
+              {n.kind === "thread" && <circle class="wm-halo" r={n.r + 8} />}
+              {n.kind === "patent" ? (
+                <path class="wm-dot" d={`M0 ${-n.r}L${n.r} 0L0 ${n.r}L${-n.r} 0Z`} />
+              ) : (
+                <circle class="wm-dot" r={n.r} />
+              )}
+              {n.kind === "thread" && <circle class="wm-core" r="6" />}
+              <circle class="wm-ring" r={n.r + 7} />
+              <text
+                class:list={["wm-label", n.kind === "paper" && "wm-label-hover"]}
+                x={rel(n.lx, n.x)}
+                y={rel(n.ly, n.y)}
+                text-anchor={n.anchor}
+                aria-hidden="true"
+              >
+                {n.lines.length === 1
+                  ? n.lines[0]
+                  : n.lines.map((l, k) => <tspan x={rel(n.lx, n.x)} dy={k === 0 ? 0 : "1.15em"}>{k < n.lines.length - 1 ? `${l} ` : l}</tspan>)}
+              </text>
+            </g>
+          </a>
+        ))}
+      </g>
+    </svg>
+  ))}
+  <figcaption>
+    <div class="wm-bar">
+    <ul class="wm-legend" aria-label="Legend">
+      <li><span class="wm-key k-thread"></span>Research thread</li>
+      <li><span class="wm-key k-method"></span>Method or tool</li>
+      <li class="wm-wide-only"><span class="wm-key k-paper"></span>Paper</li>
+      <li class="wm-wide-only"><span class="wm-key k-patent"></span>Patent</li>
+    </ul>
+    </div>
+    <p class="wm-hint">
+      Point at an item, or use the arrow keys, to trace its links. Enter opens it. On touch, tap once to trace, again to open.
+    </p>
+    <details class="wm-text">
+      <summary>Connections as a list</summary>
+      <ul>
+        {full.nodes.map((n) => (
+          <li>
+            <a href={n.href}>{n.label}</a><span id={descId(n.id)}>Connects to {(connections.get(n.id) ?? []).join("; ")}.</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </figcaption>
+</figure>
+
+<script>
+  const fig = document.querySelector<HTMLElement>('.workmap');
+  if (fig) {
+    let touchTapId = '';
+    let lastPointer = '';
+
+    for (const svg of fig.querySelectorAll<SVGSVGElement>('svg.wm-svg')) {
+      // A pulse shares its wire's geometry (same href) and so its two ends.
+      const wires = Array.from(svg.querySelectorAll<SVGElement>('.wm-edge, .wm-pulse'));
+      const ends = new Map<string, DOMStringMap>();
+      for (const w of wires) if (w.dataset.a) ends.set(w.getAttribute('href') ?? '', w.dataset);
+      const nodes = Array.from(svg.querySelectorAll<SVGAElement>('.wm-node'));
+      const byId = new Map(nodes.map((n) => [n.dataset.id ?? '', n]));
+      let cleared = false;
+
+      const clear = () => {
+        svg.removeAttribute('data-focus');
+        for (const el of svg.querySelectorAll('.on')) el.classList.remove('on', 'src', 'to-a');
+      };
+      const light = (id: string) => {
+        clear();
+        svg.setAttribute('data-focus', id);
+        byId.get(id)?.classList.add('on', 'src');
+        for (const e of wires) {
+          const { a, b } = ends.get(e.getAttribute('href') ?? '') ?? {};
+          if (a !== id && b !== id) continue;
+          e.classList.add('on');
+          // The wire is drawn from a to b; the dash travels toward the lit node.
+          e.classList.toggle('to-a', a === id);
+          byId.get(a === id ? (b ?? '') : (a ?? ''))?.classList.add('on');
+        }
+      };
+      const focused = () => {
+        const a = document.activeElement;
+        return a instanceof SVGAElement && nodes.includes(a as SVGAElement) ? a : null;
+      };
+      // Restore what the keyboard is on, or nothing.
+      const restore = () => {
+        const f = focused();
+        if (f && !cleared && f.matches(':focus-visible')) light(f.dataset.id ?? '');
+        else clear();
+      };
+      const pos = new Map(
+        nodes.map((n) => {
+          const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(n.firstElementChild?.getAttribute('transform') ?? '');
+          return [n, [Number(m?.[1]), Number(m?.[2])] as const];
+        }),
+      );
+      const setStop = (n: SVGAElement) => {
+        for (const o of nodes) o.tabIndex = o === n ? 0 : -1;
+      };
+
+      for (const n of nodes) {
+        const id = n.dataset.id ?? '';
+        n.addEventListener('pointerdown', (e) => {
+          lastPointer = e.pointerType;
+        });
+        n.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'touch') light(id);
+        });
+        n.addEventListener('pointerleave', (e) => {
+          if (e.pointerType !== 'touch') restore();
+        });
+        n.addEventListener('focus', () => {
+          setStop(n);
+          if (lastPointer === 'touch' && touchTapId !== id) return;
+          cleared = false;
+          light(id);
+        });
+        n.addEventListener('blur', () => {
+          if (!n.matches(':hover')) clear();
+        });
+        // Touch: the first tap lights the node, the second opens it.
+        n.addEventListener('click', (e) => {
+          if (lastPointer === 'touch' && e.detail > 0 && touchTapId !== id) {
+            e.preventDefault();
+            touchTapId = id;
+            light(id);
+          }
+        });
+      }
+      svg.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' && !(e.target as Element).closest('.wm-node')) {
+          touchTapId = '';
+          clear();
+        }
+      });
+
+      svg.addEventListener('keydown', (e) => {
+        const cur = focused();
+        if (!cur) return;
+        if (e.key === 'Escape') {
+          cleared = true;
+          clear();
+          return;
+        }
+        const dir: Record<string, [number, number]> = {
+          ArrowRight: [1, 0],
+          ArrowLeft: [-1, 0],
+          ArrowDown: [0, 1],
+          ArrowUp: [0, -1],
+        };
+        let next: SVGAElement | undefined;
+        if (e.key === 'Home') next = nodes[0];
+        else if (e.key === 'End') next = nodes[nodes.length - 1];
+        else if (dir[e.key]) {
+          const [ux, uy] = dir[e.key];
+          const [cx, cy] = pos.get(cur) ?? [0, 0];
+          let best = Number.POSITIVE_INFINITY;
+          for (const o of nodes) {
+            if (o === cur) continue;
+            const [ox, oy] = pos.get(o) ?? [0, 0];
+            const dx = ox - cx;
+            const dy = oy - cy;
+            const along = dx * ux + dy * uy;
+            const across = Math.abs(dx * uy - dy * ux);
+            if (along <= 0 || across > along * 1.6) continue;
+            const score = Math.hypot(dx, dy) + across * 0.5;
+            if (score < best) {
+              best = score;
+              next = o;
+            }
+          }
+        } else return;
+        e.preventDefault();
+        if (next) {
+          cleared = false;
+          next.focus();
+        }
+      });
+    }
+  }
+</script>

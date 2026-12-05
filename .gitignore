@@ -28,7 +28,3 @@ playwright-report/
 .admin-backups/
 .dev.vars
 .dev.vars.*
-
-# Local scratch output (tool logs, verification transcripts)
-.tmp/
-.vercel/

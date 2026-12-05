@@ -1,225 +1,220 @@
 ---
-// v2 home page (docs/REBUILD_PLAN.md section 8.1). Every number, title and date comes from src/data
-// through src/lib/facts.ts and the collections, never typed here.
-import Button from "../components/site/Button.astro";
-import KeyResult from "../components/site/KeyResult.astro";
-import PublicationItem from "../components/site/PublicationItem.astro";
-import Section from "../components/site/Section.astro";
-import ThreadGlyph from "../components/site/ThreadGlyph.astro";
-import WorkGraphHero from "../components/site/WorkGraphHero.astro";
-import experience from "../data/experience.json";
-import patents from "../data/patents.json";
+import "../styles/highlights.css";
+import { getCollection } from "astro:content";
+import RefList from "../components/RefList.astro";
+import ResearchCircuit from "../components/ResearchCircuit.astro";
+import StatTile from "../components/StatTile.astro";
+import WorkGraph from "../components/WorkGraph.astro";
 import profile from "../data/profile.json";
-import { button, card, textLink } from "../design/recipes";
-import SiteLayout from "../layouts/SiteLayout.astro";
+import results from "../data/results.json";
+import BaseLayout from "../layouts/BaseLayout.astro";
 import { sortPublicationsDesc } from "../lib/bibtex";
-import { credentialLine, formatNewsDate, keyResults, newsItems, paperCounts } from "../lib/facts";
 import { personLd as buildPersonLd } from "../lib/jsonld";
 import { listedPublications } from "../lib/publications";
-import { researchThreads } from "../lib/site";
+import { byStartDesc } from "../lib/site";
 
-const recent = sortPublicationsDesc(
-  (await listedPublications()).filter((p) => p.status === "published"),
-).slice(0, 4);
-const latestNews = newsItems.slice(0, 4);
+// Featured appointments come from experience.json (`featured: true`); the HIL figure from results.json.
+const experienceData = (await getCollection("experience")).map((e) => e.data);
+const featuredRoles = byStartDesc(experienceData.filter((r) => r.featured));
+const hilEfficiency = results.efficiencyProgression.find((d) =>
+  d.platform.startsWith("HIL"),
+)?.value;
 
-const granted = patents.find((p) => p.status === "granted");
+const allPubs = await listedPublications();
+// The headline count covers every paper in the data, including the student papers kept off the lists until consent.
+const everyPaper = await getCollection("publications");
+const published = sortPublicationsDesc(allPubs.filter((p) => p.status === "published"));
+const recent = published.slice(0, 4);
+const accepted = allPubs.filter((p) => p.status === "accepted");
+const patents = (await getCollection("patents")).map((entry) => entry.data);
+const underReview = allPubs.filter((p) => p.status === "under-review");
+const granted = patents.filter((p) => p.status === "granted");
 const awards = profile.recognition.filter((r) => r.kind === "award");
-const drdo = experience.find((e) => e.category === "fellowship");
-const klu = experience.find((e) => e.id === "klu-asst-prof");
-const kluGroup = klu?.highlights.find((h) => h.startsWith("Supervising"));
-// The stored statement uses non-breaking hyphens so "Hardware-in-the-Loop" never splits across lines.
-const statement = profile.statement ?? profile.headline;
+const grant = profile.recognition.find((r) => r.kind === "grant");
+if (!grant) throw new Error("profile.json: recognition needs a grant entry");
+
+// Key figures are derived from the data files, so they cannot drift from the lists.
+const stats = [
+  {
+    value: String(everyPaper.length),
+    label: "Published papers",
+    detail: "Conferences and journals papers",
+  },
+  {
+    value: String(patents.length),
+    label: "Indian patents",
+    detail: `${granted.length} granted (${granted
+      .map((p) => `No.\u00a0${p.grantNo}${p.grantYear ? `, ${p.grantYear}` : ""}`)
+      .join("; ")}), ${patents.length - granted.length} filed`,
+  },
+  {
+    value: String(awards.length),
+    label: "Best paper awards",
+    detail: awards.map((a) => a.title.replace("Best Paper Award, ", "")).join(" and "),
+  },
+  {
+    value: (grant.amount ?? "").replace(/^INR\s*/, ""),
+    label: "Research seed grant (INR)",
+    detail: grant.short,
+  },
+];
+
+// The Ph.D. card gets a "Research" block that mirrors the DRDO-CARS Project / Sponsor / Investigators
+// block, built only from profile.json (thesis, TA courses) and the role's own highlights (platform, semesters).
+const phdThesis = profile.education.find((e) => "thesis" in e)?.thesis;
+const phdHighlights = featuredRoles.find((r) => r.id === "bits-phd-ta")?.highlights ?? [];
+const phdPlatform = phdHighlights
+  .find((h) => h.startsWith("Validated"))
+  ?.match(/real time on (.+?) testbeds?\./)?.[1];
+const taSemesters = phdHighlights
+  .find((h) => h.startsWith("Teaching Assistant"))
+  ?.match(/for (\w+) semesters/)?.[1];
+const taCourses = profile.teachingAssistantCourses.map((c) => c.course.replace(" & ", " and "));
+
+// Compound terms use non-breaking hyphens so a heading or lead never splits "Hardware-in-the- / Loop".
+const noBreak = (text: string) =>
+  text.replaceAll("Hardware-in-the-Loop", "Hardware\u2011in\u2011the\u2011Loop");
+
 const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
-// Short thread names for link text ("Read about ..."), so each link makes sense out of context.
-const threadLinkName: Record<string, string> = {
-  battery: "storage protection",
-  capacitor: "the component Digital Twin",
-  chip: "embedded platforms",
-};
 ---
 
-<SiteLayout
+<BaseLayout
   title="Hybrid energy storage, Digital Twins and EV protection"
   description={profile.headline}
   jsonLd={personLd}
 >
-  <section class="frame grid gap-12 pt-12 pb-16 md:pt-20 lg:grid-cols-12 lg:items-center lg:gap-8" aria-labelledby="hero-heading">
-    <div class="lg:col-span-5">
-      <h1 id="hero-heading" data-enter="1" class="text-display text-ink" translate="no">{profile.name}</h1>
-      <p data-enter="2" class="mt-4 text-ui font-medium text-muted">
-        {profile.role}, {profile.institution}
-      </p>
-      <p data-enter="2" class="mt-8 max-w-[34ch] font-serif text-lead text-ink md:text-title md:font-normal">{statement}</p>
-      <p class="mt-6 max-w-reading text-ui text-muted">{credentialLine}</p>
-      <div data-enter="3" class="no-print mt-10 flex flex-wrap items-center gap-3">
-        <Button href="/research">Read the research</Button>
-        <Button href="/cv" intent="secondary">View CV</Button>
+  <section class="scope-panel hero" slot="hero" aria-labelledby="hero-heading">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <h1 id="hero-heading" translate="no">{profile.name}</h1>
+        <p class="kicker">Assistant Professor, {profile.institution}</p>
+        <p class="hero-former">
+          Former Research Associate BITS Pilani Hyderabad Campus and Former Junior Research Fellow (JRF) DRDO CAS
+        </p>
+        <p class="lead">{noBreak(profile.headline)}</p>
+        <div class="button-row no-print">
+          <a class="btn btn-primary" href="/research">See the research</a>
+          <a class="hero-link" href="/publications">Publications</a>
+        </div>
       </div>
-    </div>
-    <div class="lg:col-span-7" data-enter="3">
-      <WorkGraphHero />
+      <WorkGraph />
     </div>
   </section>
 
-  <div class="frame">
-    <section aria-labelledby="results-heading" class="pb-4">
-      <h2 id="results-heading" class="sr-only">Selected results</h2>
-      <dl class="grid gap-8 sm:grid-cols-3">
-        {keyResults.map((r) => <KeyResult value={r.value} label={r.label} source={r.source} href={r.href} />)}
-      </dl>
-    </section>
+  <div class="wrap">
+    <div class="traced">
+      <section class="node" aria-labelledby="research-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="research-heading">Research</h2>
+          <p>Three threads that protect an electric-vehicle storage pack, from its control loop to its casing.</p>
+        </div>
+        <ResearchCircuit />
+      </section>
 
-    <Section
-      id="research-heading"
-      title="Research"
-      intro="Three lines of work: protecting battery and supercapacitor storage in electric vehicles, a Digital Twin for the casing that shields it, and embedded sensing platforms."
-    >
-      <ul class="grid gap-x-10 gap-y-12 md:grid-cols-3">
-        {
-          researchThreads.map((t) => (
-            <li class="flex flex-col gap-4">
-              <ThreadGlyph kind={t.symbol} />
-              <h3 class="text-title text-ink">{t.title}</h3>
-              <p class="font-serif text-body text-muted">{t.text}</p>
-              <p class="text-ui font-medium text-ink">{t.result}</p>
-              <a class:list={[textLink, "mt-auto text-ui"]} href={t.href}>
-                Read about {threadLinkName[t.symbol]}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </Section>
-
-    <Section id="highlights-heading" title="Patents, awards and projects">
-      <ul class="grid gap-6 md:grid-cols-6">
-        {
-          granted && (
-            <li class="md:col-span-4">
-              <a href="/publications#patents" class={card({ interactive: true, class: "flex h-full flex-col gap-3 bg-surface no-underline" })}>
-                <span class="text-ui font-medium text-signal">Granted patent, {granted.grantYear}</span>
-                <span class="font-serif text-title font-semibold text-ink">{granted.title}</span>
-                <span class="text-ui text-muted">
-                  Application No.&nbsp;{granted.applicationNo}, grant No.&nbsp;{granted.grantNo}
-                </span>
-              </a>
-            </li>
-          )
-        }
-        <li class="md:col-span-2">
-          <a href="/publications" class={card({ interactive: true, class: "flex h-full flex-col gap-3 no-underline" })}>
-            <span class="text-ui font-medium text-battery">Best paper awards</span>
-            <ul class="flex flex-col gap-2">
-              {awards.map((a) => (
-                <li class="font-serif text-body text-ink">
-                  {a.title.replace(/^Best Paper Award,\s*/, "")}, {a.detail}
-                </li>
-              ))}
-            </ul>
-          </a>
-        </li>
-        {
-          drdo && (
-            <li class="md:col-span-3">
-              <a href={drdo.href ?? "/research/embedded-iot"} class={card({ interactive: true, class: "flex h-full flex-col gap-3 no-underline" })}>
-                <span class="text-ui font-medium text-signal">Sponsored project, {drdo.period}</span>
-                <span class="font-serif text-body text-ink">{drdo.project}</span>
-                <span class="text-ui text-muted">{drdo.sponsor}</span>
-              </a>
-            </li>
-          )
-        }
-        {
-          klu && (
-            <li class="md:col-span-3">
-              <a href="/teaching" class={card({ interactive: true, class: "flex h-full flex-col gap-3 no-underline" })}>
-                <span class="text-ui font-medium text-signal">Research group, since {klu.period.split(" – ")[0]}</span>
-                <span class="font-serif text-body text-ink">Embedded Systems and IoT group, {klu.institution}</span>
-                {kluGroup && <span class="text-ui text-muted">{kluGroup}</span>}
-              </a>
-            </li>
-          )
-        }
-      </ul>
-    </Section>
-
-    <Section
-      id="publications-heading"
-      title="Recent publications"
-      intro={`${paperCounts.published} published papers, ${paperCounts.accepted} accepted and ${paperCounts.underReview} under review.`}
-    >
-      <div class="divide-y divide-rule border-y border-rule">
-        {recent.map((p) => <PublicationItem pub={p} />)}
-      </div>
-      <p class="mt-6">
-        <a class:list={[textLink, "text-ui"]} href="/publications">All publications and patents</a>
-      </p>
-    </Section>
-
-    <Section id="news-heading" title="News">
-      <ol class="grid gap-x-10 gap-y-6 md:grid-cols-2">
-        {
-          latestNews.map((n) => (
-            <li class="grid grid-cols-[5.5rem_1fr] gap-4 border-t border-rule pt-4">
-              <time class="text-ui tabular-nums text-muted" datetime={n.date}>
-                {formatNewsDate(n.date)}
-              </time>
-              <p class="font-serif text-body text-ink">
-                {n.href ? (
-                  <a
-                    class="underline decoration-rule decoration-1 underline-offset-[0.2em] transition-[text-decoration-color] duration-150 ease-out hover:decoration-signal"
-                    href={n.href}
-                  >
-                    {n.text}
-                  </a>
-                ) : (
-                  n.text
-                )}
+      <section class="node" aria-labelledby="roles-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="roles-heading">Research roles at BITS Pilani</h2>
+          <p>The two appointments behind the research above: a sponsored defence project and the doctoral programme.</p>
+        </div>
+        <div class="feat-grid">
+          {featuredRoles.map((r) => (
+            <article class="feat" aria-labelledby={`feat-${r.id}`} data-featured={r.id}>
+              <p class="feat-flag">Featured</p>
+              <h3 id={`feat-${r.id}`}>{r.role}</h3>
+              <p class="feat-org">{r.institution.replace("DRDO-CARS", "DRDO\u2011CARS")}</p>
+              <p class="feat-when">{r.period}</p>
+              <p class="feat-text">
+                {r.highlight}
+                {r.id === "bits-phd-ta" && hilEfficiency && ` Average Hardware\u2011in\u2011the\u2011Loop efficiency: ${hilEfficiency}%.`}
               </p>
-            </li>
-          ))
-        }
-      </ol>
-    </Section>
+              {r.project && (
+                <dl class="feat-meta">
+                  <dt>Project</dt>
+                  <dd>{r.project}</dd>
+                  {r.sponsor && <><dt>Sponsor</dt><dd>{r.sponsor}</dd></>}
+                  {r.people && <><dt>Investigators</dt><dd>{r.people.map((x) => `${x.name} (${x.role.toLowerCase().replace("co-", "co\u2011")})`).join("; ")}</dd></>}
+                </dl>
+              )}
+              {r.id === "bits-phd-ta" && phdThesis && (
+                <dl class="feat-meta">
+                  <dt>Thesis</dt>
+                  <dd>{phdThesis}</dd>
+                  {phdPlatform && <><dt>Platform</dt><dd>{phdPlatform} testbeds</dd></>}
+                  {taSemesters && <><dt>Teaching</dt><dd>{`Teaching assistant for ${taSemesters} semesters across ${taCourses.length === 4 ? "four" : String(taCourses.length)} courses: ${taCourses.join("; ")}`}</dd></>}
+                </dl>
+              )}
+              {r.href && <a class="feat-link" href={r.href}>{r.id === "bits-phd-ta" ? "Read the protection research" : "Read the embedded and IoT research"}</a>}
+            </article>
+          ))}
+        </div>
+      </section>
 
-    <section class="my-16 rounded-panel bg-surface px-6 py-12 md:px-12 md:py-16" aria-labelledby="contact-heading">
-      <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
-        <div class="lg:col-span-7">
-          <h2 id="contact-heading" class="text-h2 text-ink">Collaborations, talks and student projects</h2>
-          <p class="mt-4 max-w-reading font-serif text-lead text-muted">
-            Write about research collaboration, invited talks, peer review or student research projects.
+      <section class="node" aria-labelledby="numbers-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="numbers-heading">Published, granted, funded</h2>
+        </div>
+        <ul class="stat-list">
+          {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
+        </ul>
+      </section>
+
+      <section class="node" aria-labelledby="pubs-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="pubs-heading">Recent publications</h2>
+        </div>
+        <RefList pubs={recent} />
+        <p><a href="/publications">All publications and patents</a></p>
+      </section>
+
+      <section class="node" aria-labelledby="teaching-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="teaching-heading">Teaching and mentoring</h2>
+          <p>
+            Faculty teaching in Kadapa, ten semesters as a teaching assistant at BITS Pilani across{" "}
+            {["one", "two", "three", "four", "five", "six"][profile.teachingAssistantCourses.length - 1]} courses,
+            and head of the Embedded Systems and IoT research group at KL University since July 2026.
           </p>
         </div>
-        <div class="flex flex-col gap-4 lg:col-span-5 lg:items-end">
-          <a class="font-serif text-title font-semibold text-ink underline decoration-signal decoration-2 underline-offset-[0.2em] break-all" href={`mailto:${profile.email}`}>
-            {profile.email}
-          </a>
-          <div class="flex flex-wrap gap-3">
-            <button type="button" class={button({ intent: "secondary", size: "sm" })} data-copy={profile.email}>
-              Copy email address
-            </button>
-            <a class={button({ intent: "quiet", size: "sm" })} href={profile.orcidUrl}>ORCID profile</a>
-            <a class={button({ intent: "quiet", size: "sm" })} href={profile.linkedinUrl}>LinkedIn profile</a>
-          </div>
-          <p class="min-h-6 text-caption text-muted" aria-live="polite" data-copy-status></p>
-        </div>
-      </div>
-    </section>
+        <p><a href="/teaching">Courses and the research group</a></p>
+      </section>
+    </div>
   </div>
-</SiteLayout>
+
+  <section class="scope-panel contact-band" slot="end" aria-labelledby="contact-heading">
+    <div class="wrap">
+      <svg class="contact-term" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false">
+        <path class="ct-wire" d="M22 0V27" />
+        <circle class="ct-ping" cx="22" cy="34" r="6" />
+        <circle class="ct-pad" cx="22" cy="34" r="6" />
+      </svg>
+      <h2 id="contact-heading">Working on storage, control or Digital Twins?</h2>
+      <p>Collaborations, invited talks, peer-review requests and student projects are welcome.</p>
+      <a class="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <div class="button-row">
+        <a class="btn" href={profile.orcidUrl}>ORCID profile</a>
+        <a class="btn" href={profile.linkedinUrl}>LinkedIn</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
 
 <script>
-  // Copy the email address; the result is announced in the polite live region beside the button.
-  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
-    const status = btn.closest("section")?.querySelector<HTMLElement>("[data-copy-status]");
-    btn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(btn.dataset.copy ?? "");
-        if (status) status.textContent = "Email address copied.";
-      } catch {
-        if (status) status.textContent = "Could not copy. Select the address above instead.";
-      }
-    });
+  // The open terminal above the contact details pings once when the band comes into view.
+  const band = document.querySelector<HTMLElement>('.contact-band');
+  if (band && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        band.classList.add('is-live');
+        io.disconnect();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(band);
   }
 </script>

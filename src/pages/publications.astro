@@ -1,42 +1,14 @@
 ---
-// v2 publications page (docs/REBUILD_PLAN.md section 8.4). Counts come from src/lib/facts.ts; unlisted
-// papers never reach this page. The filter is vanilla JavaScript over server-rendered markup, so the full
-// list is readable without it.
 import { getCollection } from "astro:content";
-import Button from "../components/site/Button.astro";
-import PageHeader from "../components/site/PageHeader.astro";
-import PatentItem from "../components/site/PatentItem.astro";
-import PublicationItem from "../components/site/PublicationItem.astro";
-import Section from "../components/site/Section.astro";
+import RefList from "../components/RefList.astro";
 import profile from "../data/profile.json";
-import { filterChip } from "../design/recipes";
-import SiteLayout from "../layouts/SiteLayout.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
 import { sortPublicationsDesc } from "../lib/bibtex";
-import { paperCounts } from "../lib/facts";
 import { patentsLd, publicationsLd, thesisLd } from "../lib/jsonld";
 import { listedPublications } from "../lib/publications";
-import { publicationsStandfirst } from "../lib/publications-summary";
 
 const publications = sortPublicationsDesc(await listedPublications());
 const patents = (await getCollection("patents")).map((entry) => entry.data);
-const years = [...new Set(publications.map((p) => p.year))];
-
-const typeFilters = [
-  { value: "all", label: "All types" },
-  { value: "journal", label: "Journals" },
-  { value: "conference", label: "Conferences" },
-  { value: "award", label: "Award-winning" },
-];
-const statusLabels: Record<string, string> = {
-  published: "Published",
-  accepted: "Accepted",
-  "under-review": "Under review",
-};
-const presentStatuses = [...new Set(publications.map((p) => p.status))];
-const statusFilters = [
-  { value: "all", label: "Any status" },
-  ...presentStatuses.map((s) => ({ value: s, label: statusLabels[s] })),
-];
 
 const site = Astro.site ?? "https://example.com";
 const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profile, site)].filter(
@@ -44,159 +16,135 @@ const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profi
 );
 ---
 
-<SiteLayout
+<BaseLayout
   jsonLd={jsonLd}
   title="Publications and patents"
   description="Peer-reviewed journal articles, IEEE and Springer conference papers, best paper awards, and Indian patents by Dr. Kurakula Anudeep."
 >
-  <PageHeader title="Publications and patents" standfirst={publicationsStandfirst(paperCounts, patents)} />
+  <header class="scope-panel page-head" slot="hero">
+    <div class="wrap">
+      <h1>Publications and patents</h1>
+      <p class="lead">
+        Journal articles, conference papers and Indian patents on hybrid energy storage, Digital Twins,
+        intelligent control and embedded systems.
+      </p>
+    </div>
+  </header>
 
-  <div class="frame">
-    <Section id="patents" title="Patents">
-      <div class="grid gap-6 md:grid-cols-2">
-        {patents.map((patent) => <PatentItem patent={patent} />)}
-      </div>
-    </Section>
+  <div class="wrap page">
+    <div class="traced">
+      <section class="node" id="patents" aria-labelledby="patents-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head"><h2 id="patents-heading">Patents</h2></div>
+        <div class="certs">
+          {patents.map((patent) => (
+            <article class="cert">
+              <span class:list={["stamp", patent.status === "granted" ? "stamp-granted" : "stamp-filed"]}>
+                <span class="sr-only">status: </span>{patent.status === "granted" ? "Granted" : "Filed"}
+              </span>
+              <h3>{patent.title}</h3>
+              <p class="meta">
+                {patent.grantYear ? `Filed ${patent.year}, granted ${patent.grantYear}` : `Filed ${patent.year}`}.
+                Application No. {patent.applicationNo}{patent.grantNo && <>, Grant No. {patent.grantNo}</>}
+              </p>
+              <p>{patent.summary}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
-    <Section id="papers" title="Papers" intro="Peer-reviewed journal articles and conference papers, newest first.">
-      <div class="no-print mb-8 grid gap-6" role="region" aria-label="Filter publications">
-        <div class="flex flex-col gap-3">
-          <p id="type-label" class="text-ui font-medium text-ink">Type</p>
-          <div class="flex flex-wrap gap-2" role="group" aria-labelledby="type-label">
-            {
-              typeFilters.map((f) => (
-                <button type="button" class={filterChip} data-filter-type={f.value} aria-pressed={f.value === "all" ? "true" : "false"}>
-                  {f.label}
-                </button>
-              ))
-            }
+      <section class="node" id="papers" aria-labelledby="papers-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head"><h2 id="papers-heading">Journal and conference papers ({publications.length})</h2></div>
+        <div class="filter-bar no-print" role="region" aria-label="Filter publications">
+          <div class="seg">
+            <button type="button" class="btn filter-btn" data-filter="all" aria-pressed="true">All ({publications.length})</button>
+            <button type="button" class="btn filter-btn" data-filter="journal" aria-pressed="false">Journals</button>
+            <button type="button" class="btn filter-btn" data-filter="conference" aria-pressed="false">Conferences</button>
+            <button type="button" class="btn filter-btn" data-filter="award" aria-pressed="false">Award-winning</button>
+          </div>
+          <div class="search-field">
+            <label for="pub-search">Search papers</label>
+            <input id="pub-search" type="search" placeholder="Keyword, venue or year…" autocomplete="off" />
           </div>
         </div>
-        {
-          statusFilters.length > 2 && (
-            <div class="flex flex-col gap-3">
-              <p id="status-label" class="text-ui font-medium text-ink">Status</p>
-              <div class="flex flex-wrap gap-2" role="group" aria-labelledby="status-label">
-                {statusFilters.map((f) => (
-                  <button type="button" class={filterChip} data-filter-status={f.value} aria-pressed={f.value === "all" ? "true" : "false"}>
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )
-        }
-        <div class="flex max-w-reading flex-col gap-2">
-          <label for="pub-search" class="text-ui font-medium text-ink">Search papers</label>
-          <input
-            id="pub-search"
-            type="search"
-            placeholder="Keyword, venue or year…"
-            autocomplete="off"
-            class="m-field min-h-11 w-full rounded-control bg-paper px-4 text-body text-ink shadow-border placeholder:text-muted focus-visible:shadow-[inset_0_0_0_2px_var(--signal)]"
-          />
+        <p id="pub-status" class="meta" aria-live="polite"></p>
+        <div id="pub-list">
+          <RefList pubs={publications} actions />
         </div>
-      </div>
-
-      <p id="pub-status" class="no-print mb-4 min-h-6 text-ui text-muted" aria-live="polite"></p>
-
-      <div id="pub-list">
-        {
-          years.map((year) => (
-            <section data-year-group aria-labelledby={`year-${year}`} class="mt-10 first:mt-0">
-              <h3 id={`year-${year}`} class="border-b border-rule pb-2 font-sans text-ui font-semibold tabular-nums text-muted">
-                {year}
-              </h3>
-              <div class="divide-y divide-rule">
-                {publications.filter((p) => p.year === year).map((pub) => <PublicationItem pub={pub} level={4} actions />)}
-              </div>
-            </section>
-          ))
-        }
-      </div>
-
-      <div id="pub-empty" class="no-print mt-6 grid max-w-reading gap-4 rounded-card bg-surface p-6" hidden>
-        <p class="text-body text-ink" data-empty-text>No papers match.</p>
-        <p><Button type="button" intent="secondary" size="sm" id="pub-clear">Clear filters</Button></p>
-      </div>
-    </Section>
+        <p id="pub-empty" class="meta" hidden>No papers match. Clear the search box or choose All.</p>
+      </section>
+    </div>
   </div>
 
   <script>
-    import { buildFilterQuery, matchesFilter } from "../lib/bibtex";
-    import { wireCopyButtons } from "../lib/copy";
-    import { enterOnce } from "../lib/motion";
+    import { buildFilterQuery, matchesFilter } from '../lib/bibtex';
+    import { reveal } from '../lib/inview';
 
-    const typeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-filter-type]"));
-    const statusButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-filter-status]"));
-    const items = Array.from(document.querySelectorAll<HTMLElement>("[data-pub]"));
-    const groups = Array.from(document.querySelectorAll<HTMLElement>("[data-year-group]"));
-    const search = document.getElementById("pub-search") as HTMLInputElement;
-    const status = document.getElementById("pub-status") as HTMLElement;
-    const empty = document.getElementById("pub-empty") as HTMLElement;
-    const emptyText = empty.querySelector<HTMLElement>("[data-empty-text]") as HTMLElement;
+    // The patent stamps land and each year heading draws its rule the first time they are seen.
+    reveal('.cert', { threshold: 0.6 });
+    reveal('.ref-year', { threshold: 0.05 });
 
-    // Filter state lives in the URL (?type=journal&status=published&q=twin) so it survives refresh and sharing.
+    // Filter state lives in the URL (?type=journal&q=twin) so it survives refresh and sharing.
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.pub-card'));
+    const search = document.getElementById('pub-search') as HTMLInputElement;
+    const status = document.getElementById('pub-status') as HTMLElement;
+    const emptyMsg = document.getElementById('pub-empty') as HTMLElement;
     const params = new URLSearchParams(location.search);
-    const valid = (buttons: HTMLButtonElement[], key: string, value: string | null) =>
-      value && buttons.some((b) => b.dataset[key] === value) ? value : "all";
-    let type = valid(typeButtons, "filterType", params.get("type"));
-    let state = valid(statusButtons, "filterStatus", params.get("status"));
-    search.value = params.get("q") ?? "";
+    let activeFilter = params.get('type') ?? 'all';
+    if (!buttons.some((b) => b.dataset.filter === activeFilter)) activeFilter = 'all';
+    search.value = params.get('q') ?? '';
+
+    // Filter changes animate with the View Transitions API where supported and motion is allowed.
+    // Items carry view-transition names only while that transition runs (class on <html>).
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    function animated(update: () => void) {
+      if (!document.startViewTransition || calm.matches) return update();
+      const root = document.documentElement;
+      root.classList.add('vt-filtering');
+      const transition = document.startViewTransition(update);
+      transition.finished.finally(() => root.classList.remove('vt-filtering'));
+    }
 
     function apply(syncUrl: boolean) {
       let shown = 0;
-      for (const item of items) {
-        const wasHidden = item.hidden;
-        item.hidden = !matchesFilter(
+      for (const card of cards) {
+        card.hidden = !matchesFilter(
           {
-            type: item.dataset.type ?? "",
-            award: item.dataset.award === "true",
-            search: item.dataset.search ?? "",
-            status: item.dataset.status ?? "",
+            type: card.dataset.type ?? '',
+            award: card.dataset.award === 'true',
+            search: card.dataset.search ?? '',
           },
-          type,
+          activeFilter,
           search.value,
-          state,
         );
-        if (!item.hidden) shown += 1;
-        // Papers that come back after a filter settle in (the first dozen only; nothing on first render).
-        if (syncUrl && wasHidden && !item.hidden && shown <= 12) enterOnce(item);
+        if (!card.hidden) shown += 1;
       }
-      // A year whose papers are all filtered out loses its heading too.
-      for (const group of groups) group.hidden = !group.querySelector("[data-pub]:not([hidden])");
-      for (const b of typeButtons) b.setAttribute("aria-pressed", String(b.dataset.filterType === type));
-      for (const b of statusButtons) b.setAttribute("aria-pressed", String(b.dataset.filterStatus === state));
-      empty.hidden = shown > 0;
-      const query = search.value.trim();
-      emptyText.textContent = query ? `No papers match “${query}” with these filters.` : "No papers match these filters.";
-      status.textContent = `${shown} of ${items.length} papers shown`;
+      // Hide a year whose papers are all filtered out.
+      for (const year of document.querySelectorAll<HTMLElement>('.ref-year')) {
+        year.hidden = !year.querySelector('.pub-card:not([hidden])');
+      }
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === activeFilter));
+      emptyMsg.hidden = shown > 0;
+      status.textContent = `${shown} of ${cards.length} papers shown`;
 
       // Rewrite the URL only when the filter state differs from it, and keep the hash.
       if (!syncUrl) return;
-      const qs = buildFilterQuery(type, search.value, state);
-      const target = location.pathname + (qs ? `?${qs}` : "") + location.hash;
-      if (target !== location.pathname + location.search + location.hash) history.replaceState(null, "", target);
+      const qs = buildFilterQuery(activeFilter, search.value);
+      const target = location.pathname + (qs ? `?${qs}` : '') + location.hash;
+      if (target !== location.pathname + location.search + location.hash) {
+        history.replaceState(null, '', target);
+      }
     }
 
-    for (const b of typeButtons)
-      b.addEventListener("click", () => {
-        type = b.dataset.filterType ?? "all";
-        apply(true);
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        activeFilter = b.dataset.filter ?? 'all';
+        animated(() => apply(true));
       });
-    for (const b of statusButtons)
-      b.addEventListener("click", () => {
-        state = b.dataset.filterStatus ?? "all";
-        apply(true);
-      });
-    search.addEventListener("input", () => apply(true));
-    document.getElementById("pub-clear")?.addEventListener("click", () => {
-      type = "all";
-      state = "all";
-      search.value = "";
-      apply(true);
-      search.focus();
-    });
+    }
+    search.addEventListener('input', () => apply(true));
     apply(false);
 
     // A link to one paper (#pub-<id>) or to the patents (#patents): make sure it is in view once the list is built.
@@ -205,19 +153,43 @@ const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profi
       try {
         return decodeURIComponent(location.hash.slice(1));
       } catch {
-        return "";
+        return '';
       }
     })();
     const hashTarget = hashId ? document.getElementById(hashId) : null;
     if (hashTarget) {
-      const bringIntoView = () => {
+      const reveal = () => {
         const r = hashTarget.getBoundingClientRect();
-        if (r.top < 0 || r.top > innerHeight * 0.6) hashTarget.scrollIntoView({ block: "start" });
+        if (r.top < 0 || r.top > innerHeight * 0.6) hashTarget.scrollIntoView({ block: 'start' });
       };
-      requestAnimationFrame(bringIntoView);
-      addEventListener("pageshow", () => requestAnimationFrame(bringIntoView), { once: true });
+      requestAnimationFrame(reveal);
+      addEventListener('pageshow', () => requestAnimationFrame(reveal), { once: true });
     }
 
-    wireCopyButtons();
+    const copyLabel = 'Copy BibTeX';
+    for (const copyBtn of document.querySelectorAll<HTMLButtonElement>('.copy-bibtex-btn')) {
+      let timer: number | undefined;
+      copyBtn.addEventListener('click', async () => {
+        let message = 'BibTeX copied to the clipboard.';
+        let label = 'Copied';
+        try {
+          await navigator.clipboard.writeText(copyBtn.dataset.bibtex ?? '');
+        } catch {
+          message = 'Could not copy. Select the DOI page and use its citation export instead.';
+          label = 'Copy failed';
+        }
+        status.textContent = message;
+        copyBtn.textContent = label;
+        // Restart the confirmation animation on repeat clicks.
+        copyBtn.classList.remove('is-copied', 'is-failed');
+        void copyBtn.offsetWidth;
+        copyBtn.classList.add(label === 'Copied' ? 'is-copied' : 'is-failed');
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          copyBtn.textContent = copyLabel;
+          copyBtn.classList.remove('is-copied', 'is-failed');
+        }, 2500);
+      });
+    }
   </script>
-</SiteLayout>
+</BaseLayout>

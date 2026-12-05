@@ -19,18 +19,11 @@
     "indentWidth": 2,
     "lineWidth": 100
   },
-  "css": {
-    "parser": {
-      "tailwindDirectives": true
-    }
-  },
   "files": {
     "includes": [
       "**",
       "!!**/dist",
-      "!!**/.claude",
       "!!**/.astro",
-      "!!**/.figma",
       "!!**/src/components/bklit",
       "!!**/src/styles/bklit.css",
       "!!**/node_modules",
