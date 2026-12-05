@@ -1,5 +1,6 @@
 ---
 import "../styles/tables.css";
+import PageHead from "../components/PageHead.astro";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
@@ -31,15 +32,12 @@ const kadapaRecognition = profile.recognition.filter(
   title="Teaching and mentoring"
   description="Courses taught and assisted, the Embedded Systems and IoT research group at KL University, and student mentoring."
 >
-  <header class="scope-panel page-head" slot="hero">
-    <div class="wrap">
-      <h1>Teaching and mentoring</h1>
-      <p class="lead">
-        Faculty teaching in Kadapa, ten semesters as a teaching assistant at BITS Pilani, and now head
-        of the Embedded Systems and IoT research group at KL University, Hyderabad Campus.
-      </p>
-    </div>
-  </header>
+  <PageHead slot="hero" kicker="Teaching" title="Teaching and mentoring">
+    <p class="lead">
+      Faculty teaching in Kadapa, ten semesters as a teaching assistant at BITS Pilani, and now head
+      of the Embedded Systems and IoT research group at KL University, Hyderabad Campus.
+    </p>
+  </PageHead>
 
   <div class="wrap page">
     <div class="traced">

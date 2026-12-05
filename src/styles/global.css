@@ -64,11 +64,17 @@
     --s7: 6rem;
     --s8: 8rem;
     --head-gap: var(--s3); /* heading to body, everywhere */
+    --section-y: var(
+      --s6
+    ); /* one vertical rhythm: .node, .chapter and .contact-band (48px on phones) */
+    --head-y-start: var(--s6); /* page heads: fixed padding, whatever the content */
+    --head-y-end: var(--s5);
+    --h3-thread: var(--step-2); /* thread titles on /research and the home circuit */
 
     --wrap: 75rem;
     --gutter: clamp(1.25rem, 4vw, 3rem);
     --trace-x: 1.5rem; /* where the signal trace runs inside .traced */
-    --trace-pad: 4.5rem;
+    --trace-pad: 3.5rem; /* the shared text edge sits this far inside the wrap */
     --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
     --header-h: 4rem;
     --focus: #0f7c8c; /* 4.6:1 on paper; the lighter trace colour was 2.3:1 */
@@ -97,8 +103,11 @@
   }
   @media (max-width: 40rem) {
     :root {
-      --trace-x: 0.6rem;
-      --trace-pad: 2.25rem;
+      --trace-x: 0.4rem;
+      --trace-pad: 1.5rem;
+      --section-y: var(--s5);
+      --head-y-start: var(--s5);
+      --head-y-end: var(--s4);
     }
   }
 }
@@ -214,6 +223,9 @@
     cursor: pointer;
     color: var(--signal);
     font-size: 0.95rem;
+    min-height: 44px;
+    padding-block: 0.65rem;
+    box-sizing: border-box;
   }
   [id] {
     scroll-margin-top: calc(var(--header-h) + 1rem);
@@ -245,7 +257,9 @@
   .page {
     padding-block: var(--s6) var(--s7);
   }
-  .measure {
+  .measure,
+  .cv-entry,
+  .pub-card {
     max-width: var(--measure);
   }
   .page p:not(.lead, .meta, .kicker),
@@ -253,6 +267,17 @@
   .chapter p,
   .chapter li {
     max-width: var(--measure);
+  }
+  /* One text edge: page heads, the hero, trace content, the contact page, case studies and the footer
+     all start where the trace content starts (the wire and its marks hang in the margin to the left). */
+  :is(.page-head, .contact-band) > .wrap,
+  .study,
+  .footer-grid {
+    padding-left: calc(var(--gutter) + var(--trace-pad));
+  }
+  .page > .two-col,
+  .hero-text {
+    padding-left: var(--trace-pad);
   }
   /* The trace reaches the footer's ground symbol on pages that end on a traced list */
   .page > .traced:last-child {
@@ -287,7 +312,7 @@
   /* A section that sits on the trace: its node marks the junction */
   .node {
     position: relative;
-    padding-block: var(--s6);
+    padding-block: var(--section-y);
     border-top: 1px solid var(--rule);
   }
   .node:first-child {
@@ -296,7 +321,7 @@
   .node > .node-mark {
     position: absolute;
     left: calc(var(--trace-x) - var(--trace-pad) - 7px + 1px);
-    top: calc(var(--s6) + 0.55em);
+    top: calc(var(--section-y) + 0.55em);
     width: 14px;
     height: 14px;
     border-radius: 50%;
@@ -474,7 +499,7 @@
     filter: brightness(1.08);
   }
   .btn-small {
-    min-height: 36px;
+    min-height: 44px;
     padding: 0.3rem 0.8rem;
     font-size: 0.875rem;
   }
@@ -643,12 +668,13 @@
     max-width: none;
   }
   .circuit-item {
+    --row-y: var(--s4);
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(19rem, 24rem);
     gap: var(--s4) var(--s6);
-    align-items: center;
-    padding-block: var(--s5);
+    align-items: start;
+    padding-block: var(--row-y);
     border-top: 1px solid var(--rule);
   }
   .circuit-item:last-child {
@@ -661,14 +687,14 @@
   .circuit-item > .symbol {
     position: absolute;
     left: calc(var(--trace-x) - var(--trace-pad) - 21px + 1px);
-    top: calc(var(--s5) - 2px);
+    top: calc(var(--row-y) - 2px);
     width: 44px;
     height: 44px;
     background: var(--paper);
     padding: 2px;
   }
   .circuit-item :is(h2, h3) {
-    font-size: var(--step-2);
+    font-size: var(--h3-thread);
     line-height: 1.2;
     margin-bottom: 0.6rem;
   }
@@ -747,7 +773,9 @@
   .ref-copy {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 44px;
+    min-width: 44px;
     padding: 0;
     border: 0;
     background: none;
@@ -877,6 +905,17 @@
   .eq-body {
     min-width: 0;
     overflow-x: auto;
+    /* scroll cue: a soft shadow on the edge that has more to read (hides itself at the ends) */
+    --eq-shade: color-mix(in srgb, var(--ink) 22%, transparent);
+    background:
+      linear-gradient(to right, var(--paper-2) 30%, transparent) left center / 2rem 100% no-repeat
+      local,
+      linear-gradient(to left, var(--paper-2) 30%, transparent) right center / 2rem 100% no-repeat
+      local,
+      linear-gradient(to right, var(--eq-shade), transparent) left center / 0.9rem 100% no-repeat
+      scroll,
+      linear-gradient(to left, var(--eq-shade), transparent) right center / 0.9rem 100% no-repeat
+      scroll;
   }
   .equation math {
     font-size: 1.2rem;
@@ -893,7 +932,7 @@
 
   /* Contact band */
   .contact-band {
-    padding-block: var(--s7);
+    padding-block: var(--section-y);
   }
   .contact-band h2 {
     max-width: 40rem;
@@ -931,7 +970,7 @@
   .contact-email {
     display: inline-block;
     font-family: var(--font-display);
-    font-size: var(--step-3);
+    font-size: clamp(1.1rem, 5.2vw, var(--step-3)); /* the address stays on one line on phones */
     font-weight: 500;
     letter-spacing: -0.02em;
     margin: var(--s3) 0;
@@ -964,16 +1003,18 @@
     height: var(--s5);
     background: var(--signal-trace);
   }
+  /* the text starts on the shared edge; the ground symbol hangs in the margin, centred on the trace */
   .footer-id {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin: 0 0 0 calc(var(--trace-x) - 13px);
+    position: relative;
+    margin: 0;
   }
   .footer-id svg {
-    flex: none;
+    position: absolute;
+    left: calc(var(--trace-x) - var(--trace-pad) - 13px);
+    top: 0;
   }
   .footer-id span {
+    display: block;
     padding-top: 0.2rem;
   }
   .footer-id strong {
@@ -1097,7 +1138,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
     gap: var(--s3);
-    align-items: start;
+    align-items: stretch;
   }
   .cert {
     border: 1px solid var(--rule-strong);
@@ -1190,7 +1231,7 @@
 @layer pages {
   /* Home hero */
   .hero {
-    padding-block: var(--s6) var(--s7);
+    padding-block: var(--head-y-start) var(--section-y);
   }
   .hero-inner {
     display: grid;
@@ -1223,7 +1264,7 @@
 
   /* Page header on the instrument panel (interior pages) */
   .page-head {
-    padding-block: var(--s6) var(--s5);
+    padding-block: var(--head-y-start) var(--head-y-end);
   }
   .page-head h1 {
     max-width: 52rem;
@@ -1250,17 +1291,15 @@
     height: auto;
   }
   .case-head h1 {
-    font-size: var(--step-3);
-    line-height: 1.12;
-    max-width: 30ch;
+    font-size: var(--step-4);
+    line-height: 1.05;
+    max-width: 18ch;
   }
-  .case-sub {
-    font-family: var(--font-display);
+  /* the lead is body text here, not display-sized: at 320px it was twelve lines */
+  .case-head .lead {
     font-size: var(--step-0);
-    line-height: 1.4;
-    color: var(--scope-muted);
+    line-height: 1.6;
     max-width: 44rem;
-    margin: 0 0 var(--s2);
   }
   /* 404: the open circuit */
   .open-circuit .oc-wire {
@@ -1292,8 +1331,8 @@
   /* Case study: chapter rail + content */
   .study {
     display: grid;
-    grid-template-columns: 14rem minmax(0, 1fr);
-    gap: var(--s6);
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--s5);
     padding-block: var(--s6) var(--s7);
   }
   .rail {
@@ -1313,7 +1352,9 @@
     border-left: 2px solid var(--rule);
   }
   .rail a {
-    display: block;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     position: relative;
     padding: 0.45rem 0;
     color: var(--graphite);
@@ -1325,7 +1366,7 @@
     content: "";
     position: absolute;
     left: calc(-1rem - 6px);
-    top: 0.8rem;
+    top: calc(50% - 5px);
     width: 10px;
     height: 10px;
     border-radius: 50%;
@@ -1352,11 +1393,11 @@
     max-width: 46rem;
   }
   .chapter {
-    padding-bottom: var(--s5);
+    padding-bottom: var(--section-y);
   }
   .chapter + .chapter {
     border-top: 1px solid var(--rule);
-    padding-top: var(--s5);
+    padding-top: var(--section-y);
   }
   .chapter h2 {
     font-size: var(--step-3);
@@ -1468,7 +1509,7 @@
   }
   .cv-entry {
     margin-bottom: 1rem;
-    max-width: 52rem;
+    max-width: var(--measure);
     overflow-wrap: anywhere;
   }
   .cv-list > .cv-entry {
@@ -1557,6 +1598,18 @@
       margin-left: auto;
     }
   }
+  @media (max-width: 22.5rem) {
+    /* 360px and below: five nav items still share one row (smaller type, tighter padding) */
+    .site-nav a {
+      padding-inline: 0.125rem;
+      font-size: 0.75rem;
+    }
+    .site-nav a::after,
+    .nav-pip {
+      left: 0.125rem;
+      right: 0.125rem;
+    }
+  }
   @media (max-width: 40rem) {
     .site-header {
       position: static;
@@ -1576,16 +1629,10 @@
     .stat-value {
       font-size: var(--step-2);
     }
-    .node {
-      padding-block: var(--s5);
-    }
-    .node > .node-mark {
-      top: calc(var(--s5) + 0.55em);
-    }
     .circuit-item > .symbol {
-      width: 32px;
-      height: 32px;
-      left: calc(var(--trace-x) - var(--trace-pad) - 15px + 1px);
+      width: 28px;
+      height: 28px;
+      left: calc(var(--trace-x) - var(--trace-pad) - 13px + 1px);
     }
   }
 }
@@ -2122,7 +2169,7 @@
     content: "";
     position: absolute;
     left: calc(-1rem - 6px);
-    top: 0.8rem;
+    top: calc(50% - 5px);
     width: 10px;
     height: 10px;
     border-radius: 50%;
