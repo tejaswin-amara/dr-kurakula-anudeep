@@ -21,6 +21,7 @@
     "test:e2e": "playwright test",
     "links": "linkinator dist --recurse --skip linkedin.com --skip workers.dev --skip vercel.app --retry --retry-errors",
     "lhci": "lhci autorun",
+    "dev:api": "node scripts/dev-api.mjs",
     "size": "node scripts/check-inline-js.mjs dist",
     "prepare": "lefthook install || true",
     "vercel-build": "npm run build && if [ \"$INCLUDE_CV_PDF\" = \"1\" ]; then npm run build:pdf; fi"

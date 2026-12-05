@@ -50,4 +50,4 @@ Student co-author consent for the four 2026 group papers: pending. The papers ar
 - Privacy section on `/accessibility`: confirm the wording and Gemini's no-training terms. Reconfirm "Last reviewed 2 December 2026" and the accessibility-tree review claim now that pages are rebuilt.
 - Teaching page says "10 course semesters" (derived from data); the CV carries "References available on request".
 - Vercel: create the project, add Upstash, set the Production variables and GitHub secrets (`docs/ASSISTANT.md`, README), then check that `api/` imports with `.ts` extensions build (switch to `.js` if not).
-- Not built: the research-block editor in the admin (plan section 12) and `npm run dev:api`; research prose still lives in the `.astro` pages.
+- Not built: the research-block editor in the admin (plan section 12); research prose still lives in the `.astro` pages.

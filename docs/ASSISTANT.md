@@ -48,7 +48,7 @@ Then redeploy. Check `https://<site>/api/assistant/health` returns `{"enabled":t
 
 ## Local development
 
-`npm run dev` and `astro preview` serve the static site only, so the assistant shows its offline state (a 404 on health hides the button). To run it against mocks, use the Playwright spec (`tests/assistant.spec.ts`, routes intercepted). A local function server (`npm run dev:api`, plan section 18.1) is not built yet; use `vercel dev` with a Vercel login if you need a live end-to-end run.
+`npm run dev` and `astro preview` serve the static site only, so the assistant shows its offline state (a 404 on health hides the button). To run it against mocks, use the Playwright spec (`tests/assistant.spec.ts`, routes intercepted). Run `npm run dev:api` (port 4322) in one terminal and `DEV_API=1 npm run dev` in another; Astro then proxies `/api` to it. Secrets come from your shell, for example `APP_GEMINI_API_KEY=... UPSTASH_REDIS_REST_URL=... UPSTASH_REDIS_REST_TOKEN=... npm run dev:api`. Without them the assistant stays hidden (health reports disabled). `vercel dev` also works if you have a Vercel login.
 
 ## Tests
 

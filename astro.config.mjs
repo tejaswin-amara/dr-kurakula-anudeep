@@ -4,7 +4,11 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   site: "https://dr-kurakula-anudeep.vercel.app",
   output: "static",
-  vite: { plugins: [tailwindcss()] },
+  // `npm run dev:api` serves api/ on 4322; DEV_API=1 npm run dev proxies /api to it (dev only).
+  vite: {
+    plugins: [tailwindcss()],
+    server: process.env.DEV_API ? { proxy: { "/api": "http://127.0.0.1:4322" } } : undefined,
+  },
   trailingSlash: "ignore",
   // No Markdown code blocks on this site; Shiki's inline styles would conflict with the CSP.
   markdown: { syntaxHighlight: false },
