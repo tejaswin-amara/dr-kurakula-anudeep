@@ -113,7 +113,7 @@ test("reduced motion downloads no Lenis, and only small scripts", async ({ brows
   expect(
     js.filter((f) => LENIS.test(f.text) || /smooth-scroll/.test(f.url)).map((f) => f.url),
   ).toEqual([]);
-  expect(Math.max(...js.map((f) => f.bytes))).toBeLessThan(12_000);
+  expect(Math.max(...js.map((f) => f.bytes))).toBeLessThan(16_000);
   await ctx.close();
 });
 

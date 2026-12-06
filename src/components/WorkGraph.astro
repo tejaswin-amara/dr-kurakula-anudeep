@@ -5,9 +5,10 @@ import "../styles/workmap.css";
 // Each node is a link, and the whole map is one tab stop: arrow keys move between nodes, Enter opens.
 // Pointing at, focusing or (on touch) tapping a node keeps it, its neighbours and their wires and lets the rest
 // recede; a bright dash travels the lit wires toward it, three passes at most.
-// The entrance is one settle of about 1.2 s, played once with the Web Animations API when the map is first in
-// view. Its animations end in the elements' own styles, so the final state is the static map; nothing is hidden
-// without script, under reduced motion, in print or under automation.
+// The entrance is the scan sweep (src/lib/scan.ts, ADR 0011): one cyan line crosses the map once and each node and
+// wire lights as it passes. Its animations end in the elements' own styles, so the final state is the static map;
+// nothing is hidden without script, under reduced motion, in print or under automation. The readout under the map
+// is counted from the graph at build time; it repeats what the svg labels say, so it is aria-hidden.
 // Below 40rem a simpler map (threads and core methods) replaces the full one; a text list has every connection.
 import { getCollection } from "astro:content";
 import {
@@ -120,6 +121,12 @@ const descId = (id: string) => `wm-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
     <p class="wm-hint">
       Point at an item, or use the arrow keys, to trace its links. Enter opens it. On touch, tap once to trace, again to open.
     </p>
+    <div class="wm-foot">
+    {variants.map((v) => (
+      <p class:list={["wm-readout", v.narrow ? "wm-narrow-only" : "wm-wide-only"]} aria-hidden="true">
+        Scan complete, {v.nodes.length} nodes, {v.edges.length} links
+      </p>
+    ))}
     <details class="wm-text">
       <summary>Connections as a list</summary>
       <ul>
@@ -130,6 +137,7 @@ const descId = (id: string) => `wm-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
         ))}
       </ul>
     </details>
+    </div>
   </figcaption>
 </figure>
 
@@ -150,12 +158,16 @@ const descId = (id: string) => `wm-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
 
       const clear = () => {
         svg.removeAttribute('data-focus');
+        svg.removeAttribute('data-quiet');
         for (const el of svg.querySelectorAll('.on')) el.classList.remove('on', 'src', 'to-a');
       };
-      const light = (id: string) => {
+      const light = (id: string, quiet = false) => {
         clear();
         svg.setAttribute('data-focus', id);
-        byId.get(id)?.classList.add('on', 'src');
+        // the scope cursor lights calmly: no ring breath, no travelling dash
+        if (quiet) svg.setAttribute('data-quiet', '');
+        byId.get(id)?.classList.add('on');
+        if (!quiet) byId.get(id)?.classList.add('src');
         for (const e of wires) {
           const { a, b } = ends.get(e.getAttribute('href') ?? '') ?? {};
           if (a !== id && b !== id) continue;
@@ -214,6 +226,13 @@ const descId = (id: string) => `wm-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
           }
         });
       }
+      svg.addEventListener('wmscope', (e) => {
+        const id = (e as CustomEvent<string>).detail;
+        if (id) {
+          cleared = false;
+          light(id, true);
+        } else restore();
+      });
       svg.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'touch' && !(e.target as Element).closest('.wm-node')) {
           touchTapId = '';
@@ -265,55 +284,5 @@ const descId = (id: string) => `wm-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
       });
     }
 
-    // Entrance: one settle of about 1.2 s, once, when the map is first in view. Every animation ends in the
-    // element's own styles (fill backwards only), so the end state is the static map.
-    const release = () => fig.setAttribute('data-wm-run', '');
-    const anims: Animation[] = [];
-    try {
-      const svg = Array.from(fig.querySelectorAll<SVGSVGElement>('svg.wm-svg')).find((s) => s.getClientRects().length > 0);
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver;
-      if (svg && !still && typeof fig.animate === 'function') {
-        const add = (el: Element, keys: Keyframe[], delay: number, duration: number) => {
-          const a = el.animate(keys, { delay, duration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' });
-          a.pause();
-          anims.push(a);
-        };
-        const STEP = 150; // per ring outward from the threads; the last ring ends at about 1.2 s
-        for (const n of svg.querySelectorAll<SVGAElement>('.wm-node')) {
-          const t = Number(n.dataset.ring) * STEP;
-          for (const d of n.querySelectorAll('.wm-dot, .wm-halo, .wm-core')) add(d, [{ opacity: 0, transform: 'scale(0.6)' }, {}], t, 500);
-          for (const l of n.querySelectorAll('.wm-label')) add(l, [{ opacity: 0 }, {}], t + 250, 450);
-        }
-        for (const e of svg.querySelectorAll<SVGElement>('.wm-edge')) {
-          const t = Number(e.dataset.ring) * STEP + (e.classList.contains('wm-same') ? 200 : 100);
-          add(e, [{ strokeDasharray: '1', strokeDashoffset: 1 }, { strokeDasharray: '1', strokeDashoffset: 0 }], t, 550);
-        }
-        const finish = () => {
-          for (const a of anims) a.finish();
-        };
-        fig.addEventListener('pointerenter', finish, { once: true });
-        fig.addEventListener('focusin', finish, { once: true });
-        addEventListener('beforeprint', finish, { once: true });
-        const play = () => {
-          for (const a of anims) a.play();
-        };
-        const r = fig.getBoundingClientRect();
-        if (r.top < innerHeight * 0.85 && r.bottom > 0) play();
-        else {
-          const io = new IntersectionObserver(
-            (es) => {
-              if (!es.some((e) => e.isIntersecting)) return;
-              io.disconnect();
-              play();
-            },
-            { threshold: 0.25 },
-          );
-          io.observe(fig);
-        }
-      }
-    } catch {
-      for (const a of anims) a.cancel();
-    }
-    release();
   }
 </script>

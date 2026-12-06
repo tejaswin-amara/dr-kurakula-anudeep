@@ -8,6 +8,7 @@
   /* Work map (WorkGraph.astro): the home hero */
   .workmap {
     margin: 0;
+    position: relative;
   }
   .workmap svg {
     display: block;
@@ -37,6 +38,56 @@
   }
   .wm-bar .wm-legend {
     margin: 0;
+  }
+  /* the scan readout, counted at build time; the sweep and the scope cursor layers are made by scan.ts */
+  .wm-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0 var(--s3);
+  }
+  .wm-foot .wm-text {
+    flex: 1 1 12rem;
+  }
+  .wm-readout {
+    order: 2;
+    margin: 0.2rem 0 0;
+    font: 500 0.75rem / 1.3 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .wm-narrow-only {
+    display: none;
+  }
+  .wm-scan,
+  .wm-scope {
+    position: absolute;
+    pointer-events: none;
+  }
+  .wm-scope {
+    opacity: 0;
+    transition: opacity 0.15s linear;
+  }
+  .wm-scope[data-on] {
+    opacity: 1;
+  }
+  .wm-scope i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: rgb(111 211 224 / 0.26);
+  }
+  .wm-scope .v {
+    width: 1px;
+    height: 100%;
+  }
+  .wm-scope .h {
+    width: 100%;
+    height: 1px;
+  }
+  .workmap svg[data-quiet] .wm-pulse {
+    display: none;
   }
   .wm-ring {
     fill: none;
@@ -211,6 +262,9 @@
       display: block;
       max-width: 22rem;
     }
+    .workmap .wm-narrow-only {
+      display: block;
+    }
   }
 }
 
@@ -246,6 +300,10 @@
       fill: CanvasText;
       stroke: Canvas;
     }
+    .wm-scan,
+    .wm-scope {
+      display: none;
+    }
     .wm-key {
       forced-color-adjust: none;
       border-color: CanvasText;
@@ -263,10 +321,10 @@
 }
 
 @layer motion {
-  /* The entrance is played by script (WorkGraph.astro): one settle of about 1.2 s, once, when the map is
-     first in view. Until the script has built it the map is held back so it never flashes in finished and
-     then restarts. The hold needs scripting and motion; it lifts when the script runs, or on its own
-     after 1.6 s if the script never does, so nothing stays hidden. */
+  /* The entrance is the scan sweep, played by script (scan.ts): once, when the map is first in view. Until
+     the script has built it the map is held back so it never flashes in finished and then restarts. The
+     hold needs scripting and motion; it lifts when the script runs, or on its own after 1.6 s if the
+     script never does, so nothing stays hidden. */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     .workmap[data-wm-enter]:not([data-wm-run]) .wm-svg {
       opacity: 0;
