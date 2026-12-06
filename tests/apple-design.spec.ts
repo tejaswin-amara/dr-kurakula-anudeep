@@ -346,8 +346,11 @@ test.describe("5. reduced motion keeps a gentle cross-fade where it aids compreh
       expect(calls.length, reducedMotion).toBe(1);
       expect(calls[0], reducedMotion).toContain("vt-fade");
       // a second press straight away (inside the fade) is not lost
+      // (changed with the follow-system rule: pressing back to the system's own light theme clears the
+      // stored choice, so <html> carries no data-theme again instead of data-theme="light")
       await toggle.click();
-      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+      await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.*/);
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
       await ctx.close();
     }
   });

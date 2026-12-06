@@ -1955,19 +1955,32 @@ html.lenis body {
   .is-copied .copy-label {
     opacity: 0;
   }
+  /* Page transition: declared whatever the motion setting; what plays depends on it. no-preference: the
+     "signal" change below. reduce: a short opacity-only cross-fade (the reduce block further down). The
+     header keeps its own group in both. */
+  @view-transition {
+    navigation: auto;
+  }
+  .site-header {
+    view-transition-name: site-header;
+  }
   @media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-      navigation: auto;
-    }
-    .site-header {
-      view-transition-name: site-header;
-    }
     /* motion: page transition. A short "signal" change: the old page drops out, the new one rises 8px into place; header and thread titles keep their own groups */
     ::view-transition-old(root) {
       animation: vt-out var(--dur-fast) var(--ease-out) both;
     }
     ::view-transition-new(root) {
       animation: vt-in var(--dur-base) var(--ease-out) 0.04s both;
+    }
+    /* Phones: the same fade as reduced motion, no 6 px rise. The rise keeps two full-screen snapshots
+       animating at DPR 3, which cost frames on a throttled mid-range phone (docs/DEVICE_TEST.md). */
+    @media (max-width: 600px) {
+      ::view-transition-old(root) {
+        animation: none;
+      }
+      ::view-transition-new(root) {
+        animation: vt-fade var(--dur-fast) var(--ease-out) both;
+      }
     }
     .nav-pip {
       view-transition-name: nav-pip;
@@ -2879,9 +2892,18 @@ html.lenis body {
     .filter-btn:active {
       opacity: 0.7;
     }
-    /* No page transition at all: navigation is a plain document swap (the at-rule is only declared under
-       no-preference above). In-page changes that would otherwise jump (the theme, the publication filter)
-       cross-fade for a short moment instead: opacity only, no movement (view-transition rules below). */
+    /* Page transition, gentler: the old page stays and the new one fades in over it (opacity only, no
+       transform, no slide; --dur-fast, 150 ms). Named parts (header, thread titles, publication rows) stay
+       where they are: their groups do not animate position or size, they only cross-fade. */
+    ::view-transition-old(root) {
+      animation: none;
+    }
+    ::view-transition-new(root) {
+      animation: vt-fade var(--dur-fast) var(--ease-out) both;
+    }
+    ::view-transition-group(*) {
+      animation: none;
+    }
   }
   /* A same-document view transition that is only a fade: the old page stays, the new one fades in over it.
      theme.ts and the publications filter add the class for the length of the transition. Opacity only. */

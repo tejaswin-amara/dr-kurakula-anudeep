@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
 // Motion craft (docs/MOTION_AUDIT.md): the tokens exist, nothing animates layout, reduced motion turns the
-// page transition and the new feedback off, and a press answers at once.
+// page transition to a fade and the new feedback off, and a press answers at once.
 
 const STYLES = join(process.cwd(), "src/styles");
 const css = readdirSync(STYLES)
@@ -74,16 +74,32 @@ test.describe("static checks", () => {
     expect(raw).toEqual([]);
   });
 
-  test("the cross-document view transition is declared, and only for people who allow motion", () => {
+  // Changed from "declared only under no-preference": the owner chose a gentler equivalent under reduce.
+  test("the cross-document view transition is declared for both motion settings; reduce is opacity only", () => {
     const decl = /@view-transition\s*\{\s*navigation:\s*auto;?\s*\}/g;
     expect(all.match(decl)?.length).toBe(1);
     const at = all.search(decl);
+    // declared outside any motion media block: no @media block is still open at that point
     const before = all.slice(0, at);
-    // the rule sits inside the no-preference media block, which is still open at that point
-    const open = before.lastIndexOf("@media (prefers-reduced-motion: no-preference)");
-    expect(open).toBeGreaterThan(-1);
+    const depth = (before.match(/\{/g)?.length ?? 0) - (before.match(/\}/g)?.length ?? 0);
+    const open = before.lastIndexOf("@media (prefers-reduced-motion");
+    const closedSince = open === -1 ? 0 : (before.slice(open).match(/\}/g)?.length ?? 0);
+    expect(depth).toBe(1); // only the @layer motion block is open
+    expect(open === -1 || closedSince > 0).toBe(true);
     expect(all).toMatch(/view-transition-name:\s*site-header/);
     expect(all).toMatch(/::view-transition-new\(root\)/);
+    // the reduce block fades the new page in with opacity only, and keeps named groups still
+    const reduce = all.slice(all.indexOf("@media (prefers-reduced-motion: reduce)"));
+    const block = reduce.slice(0, reduce.indexOf("::view-transition-group(*)") + 80);
+    expect(block).toMatch(/::view-transition-old\(root\)\s*\{\s*animation:\s*none/);
+    expect(block).toMatch(
+      /::view-transition-new\(root\)\s*\{\s*animation:\s*vt-fade var\(--dur-fast\)/,
+    );
+    expect(block).toMatch(/::view-transition-group\(\*\)\s*\{\s*animation:\s*none/);
+    // the keyframes it uses carry no transform
+    const kf = all.match(/@keyframes\s+vt-fade\s*\{((?:[^{}]|\{[^{}]*\})*)\}/);
+    expect(kf?.[1]).toMatch(/opacity/);
+    expect(kf?.[1]).not.toMatch(/transform|translate|scale/);
   });
 });
 
@@ -109,7 +125,9 @@ test("one stylesheet per page and the view-transition rule ships in it", async (
   expect(hasRule).toBe(true);
 });
 
-test("reduced motion: nothing animates, no page transition, final state", async ({ browser }) => {
+test("reduced motion: nothing animates, the page transition is only a fade, final state", async ({
+  browser,
+}) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/publications");
@@ -131,26 +149,32 @@ test("reduced motion: nothing animates, no page transition, final state", async 
     return out;
   });
   expect(state).toEqual([]);
-  // no page transition is declared when motion is reduced
+  // Changed: the page transition is declared under reduce too, but only as an opacity fade of the new page
   const vt = await page.evaluate(() => {
-    // walk the rules that apply now (media rules that do not match are skipped)
-    const walk = (rules: CSSRuleList): boolean =>
-      Array.from(rules).some((r) => {
-        if (r instanceof CSSMediaRule && !matchMedia(r.conditionText).matches) return false;
-        return (
-          r.cssText.startsWith("@view-transition") ||
-          ("cssRules" in r && walk((r as CSSGroupingRule).cssRules))
-        );
-      });
-    return Array.from(document.styleSheets).some((s) => {
-      try {
-        return walk(s.cssRules);
-      } catch {
-        return false;
+    const found = { declared: false, newAnim: "", groupAnim: "" };
+    const walk = (rules: CSSRuleList) => {
+      for (const r of Array.from(rules)) {
+        if (r instanceof CSSMediaRule && !matchMedia(r.conditionText).matches) continue;
+        if (r.cssText.startsWith("@view-transition")) found.declared = true;
+        if (r instanceof CSSStyleRule) {
+          if (r.selectorText === "::view-transition-new(root)") found.newAnim = r.style.animation;
+          if (r.selectorText === "::view-transition-group(*)")
+            found.groupAnim = r.style.animationName;
+        }
+        if ("cssRules" in r) walk((r as CSSGroupingRule).cssRules);
       }
-    });
+    };
+    for (const s of Array.from(document.styleSheets)) {
+      try {
+        walk(s.cssRules);
+      } catch {}
+    }
+    return found;
   });
-  expect(vt).toBe(false);
+  expect(vt.declared).toBe(true);
+  expect(vt.newAnim).toContain("vt-fade");
+  expect(vt.newAnim).not.toContain("vt-in"); // the no-preference slide is not in play
+  expect(vt.groupAnim).toBe("none");
   await ctx.close();
 });
 
@@ -204,4 +228,36 @@ test("print and forced colours: no hover decoration, no animation", async ({ pag
       }).length,
   );
   expect(anim).toBe(0);
+});
+
+// docs/DEVICE_TEST.md: on a throttled phone, naming every paper row for a glide cost more frames than a plain
+// fade of the list, so below 600 px the filter cross-fades as one and only wider screens glide.
+for (const [name, width, expected] of [
+  ["a phone", 390, "vt-fade"],
+  ["a desktop", 1280, "vt-filtering"],
+] as const) {
+  test(`the publication filter uses ${expected} on ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/publications");
+    await page.evaluate(() => {
+      const w = window as unknown as { __vt: Set<string> };
+      w.__vt = new Set();
+      const note = () => {
+        for (const c of ["vt-fade", "vt-filtering"])
+          if (document.documentElement.classList.contains(c)) w.__vt.add(c);
+      };
+      new MutationObserver(note).observe(document.documentElement, { attributeFilter: ["class"] });
+    });
+    await page.getByRole("button", { name: /^Journals/ }).click();
+    await page.waitForTimeout(700);
+    const seen = await page.evaluate(() => [...(window as unknown as { __vt: Set<string> }).__vt]);
+    expect(seen).toEqual([expected]);
+  });
+}
+
+test("on a phone the page transition is the plain fade, with no rise", () => {
+  const phone = all.match(
+    /@media \(max-width: 600px\) \{\s*::view-transition-old\(root\) \{\s*animation: none;\s*\}\s*::view-transition-new\(root\) \{\s*animation: vt-fade[^}]*\}/,
+  );
+  expect(phone).not.toBeNull();
 });
