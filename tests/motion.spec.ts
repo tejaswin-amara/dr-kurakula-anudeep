@@ -517,3 +517,49 @@ test.describe("efficiency chart read-out", () => {
     ]);
   });
 });
+
+test.describe("patent stamp and footer wire", () => {
+  test("the Granted stamp lands without rotating or drawing a ghost ring", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "webdriver", { get: () => false });
+    });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/publications");
+    const stamp = page.locator(".stamp-granted").first();
+    // the stamp starts hidden, then every sample while it lands has no rotation (matrix b and c are 0)
+    await stamp.evaluate((e) => e.closest(".cert")?.scrollIntoView({ block: "center" }));
+    const samples: { skew: number; ring: string }[] = [];
+    for (let i = 0; i < 8; i++) {
+      samples.push(
+        await stamp.evaluate((e) => {
+          const t = getComputedStyle(e).transform;
+          const m = t === "none" ? [1, 0, 0, 1] : t.slice(7, -1).split(",").map(Number);
+          return {
+            skew: Math.abs(m[1]) + Math.abs(m[2]),
+            ring: getComputedStyle(e, "::after").content,
+          };
+        }),
+      );
+      await page.waitForTimeout(70);
+    }
+    for (const s of samples) {
+      expect(s.skew).toBeLessThan(0.001);
+      expect(["none", "normal"]).toContain(s.ring);
+    }
+    await expect(stamp).toHaveCSS("opacity", "1");
+  });
+
+  test("the footer wire is drawn only on pages that end on a trace", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const wire = async (path: string) => {
+      await page.goto(path);
+      return page.evaluate(
+        () =>
+          getComputedStyle(document.querySelector(".footer-grid") as Element, "::before").display,
+      );
+    };
+    expect(await wire("/contact")).toBe("none");
+    expect(await wire("/about")).not.toBe("none");
+    expect(await wire("/publications")).not.toBe("none");
+  });
+});
