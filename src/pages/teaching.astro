@@ -4,10 +4,10 @@ import PageHead from "../components/PageHead.astro";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-// "Sem II (2021–22, 2022–23)" becomes { sem: "Sem II", years: ["2021–22", "2022–23"] } per course,
+// "Semester II (2021–22, 2022–23)" becomes { sem: "Semester II", years: ["2021–22", "2022–23"] } per course,
 // so the table can show one chip per academic year in a year-by-year grid.
 const parseTerms = (terms: string) =>
-  [...terms.matchAll(/(Sem [IV]+) \(([^)]+)\)/g)].map((m) => ({
+  [...terms.matchAll(/(Semester [IV]+) \(([^)]+)\)/g)].map((m) => ({
     sem: m[1],
     years: m[2].split(",").map((y) => y.trim()),
   }));
@@ -52,8 +52,8 @@ const kadapaRecognition = profile.recognition.filter(
             <caption>
               <strong>Semesters assisted, by course and academic year</strong>
               <span>
-                Each chip marks a semester in which Dr. Anudeep assisted the course (Sem I is the
-                first semester of the academic year, Sem II the second). {semesterCount} course
+                Each chip marks a semester in which Dr. Anudeep assisted the course (Semester I is the
+                first semester of the academic year, Semester II the second). {semesterCount} course
                 semesters in all.
               </span>
             </caption>

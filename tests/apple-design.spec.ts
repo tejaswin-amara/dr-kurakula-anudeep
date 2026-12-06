@@ -346,8 +346,11 @@ test.describe("5. reduced motion keeps a gentle cross-fade where it aids compreh
       expect(calls.length, reducedMotion).toBe(1);
       expect(calls[0], reducedMotion).toContain("vt-fade");
       // a second press straight away (inside the fade) is not lost
+      // (changed with the follow-system rule: pressing back to the system's own light theme clears the
+      // stored choice, so <html> carries no data-theme again instead of data-theme="light")
       await toggle.click();
-      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+      await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.*/);
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
       await ctx.close();
     }
   });
@@ -398,13 +401,6 @@ test.describe("6. typography: tracking and leading by size", () => {
     expect(t.h2.lead).toBeLessThan(t.h3.lead);
     expect(t.h3.lead).toBeLessThan(t.body.lead);
   });
-
-  test("optical sizing is on for the page", async ({ page }) => {
-    await page.goto("/about");
-    expect(
-      await page.evaluate(() => getComputedStyle(document.documentElement).fontOpticalSizing),
-    ).toBe("auto");
-  });
 });
 
 test.describe("6b. a bigger text size does not break the layout", () => {
@@ -426,6 +422,8 @@ test.describe("6b. a bigger text size does not break the layout", () => {
     };
     const ctx = await chromium.launchPersistentContext(dir, {
       executablePath: use.launchOptions?.executablePath,
+      // the old headless shell (the CI default) ignores the font-size setting; the full Chromium reads it
+      channel: use.launchOptions?.executablePath ? undefined : "chromium",
       args: use.launchOptions?.args,
       viewport: { width: 1280, height: 800 },
     });

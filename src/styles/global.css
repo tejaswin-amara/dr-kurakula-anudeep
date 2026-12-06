@@ -241,6 +241,19 @@
       --head-y-end: var(--s4);
     }
   }
+  /* Larger text on a phone (docs/APPLE_HIG_REVIEW.md H1, "Left"): below 20 rem wide (a 390 px phone at
+     200%, a 320 px one at 160%) the side gutters and the trace indent close up, and the heading steps are
+     capped by the width, so the longest heading words fit a line whole instead of breaking in the middle.
+     The default 320 px phone is exactly 20 rem and keeps its spacing. */
+  @media (max-width: 19.99rem) {
+    :root {
+      --gutter: 1rem;
+      --trace-pad: 0.75rem;
+      --step-1: min(1.3125rem, 9vw);
+      --step-2: min(1.6875rem, 9.5vw);
+      --step-3: min(1.75rem, 10vw);
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ base */
@@ -270,9 +283,6 @@
     color: var(--ink);
     font-family: var(--font-text);
     font-size: 100%;
-    /* Neither face ships an opsz axis today (Fraunces: wght and SOFT; Geist: wght), so this is inert; it
-       makes a later face with one pick its optical size by itself. */
-    font-optical-sizing: auto;
     line-height: 1.6;
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: calc(var(--header-h) + 1rem);
@@ -298,6 +308,16 @@
     /* A long hyphenated or unbroken word may wrap anywhere rather than push the page sideways. */
     overflow-wrap: anywhere;
     font-variation-settings: "SOFT" 50;
+  }
+  /* Narrower still (a 360 px phone at 200%, below 12 rem), a few heading words cannot fit a line even after
+     the steps above: hyphenate them where the browser has a dictionary instead of cutting them mid-word.
+     Not wider: hyphenation also breaks words that would fit on the next line, so it is only for when it is needed. */
+  @media (max-width: 11.99rem) {
+    h1,
+    h2,
+    h3 {
+      hyphens: auto;
+    }
   }
   h1 {
     font-size: var(--step-4);
@@ -359,6 +379,15 @@
   .mini-title,
   .mini-caption {
     letter-spacing: var(--track-small);
+  }
+  /* The cap (docs/APPLE_FIX_PLAN.md A3): on a phone the stat captions and the mini-figure captions sit in
+     narrow grid cells where the extra 0.01em pushes the last word onto a new line (measured: one more
+     line in each at 320 to 390 px), so they stay at 0 there. Everything else keeps the tracking. */
+  @media (max-width: 40rem) {
+    .stat .meta,
+    .mini-caption {
+      letter-spacing: 0;
+    }
   }
   :focus-visible {
     outline: 3px solid var(--focus);
@@ -968,6 +997,21 @@
     color: var(--graphite);
     font-size: 0.95rem;
   }
+  /* Reference links that sit in running text get a roomier hit area without changing the line (docs/
+     APPLE_HIG_REVIEW.md L1): 0.3rem of padding above and below (the rect is about 30 px high at 15 px type), cancelled by
+     the same negative margin so the lines stay where they were. A DOI is kept whole on one line unless it is
+     longer than the line, and the title links in a list are padded the same way (they may wrap, padding on
+     an inline box does not move the lines). */
+  .ref-meta a {
+    display: inline-block;
+    max-width: 100%;
+    padding-block: 0.3rem;
+    margin-block: -0.3rem;
+    overflow-wrap: anywhere;
+  }
+  .plain-list a {
+    padding-block: 0.3rem;
+  }
   .ref-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1122,7 +1166,23 @@
   .equation math {
     font-size: 1.2rem;
   }
+  /* The prime mark (docs/APPLE_HIG_REVIEW.md L3). The browser sets it as a script of its parent's size
+     (71%), and in a script of a script that is 9.7 px. It is drawn at 1.6 times by the transform below, but
+     its computed size should not fall under 11 px. --eq-parent is the size of the element the prime sits in
+     (a registered length, so it is the parent's own size and not the prime's); the extra ascent that the
+     larger glyph adds to the line is taken back with a negative margin, so the baseline of the equation and
+     the height of the row do not move. */
+  @property --eq-parent {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+  }
+  .equation math :not(.eq-prime) {
+    --eq-parent: 1em;
+  }
   .equation .eq-prime {
+    font-size: max(11px, 0.71 * var(--eq-parent));
+    margin-block-start: calc(-0.75 * max(0px, 11px - 0.71 * var(--eq-parent)));
     transform: scale(1.6);
     transform-origin: 0 100%;
   }
@@ -1359,6 +1419,11 @@
   }
   .cert h3 {
     font-size: var(--step-1);
+  }
+  @media (max-width: 19.99rem) {
+    .cert {
+      padding: var(--s3) var(--s2) var(--s2);
+    }
   }
   .stamp {
     display: inline-block;
@@ -1811,37 +1876,94 @@
       right: 0.35rem;
     }
   }
+  /* Phone header (docs/APPLE_HIG_REVIEW.md L2, and the text-size pass). Row 1: brand, CV, theme toggle;
+     row 2: the five nav labels at 14 px. The queries are in rem, so they move with the browser text size:
+     a label that grows leaves the one-row layout for a tidy grid instead of squeezing or overflowing.
+       19.75rem and up   one row (320 px at the default size, and the same slack at any text size)
+       16.6 to 19.75     3 + 2 grid (Research, Publications, Teaching / About, Contact)
+       11.9 to 16.6      2 columns
+       below 11.9        1 column
+     Targets stay 44 px tall in every state. */
   @media (max-width: 47.99rem) {
-    /* phones: brand and CV on the first row, all five nav items on the second (they wrap, never hide) */
+    .header-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      column-gap: var(--s2);
+      row-gap: 0;
+      padding-block: 0.25rem;
+    }
+    .brand {
+      grid-area: 1 / 1;
+      min-width: 0;
+    }
+    .header-cv {
+      grid-area: 1 / 2;
+      margin: 0;
+    }
+    .theme-toggle {
+      grid-area: 1 / 3;
+    }
     .site-nav {
-      order: 3;
-      width: 100%;
-      margin-left: 0;
-      flex-wrap: wrap;
-      justify-content: space-between;
+      grid-area: 2 / 1 / 3 / -1;
+      margin: 0;
+      display: grid;
+      grid-template-columns: auto;
+      justify-content: center;
+      justify-items: center;
       gap: 0;
     }
     .site-nav a {
-      padding-inline: 0.25rem;
-      font-size: 0.8125rem;
+      padding-inline: 0.125rem;
+      min-width: 44px;
+      justify-content: center;
+      font-size: 0.875rem;
       white-space: nowrap;
     }
     .site-nav a::after,
     .nav-pip {
-      left: 0.25rem;
-      right: 0.25rem;
+      left: 0.125rem;
+      right: 0.125rem;
     }
-    .header-inner {
-      flex-wrap: wrap;
-      gap: 0 var(--s2);
-      padding-block: 0.25rem;
+  }
+  @media (min-width: 11.9rem) and (max-width: 47.99rem) {
+    .site-nav {
+      grid-template-columns: repeat(2, auto);
+      justify-content: space-between;
     }
-    .header-cv {
-      margin-left: auto;
+    .site-nav a:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 16.6rem) and (max-width: 47.99rem) {
+    .site-nav {
+      grid-template-columns: repeat(3, auto);
+    }
+    .site-nav a:last-child {
+      grid-column: auto;
+    }
+  }
+  @media (min-width: 19.75rem) and (max-width: 47.99rem) {
+    .site-nav {
+      display: flex;
+      justify-content: space-between;
+    }
+    .site-nav a {
+      min-width: 0;
+    }
+  }
+  @media (min-width: 19.75rem) and (max-width: 23rem) {
+    /* the narrowest phones: the nav row uses the full screen width and the labels close up a hair, so
+       five 14 px labels still share one row at 320 px */
+    .site-nav {
+      margin-inline: calc(0.25rem - var(--gutter));
+    }
+    .site-nav a {
+      letter-spacing: -0.01em;
+      padding-inline: 0.15rem;
     }
   }
   @media (max-width: 22.5rem) {
-    /* 360px and below: brand, CV and the theme toggle still share the first row down to 320px */
     .brand {
       gap: 0.4rem;
       font-size: 1rem;
@@ -1852,15 +1974,21 @@
     .header-cv {
       padding-inline: 0.6rem;
     }
-    /* five nav items still share one row (smaller type, tighter padding) */
-    .site-nav a {
-      padding-inline: 0.125rem;
-      font-size: 0.75rem;
+  }
+  @media (max-width: 15rem) {
+    /* so little room (200% text on a small phone) that the name takes the whole first row and the CV
+       button and theme toggle drop to a second */
+    .brand {
+      grid-area: 1 / 1 / 2 / -1;
     }
-    .site-nav a::after,
-    .nav-pip {
-      left: 0.125rem;
-      right: 0.125rem;
+    .header-cv {
+      grid-area: 2 / 2;
+    }
+    .theme-toggle {
+      grid-area: 2 / 3;
+    }
+    .site-nav {
+      grid-area: 3 / 1 / 4 / -1;
     }
   }
   @media (max-width: 40rem) {
@@ -1955,19 +2083,32 @@ html.lenis body {
   .is-copied .copy-label {
     opacity: 0;
   }
+  /* Page transition: declared whatever the motion setting; what plays depends on it. no-preference: the
+     "signal" change below. reduce: a short opacity-only cross-fade (the reduce block further down). The
+     header keeps its own group in both. */
+  @view-transition {
+    navigation: auto;
+  }
+  .site-header {
+    view-transition-name: site-header;
+  }
   @media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-      navigation: auto;
-    }
-    .site-header {
-      view-transition-name: site-header;
-    }
     /* motion: page transition. A short "signal" change: the old page drops out, the new one rises 8px into place; header and thread titles keep their own groups */
     ::view-transition-old(root) {
       animation: vt-out var(--dur-fast) var(--ease-out) both;
     }
     ::view-transition-new(root) {
       animation: vt-in var(--dur-base) var(--ease-out) 0.04s both;
+    }
+    /* Phones: the same fade as reduced motion, no 6 px rise. The rise keeps two full-screen snapshots
+       animating at DPR 3, which cost frames on a throttled mid-range phone (docs/DEVICE_TEST.md). */
+    @media (max-width: 600px) {
+      ::view-transition-old(root) {
+        animation: none;
+      }
+      ::view-transition-new(root) {
+        animation: vt-fade var(--dur-fast) var(--ease-out) both;
+      }
     }
     .nav-pip {
       view-transition-name: nav-pip;
@@ -2062,6 +2203,10 @@ html.lenis body {
       transition:
         background-size var(--dur-fast) var(--ease-out),
         opacity var(--dur-fast) var(--ease-out);
+    }
+    /* a link with vertical padding (above) keeps its line at the text, not at the padded edge */
+    :is(.ref-meta, .plain-list) a:not([class]) {
+      background-origin: content-box;
     }
     /* the other bare links and the disclosure summaries: the press dims them (below), so the dim is eased too */
     .brand,
@@ -2879,9 +3024,18 @@ html.lenis body {
     .filter-btn:active {
       opacity: 0.7;
     }
-    /* No page transition at all: navigation is a plain document swap (the at-rule is only declared under
-       no-preference above). In-page changes that would otherwise jump (the theme, the publication filter)
-       cross-fade for a short moment instead: opacity only, no movement (view-transition rules below). */
+    /* Page transition, gentler: the old page stays and the new one fades in over it (opacity only, no
+       transform, no slide; --dur-fast, 150 ms). Named parts (header, thread titles, publication rows) stay
+       where they are: their groups do not animate position or size, they only cross-fade. */
+    ::view-transition-old(root) {
+      animation: none;
+    }
+    ::view-transition-new(root) {
+      animation: vt-fade var(--dur-fast) var(--ease-out) both;
+    }
+    ::view-transition-group(*) {
+      animation: none;
+    }
   }
   /* A same-document view transition that is only a fade: the old page stays, the new one fades in over it.
      theme.ts and the publications filter add the class for the length of the transition. Opacity only. */

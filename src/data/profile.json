@@ -42,22 +42,22 @@
     {
       "course": "Embedded System Design",
       "code": "EEE G512",
-      "terms": "Sem I (2021–22)"
+      "terms": "Semester I (2021–22)"
     },
     {
       "course": "Microprocessors & Interfacing",
       "code": "ECE/EEE/CS F241",
-      "terms": "Sem II (2021–22, 2022–23, 2023–24, 2024–25, 2025–26)"
+      "terms": "Semester II (2021–22, 2022–23, 2023–24, 2024–25, 2025–26)"
     },
     {
       "course": "Digital Design",
       "code": "ECE/EEE/CS F215",
-      "terms": "Sem I (2022–23)"
+      "terms": "Semester I (2022–23)"
     },
     {
       "course": "Electrical Machines",
       "code": "ECE/EEE/INSTR F211",
-      "terms": "Sem I (2023–24, 2024–25, 2025–26)"
+      "terms": "Semester I (2023–24, 2024–25, 2025–26)"
     }
   ],
   "technicalStack": [

@@ -1,5 +1,7 @@
 /* Latin Extended subsets (Latin Extended carries the rupee sign) and a trimmed Fraunces Latin.
-   Fraunces: wght + SOFT axes (display). Geist: wght axis.
+   Fraunces: wght + SOFT axes (display). Geist: wght axis. Neither has an opsz axis, on purpose: adding
+   Fraunces' opsz was measured and not adopted (docs/FONT_OPSZ_MEASURED.md), so there is no
+   font-optical-sizing rule either.
    Rules adapted from @fontsource-variable packages (OFL-1.1).
 
    Fraunces Latin is a subset of the fontsource file (62 KB, now 44 KB): the characters below only, and the
