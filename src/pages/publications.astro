@@ -54,7 +54,7 @@ const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profi
       <section class="node" id="papers" aria-labelledby="papers-heading">
         <span class="node-mark" aria-hidden="true"></span>
         <div class="section-head"><h2 id="papers-heading">Journal and conference papers ({publications.length})</h2></div>
-        <div class="filter-bar no-print" role="region" aria-label="Filter publications">
+        <section class="filter-bar no-print" aria-label="Filter publications">
           <div class="seg">
             <button type="button" class="btn filter-btn" data-filter="all" aria-pressed="true">All ({publications.length})</button>
             <button type="button" class="btn filter-btn" data-filter="journal" aria-pressed="false">Journals</button>
@@ -65,7 +65,7 @@ const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profi
             <label for="pub-search">Search papers</label>
             <input id="pub-search" type="search" placeholder="Keyword, venue or year…" autocomplete="off" />
           </div>
-        </div>
+        </section>
         <p id="pub-status" class="meta" aria-live="polite"></p>
         <div id="pub-list">
           <RefList pubs={publications} actions />
