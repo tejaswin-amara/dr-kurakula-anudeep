@@ -114,3 +114,39 @@ describe("colour tokens (global.css)", () => {
     });
   }
 });
+
+// Increase Contrast: the `prefers-contrast: more` overrides lift secondary text to 7:1 (AAA).
+describe("increased-contrast tokens (global.css)", () => {
+  const more = section(
+    /@media \(prefers-contrast: more\)\s*\{\s*:root\s*\{([^}]*)\}/,
+    "light prefers-contrast: more block",
+  );
+  const DARK_MORE =
+    /@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}\s*\}\s*:root\[data-theme="dark"\]\s*\{([^}]*)\}/;
+  const moreDark = section(DARK_MORE, "dark prefers-contrast: more blocks");
+  const lightMore = { ...lightVars, ...hexVars(more) };
+  const darkMore = { ...themes.dark, ...hexVars(moreDark) };
+
+  it("gives the toggled dark theme the same overrides as the system dark theme", () => {
+    const m = DARK_MORE.exec(css);
+    expect(m).not.toBeNull();
+    // The toggled block also restores signal and amber (the light overrides would otherwise leak into it).
+    const pick = (b = "") => b.match(/--(?:graphite|rule|rule-strong):\s*#[0-9a-f]{6}/gi);
+    expect(pick(m?.[2])).toEqual(pick(m?.[1]));
+  });
+
+  for (const [name, t] of [
+    ["light", lightMore],
+    ["dark", darkMore],
+  ] as const) {
+    it(`${name}: secondary text reaches 7:1 and dividers 3:1`, () => {
+      for (const bg of ["paper", "paper-2", "surface"])
+        expect(ratio(t.graphite, t[bg]), `graphite on ${bg}`).toBeGreaterThanOrEqual(7);
+      for (const bg of ["paper", "surface"]) {
+        expect(ratio(t.signal, t[bg]), `signal on ${bg}`).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(t.amber, t[bg]), `amber on ${bg}`).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(t["rule-strong"], t[bg]), `rule-strong on ${bg}`).toBeGreaterThanOrEqual(3);
+      }
+    });
+  }
+});
