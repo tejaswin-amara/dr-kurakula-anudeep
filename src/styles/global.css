@@ -52,8 +52,11 @@
     --step-1: 1.3125rem; /* 21 */
     --step-2: 1.6875rem; /* 27 */
     --step-3: clamp(1.75rem, 1.3rem + 1.6vw, 2.625rem); /* to 42 */
-    --step-4: clamp(2.25rem, 1.5rem + 3vw, 4.125rem); /* to 66 */
-    --step-5: clamp(2.75rem, 1.6rem + 4.8vw, 5.5rem); /* to 88 */
+    --step-4: min(
+      clamp(2.25rem, 1.5rem + 3vw, 4.125rem),
+      10vw
+    ); /* to 66; the 10vw cap keeps a display word inside the line when the reader enlarges text */
+    --step-5: min(clamp(2.75rem, 1.6rem + 4.8vw, 5.5rem), 10.5vw); /* to 88, same cap */
 
     --s1: 0.5rem;
     --s2: 1rem;
@@ -198,6 +201,31 @@
   :root[data-theme="dark"] {
     color-scheme: dark;
   }
+  /* Increase Contrast (prefers-contrast: more). The defaults already meet 4.5:1; these lift secondary
+     text to 7:1 (WCAG AAA) and make dividers visible. tests/contrast.test.ts measures both sets. */
+  @media (prefers-contrast: more) {
+    :root {
+      --graphite: #3b4648;
+      --signal: #0a5f6c;
+      --amber: #6b4500;
+      --rule: #7f9091;
+      --rule-strong: #5b6c6e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --graphite: #c3cfce;
+        --rule: #5b7377;
+        --rule-strong: #7f999d;
+      }
+    }
+    :root[data-theme="dark"] {
+      --graphite: #c3cfce;
+      --signal: #5ed0e0;
+      --amber: #f2b544;
+      --rule: #5b7377;
+      --rule-strong: #7f999d;
+    }
+  }
   @media (max-width: 40rem) {
     :root {
       --trace-x: 0.4rem;
@@ -277,11 +305,22 @@
   li {
     text-wrap: pretty;
   }
+  /* At a larger text size a long compound (Hardware-in-the-Loop) may break rather than widen the page. */
+  p,
+  li,
+  dd,
+  dt,
+  figcaption,
+  .stat-label,
+  .meta {
+    overflow-wrap: anywhere;
+  }
   p {
     margin: 0 0 var(--s2);
   }
   a {
     color: var(--signal);
+    overflow-wrap: anywhere; /* an e-mail address or DOI wraps rather than push the page sideways at large text */
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
   }
@@ -472,6 +511,12 @@
     backdrop-filter: saturate(1.4) blur(10px);
     border-bottom: 1px solid var(--rule);
   }
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      background: var(--paper);
+      backdrop-filter: none;
+    }
+  }
   .header-inner {
     display: flex;
     align-items: center;
@@ -488,7 +533,6 @@
     font-weight: 600;
     font-size: 1.125rem;
     letter-spacing: -0.01em;
-    white-space: nowrap;
     min-height: 44px;
   }
   .brand svg {
@@ -583,7 +627,10 @@
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-    white-space: nowrap;
+    /* A label wraps only when a larger text size leaves no room, never at the default size. */
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
   .btn:hover {
     border-color: var(--ink);
@@ -861,6 +908,7 @@
     margin: 0;
     padding: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* a long DOI or title wraps inside the track */
     gap: var(--s4);
     max-width: 70ch;
   }
@@ -1358,7 +1406,7 @@
     align-items: center;
   }
   .hero h1 {
-    font-size: clamp(2.6rem, 1.2rem + 3vw, 3.9rem);
+    font-size: min(clamp(2.6rem, 1.2rem + 3vw, 3.9rem), 12vw);
     text-wrap: balance;
     line-height: 0.98;
     letter-spacing: -0.035em;
@@ -1463,6 +1511,12 @@
     fill: var(--scope);
     stroke: #6fd3e0;
     stroke-width: 2.5;
+  }
+  /* A link that stands on its own line (not inside a sentence) gets the full 44 px touch height. */
+  .go-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .link-list {
     list-style: none;
@@ -1646,6 +1700,7 @@
     padding: 0;
     margin: var(--s3) 0 0;
     color: var(--scope-muted);
+    overflow-wrap: anywhere;
   }
   .cv-list {
     max-width: 52rem;
@@ -1692,7 +1747,7 @@
     .timeline > li,
     dl.stack,
     .ref-year {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--s1);
     }
   }
