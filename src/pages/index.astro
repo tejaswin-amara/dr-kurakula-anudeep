@@ -100,7 +100,7 @@ const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
         <div class="section-head">
           <h2 id="output-heading">Research output</h2>
         </div>
-        <ul class="stat-list stat-list-3">
+        <ul class="stat-list stat-list-3 stat-list-lead">
           {paperStatTiles().map((t) => <StatTile value={t.value} label={t.label} detail={t.detail} />)}
         </ul>
       </section>
