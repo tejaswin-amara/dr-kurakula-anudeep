@@ -232,28 +232,28 @@
     /* one entrance, left to right: blocks fade in, arrows draw, then the data marks land and the
        labels follow. Fill mode backwards, so the finished state is the default. */
     .circuit-item.rv-in .mini .md-block {
-      animation: mv-fade 0.3s var(--ease-out) backwards;
-      animation-delay: calc(0.1s + sqrt(var(--i, 0)) * 90ms);
+      animation: mv-fade var(--dur-base) var(--ease-out) backwards;
+      animation-delay: calc(0.1s + sqrt(var(--i, 0)) * var(--stagger));
     }
     .circuit-item.rv-in .mini .mini-link {
       animation:
-        rv-draw 0.25s var(--ease-out) backwards,
-        mv-fade 0.15s var(--ease-out) backwards;
-      animation-delay: calc(0.2s + sqrt(var(--i, 0)) * 90ms);
+        rv-draw var(--dur-base) var(--ease-out) backwards,
+        mv-fade var(--dur-fast) var(--ease-out) backwards;
+      animation-delay: calc(0.2s + sqrt(var(--i, 0)) * var(--stagger));
     }
     .circuit-item.rv-in .mini .mini-rule {
-      animation: rv-draw 0.3s var(--ease-out) 0.3s backwards;
+      animation: rv-draw var(--dur-base) var(--ease-out) 0.3s backwards;
     }
     .circuit-item.rv-in .mini .mini-bar {
-      animation: grow-x 0.45s var(--ease-out) backwards;
-      animation-delay: calc(0.3s + sqrt(var(--i, 0)) * 70ms);
+      animation: grow-x var(--dur-slow) var(--ease-out) backwards;
+      animation-delay: calc(0.3s + sqrt(var(--i, 0)) * var(--stagger));
     }
     .circuit-item.rv-in .mini :is(.mini-dot, .mini-node) {
-      animation: pop 0.3s var(--ease-out) backwards;
-      animation-delay: calc(0.3s + sqrt(var(--i, 0)) * 70ms);
+      animation: pop var(--dur-base) var(--ease-out) backwards;
+      animation-delay: calc(0.3s + sqrt(var(--i, 0)) * var(--stagger));
     }
     .circuit-item.rv-in .mini .md-late {
-      animation: mv-fade 0.3s var(--ease-out) 0.55s backwards;
+      animation: mv-fade var(--dur-base) var(--ease-out) 0.55s backwards;
     }
     /* the flow (src/lib/motion.ts) animates --lit on each block: 0 is the resting look, 1 the lit
        stage. The gauge needle swings about its hub. */
@@ -270,7 +270,7 @@
     }
     /* the best model's mark lands last, with one ring */
     .circuit-item.rv-in .mini .md-best {
-      animation-duration: 0.4s;
+      animation-duration: var(--dur-slow);
       animation-delay: 0.75s;
     }
   }

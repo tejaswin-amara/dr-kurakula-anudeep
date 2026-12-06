@@ -58,6 +58,35 @@ export function initMotion(): void {
   pingWhenSeen(".footer-id .symbol", 0.6);
   pingWhenSeen(".contact-band", 0.4);
   playMiniFlows();
+  spotlight(".cert");
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Card spotlight: a fine pointer moving over a card stores its position in --mx and --my (CSS draws the
+// soft light and fades it). One delegated listener, one frame per burst, no layout reads beyond the card's
+// own box. Touch and keyboard never run it.
+
+function spotlight(selector: string): void {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  let frame = 0;
+  let last: PointerEvent | undefined;
+  addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType !== "mouse" || !(e.target instanceof Element)) return;
+      last = e;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const card = (last?.target as Element | undefined)?.closest<HTMLElement>(selector);
+        if (!card || !last) return;
+        const box = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${Math.round(last.clientX - box.left)}px`);
+        card.style.setProperty("--my", `${Math.round(last.clientY - box.top)}px`);
+      });
+    },
+    { passive: true },
+  );
 }
 
 // ---------------------------------------------------------------------------------------------------

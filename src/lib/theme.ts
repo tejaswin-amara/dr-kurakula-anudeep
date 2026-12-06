@@ -32,6 +32,7 @@ export function initThemeToggle(): void {
 
   button.addEventListener("click", () => {
     const next: Theme = effectiveTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.themeFlip = ""; // lets the new icon turn in (theme-toggle.css)
     apply(next);
     sync();
     try {
