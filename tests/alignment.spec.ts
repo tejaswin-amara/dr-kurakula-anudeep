@@ -290,3 +290,44 @@ test.describe("circuit symbols sit above the signal wire", () => {
     });
   }
 });
+
+test.describe("tap targets and forced colours", () => {
+  test("home links and the contact address are 44 px tall on a phone", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const heights = await page
+      .locator(".feat-link, .contact-email")
+      .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+    expect(heights.length).toBeGreaterThan(0);
+    for (const h of heights) expect(h).toBeGreaterThanOrEqual(44);
+    await ctx.close();
+  });
+
+  test("the work map paper dots and wires use system colours in forced colours", async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      forcedColors: "active",
+    });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const r = await page.evaluate(() => {
+      const fill = (sel: string) => getComputedStyle(document.querySelector(sel) as Element).fill;
+      const stroke = (sel: string) =>
+        getComputedStyle(document.querySelector(sel) as Element).stroke;
+      return {
+        text: getComputedStyle(document.body).color,
+        paper: fill(".k-paper .wm-dot"),
+        edge: stroke(".wm-edge:not(.wm-spine)"),
+        keyPaper: getComputedStyle(document.querySelector(".wm-key.k-paper") as Element)
+          .backgroundColor,
+      };
+    });
+    expect(r.paper).toBe(r.text);
+    expect(r.keyPaper).toBe(r.text); // the legend swatch matches the dot
+    expect(r.edge).not.toBe("none");
+    await ctx.close();
+  });
+});

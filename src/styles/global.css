@@ -1000,7 +1000,9 @@
     transform-origin: center;
   }
   .contact-email {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px; /* tap target */
     font-family: var(--font-display);
     font-size: clamp(1.1rem, 5.2vw, var(--step-3)); /* the address stays on one line on phones */
     font-weight: 500;
@@ -1825,6 +1827,9 @@ html.lenis body {
       .btn::before,
       .btn::after {
         display: none;
+      }
+      .stat::before {
+        background: Highlight;
       }
     }
     /* text links: the rest underline dims, a full-strength line draws in from the left on keyboard
