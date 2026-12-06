@@ -32,7 +32,6 @@ if (!grant) throw new Error("profile.json: recognition needs a grant entry");
 
 // Key figures are derived from the data files, so they cannot drift from the lists.
 const stats = [
-  ...paperStatTiles(),
   {
     value: String(patents.length),
     label: "Indian patents",
@@ -93,22 +92,19 @@ const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
       <WorkGraph />
     </div>
   </section>
-  <section class="scope-panel hero-band" slot="hero" aria-label="Research output">
-    <div class="wrap hero-counts-wrap">
-      <ul class="hero-counts">
-        {paperStatTiles().map((t) => (
-          <li>
-            <span class="hc-value">{t.value}</span>
-            <span class="hc-label">{t.label}</span>
-            <span class="hc-detail">{t.detail}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
 
   <div class="wrap">
     <div class="traced">
+      <section class="node" aria-labelledby="output-heading">
+        <span class="node-mark" aria-hidden="true"></span>
+        <div class="section-head">
+          <h2 id="output-heading">Research output</h2>
+        </div>
+        <ul class="stat-list stat-list-3">
+          {paperStatTiles().map((t) => <StatTile value={t.value} label={t.label} detail={t.detail} />)}
+        </ul>
+      </section>
+
       <section class="node" aria-labelledby="research-heading">
         <span class="node-mark" aria-hidden="true"></span>
         <div class="section-head">
@@ -160,9 +156,9 @@ const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
       <section class="node" aria-labelledby="numbers-heading">
         <span class="node-mark" aria-hidden="true"></span>
         <div class="section-head">
-          <h2 id="numbers-heading">Published, granted, funded</h2>
+          <h2 id="numbers-heading">Granted and funded</h2>
         </div>
-        <ul class="stat-list stat-list-6">
+        <ul class="stat-list stat-list-3">
           {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
         </ul>
       </section>
