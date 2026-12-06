@@ -37,11 +37,13 @@ const toggledDarkBlock = section(
 );
 
 // Dark overrides replace the light value; an alias stays tied to its (possibly overridden) target.
-const aliases: Record<string, string> = { "chart-1": "signal", "chart-2": "amber-trace" };
+const aliases: Record<string, string> = { "chart-1": "signal" };
 const themes: Record<string, Record<string, string>> = {
   light: lightVars,
   dark: { ...lightVars, ...darkVars },
 };
+// chart-2 is its own colour in light and follows amber-trace in dark.
+themes.dark["chart-2"] = themes.dark["amber-trace"];
 for (const t of Object.values(themes))
   for (const [alias, target] of Object.entries(aliases)) t[alias] = t[target];
 
@@ -106,12 +108,7 @@ describe("colour tokens (global.css)", () => {
       }
     });
 
-    // Known v1 gap (reported to the owner, not weakened): in the light theme --chart-2 (amber-trace
-    // #e7a93b) is 1.93:1 and --chart-3 (#8a948f) is 2.91:1 on paper, under the 3:1 of WCAG 1.4.11 for
-    // graphics that carry meaning. `it.fails` keeps the suite green while the gap is open and turns
-    // red the day the colours are fixed, which is the cue to change this back to a plain `it`.
-    const chartTest = name === "light" ? it.fails : it;
-    chartTest(`${name}: chart series colours reach 3:1 on paper`, () => {
+    it(`${name}: chart series colours reach 3:1 on paper`, () => {
       for (const c of ["chart-1", "chart-2", "chart-3"])
         expect(ratio(t[c], t.paper), `${c} on paper`).toBeGreaterThanOrEqual(3);
     });

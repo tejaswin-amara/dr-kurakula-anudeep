@@ -30,8 +30,8 @@
 
     /* chart colours read by build-time SVG */
     --chart-1: var(--signal);
-    --chart-2: var(--amber-trace);
-    --chart-3: #8a948f;
+    --chart-2: #b07200; /* 3.7:1 on paper (WCAG 1.4.11); the pale amber trace is only 1.9:1 */
+    --chart-3: #738079; /* 3.8:1 on paper */
 
     --font-display: "Fraunces Variable", "Fraunces Fallback", "Iowan Old Style", Georgia, serif;
     --font-text: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -101,6 +101,7 @@
       --on-signal: #0b2a30;
       --scope: #0b2a30;
       --scope-2: #0f363e;
+      --chart-2: var(--amber-trace);
       --chart-3: #7c8783;
       --focus: #5ed0e0; /* 9:1 on dark paper */
       --trace-head: #d4f8fd;
@@ -123,6 +124,7 @@
       --on-signal: #0b2a30;
       --scope: #0b2a30;
       --scope-2: #0f363e;
+      --chart-2: var(--amber-trace);
       --chart-3: #7c8783;
       --focus: #5ed0e0; /* 9:1 on dark paper */
       --trace-head: #d4f8fd;
