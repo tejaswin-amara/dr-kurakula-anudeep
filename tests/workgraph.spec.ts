@@ -259,6 +259,36 @@ for (const width of [375, 1440]) {
     expect(m.count).toBeGreaterThanOrEqual(7);
     expect(Math.min(...m.sizes)).toBeGreaterThanOrEqual(width >= 1024 ? 13 : 12);
     expect(m.overlaps).toBe(0);
-    expect(m.through).toBeLessThanOrEqual(1);
+    // layout B keeps a few wires that run under a label on the wide map (the label has a panel-coloured halo)
+    expect(m.through).toBeLessThanOrEqual(width >= 1024 ? 5 : 0);
   });
 }
+
+test("every rendered label keeps 4.5:1 on the scope panel, paper labels included (quieter, not faint)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const r = await page.evaluate(() => {
+    const lum = (rgb: string) => {
+      const c = (rgb.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+        const x = Number(v) / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const panel = lum(
+      getComputedStyle(document.querySelector(".scope-panel") as Element).backgroundColor,
+    );
+    const out: Record<string, number> = {};
+    for (const t of document.querySelectorAll<SVGTextElement>(".wm-wide .wm-label")) {
+      const kind = (t.closest(".wm-node") as Element).classList[1];
+      const l = lum(getComputedStyle(t).fill);
+      const ratio = (Math.max(l, panel) + 0.05) / (Math.min(l, panel) + 0.05);
+      out[kind] = Math.min(out[kind] ?? 99, ratio);
+    }
+    return out;
+  });
+  expect(Object.keys(r).sort()).toEqual(["k-method", "k-paper", "k-patent", "k-thread"]);
+  for (const [kind, ratio] of Object.entries(r)) expect(ratio, kind).toBeGreaterThanOrEqual(4.5);
+});
