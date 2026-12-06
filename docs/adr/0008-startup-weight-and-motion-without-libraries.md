@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-05
 - **Supersedes:** ADR 0006 (motion, scroll and interactive-chart libraries)
+- **Amended by:** ADR 0012 (spring physics from motion-dom, lazy; the engines removed here stay removed)
 
 ## Context
 

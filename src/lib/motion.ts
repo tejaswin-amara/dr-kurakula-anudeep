@@ -59,6 +59,31 @@ export function initMotion(): void {
   pingWhenSeen(".contact-band", 0.4);
   playMiniFlows();
   spotlight(".cert");
+  loadPhysics();
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Spring physics (ADR 0012): one lazy chunk, requested only on a page that has an element that uses it
+// (the Granted stamp, patent cards, publication rows, primary buttons), after load and idle, and only
+// here, behind canMove(). Tilt and press need a fine pointer; the stamp burst is decoration and is skipped
+// in forced colours. A page with none of those never requests the chunk.
+
+function loadPhysics(): void {
+  const stamps =
+    !matchMedia("(forced-colors: active)").matches && !!document.querySelector(".stamp-granted");
+  const pointer =
+    matchMedia("(hover: hover) and (pointer: fine)").matches &&
+    !!document.querySelector(".cert, .pub-card, .btn-primary");
+  if (!stamps && !pointer) return;
+  const go = () => {
+    void import("./physics").then(({ initPhysics }) => initPhysics({ stamps, pointer }));
+  };
+  const whenIdle = () => {
+    if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 1500 });
+    else setTimeout(go, 200);
+  };
+  if (document.readyState === "complete") whenIdle();
+  else addEventListener("load", whenIdle, { once: true });
 }
 
 // ---------------------------------------------------------------------------------------------------

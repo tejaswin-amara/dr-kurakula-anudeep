@@ -1,6 +1,6 @@
 # Plan: improve the animation across the whole site
 
-Status: proposed. Written 6 Dec 2026. Owner request: use the 12 listed animation repos, keep the graph animation, improve every animation on the site.
+Status: executed (see ADR 0012 and docs/MOTION_LIBS_MEASURED.md). Written 6 Dec 2026. Owner request: use the 12 listed animation repos, keep the graph animation, improve every animation on the site.
 
 ## Constraint that shapes the plan
 
@@ -8,16 +8,16 @@ ADR 0006 already adopted GSAP, Anime.js and Motion at the owner's request. ADR 0
 
 ## What each repo is good for here
 
-| Repo                                                                | Verdict             | Use                                                                                                                                                                |
-| ------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Emil Kowalski skills (12)                                           | Adopt as method     | Easing, duration and interruptibility rules; spring curves as CSS `linear()`; press and hover feedback                                                             |
-| Animate.css (4)                                                     | Borrow ideas only   | Its keyframes are generic; we write our own tokens, zero bytes shipped                                                                                             |
-| Motion (1)                                                          | Measure             | `motion/mini` (`animate`, WAAPI-backed) is about 2-3 KB; adopt only if it beats hand-written WAAPI                                                                 |
-| Anime.js (2)                                                        | Measure             | v4 modular build (`animate`, `stagger`, SVG draw); same rule                                                                                                       |
-| tsParticles (11)                                                    | Measure for one use | A one-shot burst on the "Granted" patent stamp; reject if heavier than a CSS burst                                                                                 |
-| React Bits, Magic UI, Motion Primitives, Animate UI, SmoothUI (5-9) | Reference only      | React/Tailwind/shadcn components; the site is Astro with no React (ADR 0008). Port the idea (spotlight card, text reveal, marquee) as CSS where it earns its place |
-| React Spring (3)                                                    | Reject              | React only                                                                                                                                                         |
-| Remotion (10)                                                       | Reject for the page | Video tool; could render a short hero loop video, not wanted (weight)                                                                                              |
+| Repo                                                                | Verdict               | Use                                                                                                                                                                |
+| ------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Emil Kowalski skills (12)                                           | Adopt as method       | Easing, duration and interruptibility rules; spring curves as CSS `linear()`; press and hover feedback                                                             |
+| Animate.css (4)                                                     | Borrow ideas only     | Its keyframes are generic; we write our own tokens, zero bytes shipped                                                                                             |
+| Motion (1)                                                          | Adopted (spring only) | ADR 0012: only the `spring` generator from `motion-dom` (1.9 KB gzip), lazy, behind `canMove()`; `animate`, `stagger` and the hybrid build stay out                |
+| Anime.js (2)                                                        | Measure               | v4 modular build (`animate`, `stagger`, SVG draw); same rule                                                                                                       |
+| tsParticles (11)                                                    | Measure for one use   | A one-shot burst on the "Granted" patent stamp; reject if heavier than a CSS burst                                                                                 |
+| React Bits, Magic UI, Motion Primitives, Animate UI, SmoothUI (5-9) | Reference only        | React/Tailwind/shadcn components; the site is Astro with no React (ADR 0008). Port the idea (spotlight card, text reveal, marquee) as CSS where it earns its place |
+| React Spring (3)                                                    | Reject                | React only                                                                                                                                                         |
+| Remotion (10)                                                       | Reject for the page   | Video tool; could render a short hero loop video, not wanted (weight)                                                                                              |
 
 ## Work packages (parallel, then integrate)
 
