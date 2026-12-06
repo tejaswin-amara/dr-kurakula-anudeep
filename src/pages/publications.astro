@@ -91,12 +91,14 @@ const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profi
     // Filter changes animate with the View Transitions API where supported and motion is allowed.
     // Items carry view-transition names only while that transition runs (class on <html>).
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    // On a phone the rows do not glide (each named row is a snapshot to animate): the list cross-fades as one.
+    const phone = matchMedia('(max-width: 600px)');
     // Reduced motion keeps a short cross-fade (opacity only) so the list does not just snap. motion.ts answers
     // the event with a view transition (lib/fade.ts); if nothing does, the list just updates.
     function animated(update: () => void) {
       const asked = new CustomEvent('crossfade', {
         cancelable: true,
-        detail: { change: update, classes: [calm.matches ? 'vt-fade' : 'vt-filtering'] },
+        detail: { change: update, classes: [calm.matches || phone.matches ? 'vt-fade' : 'vt-filtering'] },
       });
       if (dispatchEvent(asked)) update();
     }

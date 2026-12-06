@@ -44,21 +44,109 @@ test.describe("default and one press", () => {
       expect(await htmlBg(page)).toBe(next === "dark" ? DARK_BG : LIGHT_BG);
       await expect(toggle(page)).toHaveAttribute("aria-pressed", String(next === "dark"));
       expect(await themeColor(page)).toBe(next === "dark" ? "#0e1617" : "#f5f7f6");
-      // a second press goes back
+      // a second press goes back to the system theme, and (changed with the follow-system rule) clears the
+      // stored choice instead of storing the system's own value
       await toggle(page).click();
-      expect(await dataTheme(page)).toBe(scheme);
+      expect(await dataTheme(page)).toBeNull();
+      expect(await stored(page)).toBeNull();
+      expect(await htmlBg(page)).toBe(scheme === "dark" ? DARK_BG : LIGHT_BG);
       await expect(toggle(page)).toHaveAttribute("aria-pressed", String(scheme === "dark"));
+      expect(await themeColor(page)).toBe(scheme === "dark" ? "#0e1617" : "#f5f7f6");
     });
   }
 
-  test("an explicit choice beats a later change of the system setting", async ({ page }) => {
+  test("second press follows the system again: a live system change is tracked after it", async ({
+    page,
+  }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
     await toggle(page).click();
+    await toggle(page).click();
+    expect(await stored(page)).toBeNull();
     await page.emulateMedia({ colorScheme: "dark" });
-    await page.emulateMedia({ colorScheme: "light" });
     expect(await htmlBg(page)).toBe(DARK_BG);
     await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+    expect(await themeColor(page)).toBe("#0e1617");
+    await page.emulateMedia({ colorScheme: "light" });
+    expect(await htmlBg(page)).toBe(LIGHT_BG);
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+    expect(await stored(page)).toBeNull();
+  });
+
+  test("a press survives a reload, and a second press then clears it across a reload", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/");
+    await toggle(page).click();
+    await page.reload();
+    expect(await dataTheme(page)).toBe("light");
+    expect(await stored(page)).toBe("light");
+    await toggle(page).click();
+    await page.reload();
+    expect(await dataTheme(page)).toBeNull();
+    expect(await stored(page)).toBeNull();
+    expect(await htmlBg(page)).toBe(DARK_BG);
+  });
+
+  test("a stored choice that differs from the system survives reloads and a repeated system value", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    await toggle(page).click(); // dark, on a light system
+    await page.emulateMedia({ colorScheme: "light" }); // no change: no event, the choice stays
+    await page.reload();
+    expect(await htmlBg(page)).toBe(DARK_BG);
+    expect(await stored(page)).toBe("dark");
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  // Changed from "an explicit choice beats a later change of the system setting", which pinned the old rule
+  // that a stored choice is kept for good. Now a system change that makes the system equal the choice clears it.
+  test("a system change that matches the stored choice clears it and the page follows again", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    await toggle(page).click(); // dark stored on a light system
+    await page.emulateMedia({ colorScheme: "dark" }); // the system now matches
+    await expect.poll(() => stored(page)).toBeNull();
+    expect(await dataTheme(page)).toBeNull();
+    expect(await htmlBg(page)).toBe(DARK_BG);
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+    await page.emulateMedia({ colorScheme: "light" }); // and follows the way back
+    expect(await htmlBg(page)).toBe(LIGHT_BG);
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("a stored value equal to the system on load is dropped", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem("seeded")) {
+        sessionStorage.setItem("seeded", "1");
+        localStorage.setItem("theme", "dark");
+      }
+    });
+    await page.goto("/");
+    expect(await htmlBg(page)).toBe(DARK_BG);
+    expect(await stored(page)).toBeNull();
+    expect(await dataTheme(page)).toBeNull();
+  });
+
+  test("another tab's press or clear is followed", async ({ page, context }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    const other = await context.newPage();
+    await other.emulateMedia({ colorScheme: "light" });
+    await other.goto("/about");
+    await other.getByRole("button", { name: "Dark mode" }).click();
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+    expect(await htmlBg(page)).toBe(DARK_BG);
+    await other.getByRole("button", { name: "Dark mode" }).click();
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+    expect(await htmlBg(page)).toBe(LIGHT_BG);
+    expect(await dataTheme(page)).toBeNull();
   });
 
   test("without a choice the button state follows a change of the system setting", async ({
@@ -87,10 +175,11 @@ test.describe("persistence", () => {
     await page.waitForURL("**/publications");
     expect(await dataTheme(page)).toBe("dark");
     await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
-    // and back to light, remembered the same way
+    // and back to the system (light here): the stored choice is cleared, the page follows the system
     await toggle(page).click();
     await page.goto("/about");
-    expect(await dataTheme(page)).toBe("light");
+    expect(await dataTheme(page)).toBeNull();
+    expect(await stored(page)).toBeNull();
     expect(await htmlBg(page)).toBe(LIGHT_BG);
   });
 
@@ -120,7 +209,10 @@ test.describe("persistence", () => {
     expect(await htmlBg(page)).toBe(DARK_BG);
     await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
     await toggle(page).click();
-    expect(await dataTheme(page)).toBe("light");
+    // back at the system theme: the choice is dropped (a blocked removeItem must not throw)
+    expect(await dataTheme(page)).toBeNull();
+    expect(await htmlBg(page)).toBe(LIGHT_BG);
+    await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
     expect(errors).toEqual([]);
   });
 });
@@ -145,6 +237,27 @@ test.describe("no flash of the wrong theme", () => {
     const seen = await page.evaluate(() => (window as unknown as { __seen: object }).__seen);
     expect(seen).toEqual({ dcl: `dark|${DARK_BG}`, raf: `dark|${DARK_BG}` });
   });
+
+  for (const scheme of ["light", "dark"] as const) {
+    test(`following the ${scheme} system paints it before DOMContentLoaded and the first frame`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.addInitScript(() => {
+        const w = window as unknown as { __seen: Record<string, string> };
+        w.__seen = {};
+        const note = (k: string) => {
+          w.__seen[k] = getComputedStyle(document.documentElement).backgroundColor;
+        };
+        document.addEventListener("DOMContentLoaded", () => note("dcl"));
+        requestAnimationFrame(() => note("raf"));
+      });
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      const seen = await page.evaluate(() => (window as unknown as { __seen: object }).__seen);
+      const bg = scheme === "dark" ? DARK_BG : LIGHT_BG;
+      expect(seen).toEqual({ dcl: bg, raf: bg });
+    });
+  }
 
   test("the inline script alone applies the theme: it works with every bundled script blocked", async ({
     page,
@@ -215,9 +328,9 @@ test.describe("the button", () => {
     expect(await dataTheme(page)).toBe("dark");
     await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
     await page.keyboard.press("Space");
-    expect(await dataTheme(page)).toBe("light");
+    expect(await dataTheme(page)).toBeNull(); // back at the system theme (light): follows it, nothing stored
     await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
-    expect(await stored(page)).toBe("light");
+    expect(await stored(page)).toBeNull();
   });
 
   test("the icon changes with the theme: sun in light, moon in dark", async ({ page }) => {
@@ -351,6 +464,26 @@ test.describe("the whole page follows the toggle, not just the system", () => {
     });
     expect(v).toEqual({ paper: "#fff", surface: "#fff", rule: "#d3dcdb", scheme: "light" });
   });
+});
+
+test.describe("axe, following the system", () => {
+  for (const system of ["light", "dark"] as const) {
+    test(`WCAG 2.2 AA passes on / with nothing stored, ${system} system, and after pressing twice`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: system });
+      await page.goto("/", { waitUntil: "networkidle" });
+      const run = () =>
+        new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+          .analyze();
+      expect((await run()).violations).toEqual([]);
+      await toggle(page).click();
+      await toggle(page).click();
+      expect(await stored(page)).toBeNull();
+      expect((await run()).violations).toEqual([]);
+    });
+  }
 });
 
 test.describe("axe, with the theme chosen by the toggle", () => {
