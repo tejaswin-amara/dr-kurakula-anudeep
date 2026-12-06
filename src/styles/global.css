@@ -630,7 +630,14 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--s4) var(--s3);
   }
+  /* On a phone the lead tile (the combined count) spans the row, so the other two sit side by side */
+  .stat-list-lead > .stat:first-child {
+    grid-column: 1 / -1;
+  }
   @media (min-width: 48rem) {
+    .stat-list-lead > .stat:first-child {
+      grid-column: auto;
+    }
     .stat-list {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }

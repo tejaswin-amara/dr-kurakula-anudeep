@@ -19,7 +19,7 @@ import { paperStatTiles } from "../../lib/facts";
   <div class="wrap page">
     <section class="traced" aria-labelledby="output-heading">
       <h2 id="output-heading">Research output</h2>
-      <ul class="stat-list stat-list-3">
+      <ul class="stat-list stat-list-3 stat-list-lead">
         {paperStatTiles().map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
       </ul>
     </section>
