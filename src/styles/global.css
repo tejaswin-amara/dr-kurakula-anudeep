@@ -728,6 +728,7 @@
     height: 44px;
     background: var(--paper);
     padding: 2px;
+    z-index: 1; /* above the signal wire (.traced::after), which would otherwise paint across the icon */
   }
   .circuit-item :is(h2, h3) {
     font-size: var(--h3-thread);
