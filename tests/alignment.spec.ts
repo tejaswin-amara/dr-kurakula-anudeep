@@ -331,3 +331,22 @@ test.describe("tap targets and forced colours", () => {
     await ctx.close();
   });
 });
+
+test.describe("contact band pin", () => {
+  for (const width of [320, 390, 768, 1440]) {
+    test(`the pin's left edge lines up with the heading at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const edges = await page.evaluate(() => {
+        const pad = (
+          document.querySelector(".ct-pad") as SVGGraphicsElement
+        ).getBoundingClientRect();
+        const h2 = (
+          document.querySelector("#contact-heading") as HTMLElement
+        ).getBoundingClientRect();
+        return { pad: pad.left, h2: h2.left };
+      });
+      expect(Math.abs(edges.pad - edges.h2)).toBeLessThanOrEqual(2);
+    });
+  }
+});
