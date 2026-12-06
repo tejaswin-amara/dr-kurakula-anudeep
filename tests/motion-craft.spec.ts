@@ -205,3 +205,36 @@ test("print and forced colours: no hover decoration, no animation", async ({ pag
   );
   expect(anim).toBe(0);
 });
+
+test.describe("granted stamp spark burst", () => {
+  const spark = (page: import("@playwright/test").Page) =>
+    page
+      .locator(".stamp-granted")
+      .first()
+      .evaluate((e) => {
+        const s = getComputedStyle(e, "::before");
+        return { content: s.content, name: s.animationName, pe: s.pointerEvents };
+      });
+
+  test("plays once as a script-free pseudo-element when motion is allowed", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "webdriver", { get: () => false });
+    });
+    await page.goto("/publications");
+    await page
+      .locator(".stamp-granted")
+      .first()
+      .evaluate((e) => e.closest(".cert")?.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(300);
+    const s = await spark(page);
+    expect(s.name).toBe("stamp-spark");
+    expect(s.pe).toBe("none");
+  });
+
+  test("never appears under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/publications");
+    const s = await spark(page);
+    expect(s.name).not.toBe("stamp-spark");
+  });
+});

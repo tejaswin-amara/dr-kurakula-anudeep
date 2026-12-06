@@ -2589,6 +2589,29 @@ html.lenis body {
     .cert.rv-in .stamp-granted {
       animation: stamp-land var(--dur-scene) var(--ease-spring) 0.1s backwards;
     }
+    /* One spark burst as the stamp lands: eight dots in a single pseudo-element, scaled outward and faded.
+       No script, no image, finished after 0.7 s; the static page never shows it. */
+    .stamp-granted {
+      position: relative;
+    }
+    .cert.rv-in .stamp-granted::before {
+      content: "";
+      position: absolute;
+      inset: -1.1rem -1.4rem;
+      pointer-events: none;
+      background:
+        radial-gradient(circle, var(--amber-trace) 0 2px, transparent 2.5px) 50% 0 / 100% 100%
+        no-repeat,
+        radial-gradient(circle, var(--signal-trace) 0 2px, transparent 2.5px) 100% 50% / 100% 100%
+        no-repeat,
+        radial-gradient(circle, var(--amber-trace) 0 2px, transparent 2.5px) 50% 100% / 100% 100%
+        no-repeat,
+        radial-gradient(circle, var(--signal-trace) 0 2px, transparent 2.5px) 0 50% / 100% 100%
+        no-repeat;
+      background-size: 6px 6px;
+      transform-origin: center;
+      animation: stamp-spark 0.7s var(--ease-out) 0.35s both;
+    }
     .ref-copy.is-copied {
       animation: copy-pop var(--dur-slow) var(--ease-out);
     }
@@ -2758,6 +2781,16 @@ html.lenis body {
   @keyframes rule-draw {
     from {
       transform: scaleX(0);
+    }
+  }
+  @keyframes stamp-spark {
+    from {
+      opacity: 1;
+      transform: scale(0.35);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.25);
     }
   }
   @keyframes stamp-land {
