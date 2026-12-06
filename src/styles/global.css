@@ -1304,6 +1304,32 @@
   /* Page header on the instrument panel (interior pages) */
   .page-head {
     padding-block: var(--head-y-start) var(--head-y-end);
+    position: relative;
+  }
+  /* the scan line (scan.ts): added by script, so nothing here shows without it */
+  .scan-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 1px;
+    height: 100%;
+    background: #6fd3e0;
+    box-shadow: 0 0 10px 1px rgb(111 211 224 / 0.5);
+    pointer-events: none;
+  }
+  .scan-line::before {
+    content: "";
+    position: absolute;
+    right: 1px;
+    width: 64px;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgb(111 211 224 / 0.14));
+  }
+  @media print, (forced-colors: active) {
+    .scan-line {
+      display: none;
+    }
   }
   .page-head h1 {
     max-width: 52rem;
@@ -2085,27 +2111,9 @@ html.lenis body {
       opacity: 1;
     }
 
-    /* motion: scope panel. A single power-on sweep crosses the grid on load */
     main > .scope-panel:first-child {
       position: relative;
       isolation: isolate;
-    }
-    main > .scope-panel:first-child::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        linear-gradient(
-          to bottom,
-          transparent,
-          rgb(111 211 224 / 0.06) 85%,
-          rgb(150 235 245 / 0.3) calc(100% - 1px),
-          rgb(150 235 245 / 0.3)
-        )
-        0 -56px / 100% 56px no-repeat;
-      animation: scope-scan 0.9s cubic-bezier(0.4, 0, 0.3, 1) 0.1s both;
     }
 
     /* motion: monogram. The wire draws across the grid, then the node pops */
@@ -2883,11 +2891,6 @@ html.lenis body {
     }
     40% {
       stroke: var(--signal-trace);
-    }
-  }
-  @keyframes scope-scan {
-    to {
-      background-position: 0 calc(100% + 56px);
     }
   }
   @keyframes ping {

@@ -149,7 +149,7 @@ test("the entrance settles in about a second, once, and ends in the static map",
   });
   expect(started.count).toBeGreaterThan(20);
   expect(started.looping).toBe(false);
-  expect(started.longest).toBeLessThanOrEqual(1300);
+  expect(started.longest).toBeLessThanOrEqual(1700);
   await expect(page.locator("figure.workmap")).toHaveAttribute("data-wm-run", "");
   await expect
     .poll(

@@ -563,3 +563,11 @@ test.describe("patent stamp and footer wire", () => {
     expect(await wire("/publications")).not.toBe("none");
   });
 });
+
+test("the scan line never outlives its sweep, on any page", async ({ page }) => {
+  await realBrowser(page);
+  for (const path of PAGES) {
+    await page.goto(path);
+    await expect(page.locator(".scan-line")).toHaveCount(0, { timeout: 3000 });
+  }
+});

@@ -1,12 +1,13 @@
 // Site-wide motion, in one deferred module: the triggered reveals (inview.ts), the node flashes, the
 // probe count-up, the ground and contact pings, the "at a glance" figure flow, and Lenis smooth scroll.
 // There is no animation engine. Everything is CSS (global.css, diagrams-mini.css) plus the Web
-// Animations API for the one sequenced flow, and Lenis (about 14 KB) is the only library, loaded late.
+// Animations API for the one sequenced flow and the scan sweep (scan.ts), and Lenis (about 14 KB) is the only library, loaded late.
 //
 // Static first. Nothing here is needed to read a page: with no JavaScript, under reduced motion, in print
 // or in an automated browser (navigator.webdriver) every element is in its finished state and
 // `canMove()` is false. Hover and press feedback is plain CSS and does not come through here.
 import { reveal } from "./inview";
+import { initScan, releaseMap } from "./scan";
 
 /** True when this visitor should see motion at all. */
 function canMove(): boolean {
@@ -46,7 +47,11 @@ export function initMotion(): void {
   if (started) return;
   started = true;
   initSmoothScroll();
-  if (!canMove()) return;
+  if (!canMove()) {
+    releaseMap();
+    return;
+  }
+  initScan();
   for (const [selector, options] of REVEALS) reveal(selector, options);
   flashNodes();
   readProbes();
