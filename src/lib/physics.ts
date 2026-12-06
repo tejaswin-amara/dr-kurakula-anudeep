@@ -279,6 +279,13 @@ function letGo(b: Body | undefined): void {
 /** Keyboard focus: a small drop and tip that springs back, the same spring as the pointer. */
 function settle(el: HTMLElement): void {
   const b = bodyOf(el);
+  if (b.frame) {
+    // Already in motion (the pointer has just left it, say): keep its live position and nudge the speed, so
+    // the card never jumps to the start pose.
+    b.v[1] += 40;
+    b.v[2] += 14;
+    return;
+  }
   b.p = [0, 3.5, 1.4, 0];
   b.v = [0, 0, 0, 0];
   b.t = [0, 0, 0, 0];
@@ -286,8 +293,18 @@ function settle(el: HTMLElement): void {
 }
 
 function tilt(): void {
-  for (const el of $$<HTMLElement>(TILT)) el.classList.add("ph-tilt");
   let active: Body | undefined;
+  for (const el of $$<HTMLElement>(TILT)) {
+    el.classList.add("ph-tilt");
+    if (el.matches(".cert:hover")) {
+      // The chunk arrived while the pointer rests on a card: the CSS lift (2 px) stands down now, so the
+      // spring takes over from exactly that pose instead of dropping the card back to 0.
+      active = bodyOf(el);
+      active.p = [0, -2, 0, 0];
+      active.t = [0, -2, 0, 0];
+      write(active);
+    }
+  }
   addEventListener(
     "pointermove",
     (e) => {
