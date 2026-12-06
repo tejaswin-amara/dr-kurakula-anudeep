@@ -34,12 +34,14 @@ test("home stats show the author's paper counts", async ({ page }) => {
   await page.goto("/");
   const tile = (label: string) =>
     page.locator(".stat", { has: page.getByText(label, { exact: true }) });
+  await expect(tile("Papers in total")).toContainText("15");
+  await expect(tile("Papers in total")).toContainText("5 journal, 9 conference, 1 under review");
   const journals = tile("Journal papers");
   await expect(journals).toContainText("5");
   await expect(journals).toContainText("3 SCI, 2 UGC\u00a0CARE");
-  await expect(journals).toContainText("1 more under review");
   const conferences = tile("Conference papers");
   await expect(conferences).toContainText("9");
+  await expect(conferences).toContainText("Scopus indexed");
   await expect(conferences).toContainText("3 published, 6 accepted");
   await expect(tile("Indian patents")).toContainText("2");
   expect(published.length).toBe(8); // listed, published entries: 5 journals + 3 conference papers
@@ -69,4 +71,19 @@ test.describe("hidden papers never leak", () => {
       }
     });
   }
+});
+
+test("research page repeats the combined, journal and conference counts", async ({ page }) => {
+  await page.goto("/research");
+  const out = page.getByRole("region", { name: "Research output" });
+  await expect(out).toContainText("15");
+  await expect(out).toContainText("Journal papers");
+  await expect(out).toContainText("Scopus indexed");
+});
+
+test("home hero band shows the combined, journal and conference counts", async ({ page }) => {
+  await page.goto("/");
+  const band = page.locator(".hero-counts");
+  await expect(band).toContainText("15");
+  await expect(band).toContainText("Scopus indexed");
 });

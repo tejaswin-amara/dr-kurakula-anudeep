@@ -59,8 +59,8 @@ describe("credential line", () => {
 describe("home page source", () => {
   const home = read("src/pages/index.astro");
   it("takes the paper stats from paperCounts, not from the collection length", () => {
-    expect(home).toContain("paperCounts.journals");
-    expect(home).toContain("paperCounts.conferences");
+    expect(home).toContain("paperStatTiles()");
+    expect(read("src/lib/facts.ts")).toContain("c.journals + c.conferences + c.underReview");
     expect(home).not.toMatch(/getCollection\("publications"\)/);
   });
 });
