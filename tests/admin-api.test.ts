@@ -538,7 +538,16 @@ describe("hardening", () => {
     const weak = await hashPassword(PASSWORD, 1000);
     expect(await checkPassword(PASSWORD, weak)).toBe(false);
     expect(await checkPassword(PASSWORD, weak, { minIterations: 1000 })).toBe(true);
-    expect(await checkPassword(PASSWORD, "pbkdf2-sha256$100001$AAAA$AAAA")).toBe(false);
+    expect(await checkPassword(PASSWORD, "pbkdf2-sha256$1000001$AAAA$AAAA")).toBe(false);
+  });
+
+  it("makes new hashes with 600000 rounds and still accepts 100000", async () => {
+    const fresh = await hashPassword(PASSWORD);
+    expect(fresh.split("$")[1]).toBe("600000");
+    expect(await checkPassword(PASSWORD, fresh)).toBe(true);
+    expect(await checkPassword("wrong", fresh)).toBe(false);
+    const old = await hashPassword(PASSWORD, 100000);
+    expect(await checkPassword(PASSWORD, old)).toBe(true);
   });
 
   it("keeps cookie values that contain =", () => {

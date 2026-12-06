@@ -49,3 +49,36 @@ describe("home page source", () => {
     expect(home).not.toMatch(/getCollection\("publications"\)/);
   });
 });
+
+describe("figures typed into page prose stay equal to the data", () => {
+  const numbers = new Set<string>();
+  const collect = (v: unknown) => {
+    if (typeof v === "number") numbers.add(String(v));
+    else if (Array.isArray(v)) for (const x of v) collect(x);
+    else if (v && typeof v === "object") for (const x of Object.values(v)) collect(x);
+  };
+  collect(JSON.parse(read("src/data/results.json")));
+  numbers.add("100"); // ideal simulation, stated in the note under the efficiency bars
+  // Quoted in the supercapacitor state-of-charge note but not held in results.json. Not changed here: the
+  // owner has to confirm it against the thesis (docs/OPEN_ITEMS.md), then add it to results.json.
+  numbers.add("50");
+
+  it("hess-protection.astro quotes only percentages that results.json holds", () => {
+    const page = read("src/pages/research/hess-protection.astro");
+    const quoted = [...page.matchAll(/(\d+(?:\.\d+)?)\s?%/g)].map((m) => m[1]);
+    expect(quoted.length).toBeGreaterThan(0);
+    const unknown = quoted.filter((n) => !numbers.has(n));
+    expect(unknown, `percentages not in results.json: ${unknown.join(", ")}`).toEqual([]);
+  });
+
+  it("the written count of accepted papers matches the data", () => {
+    const words = ["zero", "one", "two", "three", "four", "five", "six"];
+    const word = words[paperCounts.accepted];
+    for (const f of ["src/pages/teaching.astro", "src/pages/research/embedded-iot.astro"]) {
+      const text = read(f);
+      expect(/\bfour\b/i.test(text), f).toBe(word === "four");
+    }
+    expect(JSON.parse(read("src/data/experience.json")).toString()).toBeTruthy();
+    expect(read("src/data/experience.json").includes("four accepted")).toBe(word === "four");
+  });
+});
