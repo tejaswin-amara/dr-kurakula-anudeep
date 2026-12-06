@@ -39,17 +39,17 @@ Rules: no layout shift (CLS stays 0); final state is the static SVG with no JS; 
 
 ## Phase S2: tools and references (only where they earn their place)
 
-| Candidate | Use | Decision |
-|---|---|---|
-| Context7 | Confirm WAAPI, `animation-timeline` and `scrollend` behaviour before coding | Use |
-| Playwright, axe, Lighthouse, Chrome DevTools MCP | Frame and INP traces of the sweep; regression tests | Use (already in repo) |
-| impeccable, taste-skill, emilkowalski/skills, ui-ux-pro-max | Design critique checklists for timing, easing and restraint | Use as review input, no runtime code |
-| Lenis | Already deferred and guarded | Keep |
-| Lightning CSS (via Astro/Vite `css.transformer`) | Smaller CSS | Measure; adopt only if it saves at least 5% and the one-stylesheet test still passes |
-| Satori | Build-time `og.png` that shows the chosen graph | Optional, dev dependency only |
-| GSAP, Motion, Anime.js, Three.js, tsParticles, ShaderGradient, Rive, Lottie | Scan or particle effects | Reject: ADR 0008, startup cost, and WebGL would hurt the "precise instrument" tone |
-| xyflow, tldraw, Excalidraw, Mermaid, D2 | Graph rendering | Reject: the custom SVG is read-only and ships no layout code |
-| Storybook, Style Dictionary, frameworks, UI kits | n/a | Reject: no problem to solve |
+| Candidate                                                                   | Use                                                                         | Decision                                                                             |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Context7                                                                    | Confirm WAAPI, `animation-timeline` and `scrollend` behaviour before coding | Use                                                                                  |
+| Playwright, axe, Lighthouse, Chrome DevTools MCP                            | Frame and INP traces of the sweep; regression tests                         | Use (already in repo)                                                                |
+| impeccable, taste-skill, emilkowalski/skills, ui-ux-pro-max                 | Design critique checklists for timing, easing and restraint                 | Use as review input, no runtime code                                                 |
+| Lenis                                                                       | Already deferred and guarded                                                | Keep                                                                                 |
+| Lightning CSS (via Astro/Vite `css.transformer`)                            | Smaller CSS                                                                 | Measure; adopt only if it saves at least 5% and the one-stylesheet test still passes |
+| Satori                                                                      | Build-time `og.png` that shows the chosen graph                             | Optional, dev dependency only                                                        |
+| GSAP, Motion, Anime.js, Three.js, tsParticles, ShaderGradient, Rive, Lottie | Scan or particle effects                                                    | Reject: ADR 0008, startup cost, and WebGL would hurt the "precise instrument" tone   |
+| xyflow, tldraw, Excalidraw, Mermaid, D2                                     | Graph rendering                                                             | Reject: the custom SVG is read-only and ships no layout code                         |
+| Storybook, Style Dictionary, frameworks, UI kits                            | n/a                                                                         | Reject: no problem to solve                                                          |
 
 ## Phase S3: verification and budgets
 

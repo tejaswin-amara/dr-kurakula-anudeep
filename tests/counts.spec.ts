@@ -30,16 +30,21 @@ const routes = [
   "/sitemap.xml",
 ];
 
-test("home stat counts published papers only, with accepted and under review in the detail", async ({
-  page,
-}) => {
+test("home stats show the author's paper counts", async ({ page }) => {
   await page.goto("/");
-  const tile = page.locator(".stat", { has: page.getByText("Published papers", { exact: true }) });
-  await expect(tile).toBeVisible();
-  await expect(tile).toContainText(String(published.length));
-  await expect(tile).toContainText(`${accepted.length} more accepted`);
-  await expect(tile).toContainText(`${underReview.length} under review`);
-  expect(published.length).toBe(8);
+  const tile = (label: string) =>
+    page.locator(".stat", { has: page.getByText(label, { exact: true }) });
+  const journals = tile("Journal papers");
+  await expect(journals).toContainText("5");
+  await expect(journals).toContainText("3 SCI, 2 UGC\u00a0CARE");
+  await expect(journals).toContainText("1 more under review");
+  const conferences = tile("Conference papers");
+  await expect(conferences).toContainText("9");
+  await expect(conferences).toContainText("3 published, 6 accepted");
+  await expect(tile("Indian patents")).toContainText("2");
+  expect(published.length).toBe(8); // listed, published entries: 5 journals + 3 conference papers
+  expect(accepted.length).toBeLessThanOrEqual(6); // entered accepted papers never exceed the declared 6
+  expect(underReview.length).toBe(1);
 });
 
 test("home credential line names the JRF post and DRDO-CARS, not a Research Associate", async ({

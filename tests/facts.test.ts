@@ -23,8 +23,22 @@ describe("paper counts", () => {
       publications.filter((p) => p.status === "under-review").length,
     );
   });
-  it("matches the verified figures: 8 published, 4 accepted, 1 under review", () => {
-    expect(paperCounts).toMatchObject({ published: 8, accepted: 4, underReview: 1 });
+  it("matches the author's figures: 5 journals (3 SCI, 2 UGC CARE), 9 conference papers (3 published, 6 accepted), 1 under review", () => {
+    expect(paperCounts).toMatchObject({
+      journals: 5,
+      journalsSci: 3,
+      journalsUgcCare: 2,
+      conferencesPublished: 3,
+      acceptedConferences: 6,
+      conferences: 9,
+      underReview: 1,
+    });
+    expect(paperCounts.journalsSci + paperCounts.journalsUgcCare).toBe(paperCounts.journals);
+    expect(paperCounts.journalsSci).toBe(paperCounts.declaredSci);
+    expect(paperCounts.journalsUgcCare).toBe(paperCounts.declaredUgcCare);
+  });
+  it("never has more accepted entries than the author's accepted count", () => {
+    expect(paperCounts.accepted).toBeLessThanOrEqual(paperCounts.acceptedConferences);
   });
   it("splits published papers into journals and conferences", () => {
     expect(paperCounts.journals).toBeGreaterThan(0);
@@ -44,8 +58,9 @@ describe("credential line", () => {
 
 describe("home page source", () => {
   const home = read("src/pages/index.astro");
-  it("takes the published-papers stat from paperCounts, not from the collection length", () => {
-    expect(home).toContain("paperCounts.published");
+  it("takes the paper stats from paperCounts, not from the collection length", () => {
+    expect(home).toContain("paperCounts.journals");
+    expect(home).toContain("paperCounts.conferences");
     expect(home).not.toMatch(/getCollection\("publications"\)/);
   });
 });

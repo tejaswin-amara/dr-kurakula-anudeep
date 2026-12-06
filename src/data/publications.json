@@ -13,7 +13,8 @@
     "bibtex": "@article{anudeep2026ajse,\n  author  = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {Designing an Intelligent Power Coordinate Controller for Hybrid Energy Storage Devices Using Machine Learning Algorithms in Electric Vehicle Application},\n  journal = {Arabian Journal for Science and Engineering},\n  year    = {2026},\n  doi     = {10.1007/s13369-026-11127-y},\n  volume = {51},\n  number = {8},\n  pages = {11689--11707}\n}",
     "volume": "51",
     "issue": "8",
-    "pages": "11689–11707"
+    "pages": "11689–11707",
+    "indexing": "SCI"
   },
   {
     "id": "wiley-est-2026-ddpg",
@@ -29,7 +30,8 @@
     "bibtex": "@article{anudeep2026energystorage,\n  author  = {Anudeep, Kurakula and Naveed, Muzaffar and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {Protection and Coordination Control Strategy Using Deep Deterministic Policy Gradient for Passive Hybrid Energy Storage Systems},\n  journal = {Energy Storage},\n  volume  = {8},\n  number  = {5},\n  year    = {2026},\n  doi     = {10.1002/est2.70436},\n  pages = {e70436}\n}",
     "volume": "8",
     "issue": "5",
-    "pages": "e70436"
+    "pages": "e70436",
+    "indexing": "SCI"
   },
   {
     "id": "wiley-ente-2026-review",
@@ -45,7 +47,8 @@
     "bibtex": "@article{anudeep2026energytech,\n  author  = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title   = {A Comprehensive Review on Hybrid Energy Storage for Effective Energy Management on Existing Topologies in Electric Vehicular Applications},\n  journal = {Energy Technology},\n  volume  = {14},\n  year    = {2026},\n  doi     = {10.1002/ente.70569},\n  number = {7},\n  pages = {e70569}\n}",
     "volume": "14",
     "issue": "7",
-    "pages": "e70569"
+    "pages": "e70569",
+    "indexing": "SCI"
   },
   {
     "id": "surrogate-rl-g2v-v2g-2026",
@@ -166,7 +169,8 @@
     "bibtex": "@article{anudeep2020irrigation,\n  author  = {Anudeep, Kurakula and Teja, Eskala Divya},\n  title   = {Designing a System for Intelligent Irrigation Monitoring for Smart Agriculture Using Raspberry Pi Processor, GSM},\n  journal = {International Journal of Research},\n  volume  = {7},\n  number  = {2},\n  pages   = {491--501},\n  year    = {2020}\n}",
     "volume": "7",
     "issue": "2",
-    "pages": "491–501"
+    "pages": "491–501",
+    "indexing": "UGC CARE"
   },
   {
     "id": "jes-2019-theft",
@@ -181,6 +185,7 @@
     "bibtex": "@article{anudeep2019theft,\n  author  = {Anudeep, Kurakula and Babu, G. Satish},\n  title   = {Vehicle Theft Detection System Based on Nordic Radio Frequency},\n  journal = {Journal of Engineering Sciences},\n  volume  = {10},\n  number  = {10},\n  pages   = {509--514},\n  year    = {2019}\n}",
     "volume": "10",
     "issue": "10",
-    "pages": "509–514"
+    "pages": "509–514",
+    "indexing": "UGC CARE"
   }
 ]
