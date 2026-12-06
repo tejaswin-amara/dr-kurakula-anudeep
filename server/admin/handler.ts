@@ -41,7 +41,7 @@ const LOGIN_MAX = 4096;
 const productionOnly = (env: AdminEnv) =>
   env.VERCEL_ENV === undefined || env.VERCEL_ENV === "production";
 
-const configured = (env: AdminEnv) =>
+const configured = (env: AdminEnv): env is AdminEnv & { SESSION_SECRET: string } =>
   productionOnly(env) &&
   Boolean(env.ADMIN_PASSWORD_HASH && env.GITHUB_TOKEN) &&
   typeof env.SESSION_SECRET === "string" &&
@@ -56,7 +56,11 @@ const isAdminPath = (pathname: string) => {
 };
 const isPagePath = (path: string) => path === "/admin" || path === "/api/admin/ui";
 
-async function login(request: Request, env: AdminEnv, deps: AdminDeps) {
+async function login(
+  request: Request,
+  env: AdminEnv & { SESSION_SECRET: string },
+  deps: AdminDeps,
+) {
   const verdict = (await deps.limitLogin?.(request)) ?? "ok";
   if (verdict === "unconfigured")
     return jsonResponse({ error: "Sign-in is unavailable: rate limiting is not configured" }, 503);
@@ -72,7 +76,7 @@ async function login(request: Request, env: AdminEnv, deps: AdminDeps) {
     headers: {
       ...baseHeaders,
       Location: "/admin",
-      "Set-Cookie": sessionCookie(await makeSession(env.SESSION_SECRET as string)),
+      "Set-Cookie": sessionCookie(await makeSession(env.SESSION_SECRET)),
     },
   });
 }
@@ -100,7 +104,7 @@ export async function handleAdmin(
       : jsonResponse({ error: "Admin is not set up yet" }, 503);
   }
   const authed = await sessionValid(
-    env.SESSION_SECRET as string,
+    env.SESSION_SECRET,
     readCookie(request.headers.get("cookie"), COOKIE),
   );
 

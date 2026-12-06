@@ -26,8 +26,11 @@ async function pbkdf2(password: string, salt: Uint8Array<ArrayBuffer>, iteration
   );
 }
 
+/** Upper bound on the work an attacker-supplied hash can demand. New hashes use 600000 (the OWASP figure for PBKDF2-SHA256); 100000 is still accepted. */
+const MAX_ITERATIONS = 1_000_000;
+
 /** Makes the value stored in ADMIN_PASSWORD_HASH: pbkdf2-sha256$iterations$salt$hash (base64). */
-export async function hashPassword(password: string, iterations = 100000) {
+export async function hashPassword(password: string, iterations = 600000) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   return `pbkdf2-sha256$${iterations}$${toB64(salt)}$${toB64(await pbkdf2(password, salt, iterations))}`;
 }
@@ -44,7 +47,7 @@ export async function checkPassword(
     scheme !== "pbkdf2-sha256" ||
     !Number.isInteger(n) ||
     n < minIterations ||
-    n > 100000 ||
+    n > MAX_ITERATIONS ||
     !salt ||
     !hash
   )

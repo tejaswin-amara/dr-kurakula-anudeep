@@ -24,9 +24,7 @@ const hilEfficiency = results.efficiencyProgression.find((d) =>
 const allPubs = await listedPublications();
 const published = sortPublicationsDesc(allPubs.filter((p) => p.status === "published"));
 const recent = published.slice(0, 4);
-const accepted = allPubs.filter((p) => p.status === "accepted");
 const patents = (await getCollection("patents")).map((entry) => entry.data);
-const underReview = allPubs.filter((p) => p.status === "under-review");
 const granted = patents.filter((p) => p.status === "granted");
 const awards = profile.recognition.filter((r) => r.kind === "award");
 const grant = profile.recognition.find((r) => r.kind === "grant");
