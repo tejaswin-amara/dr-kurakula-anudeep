@@ -67,7 +67,7 @@
   }
   .wm-scope {
     opacity: 0;
-    transition: opacity 0.15s linear;
+    transition: opacity var(--dur-fast) var(--ease-out);
   }
   .wm-scope[data-on] {
     opacity: 1;
@@ -339,25 +339,25 @@
   @media (prefers-reduced-motion: no-preference) {
     /* Lit and dimmed items ease in and out in 180 ms */
     .wm-node {
-      transition: opacity 0.18s var(--ease-out, ease-out);
+      transition: opacity var(--dur-fast) var(--ease-out);
     }
     .wm-edge {
       transition:
-        stroke 0.18s var(--ease-out, ease-out),
-        stroke-width 0.18s var(--ease-out, ease-out),
-        opacity 0.18s var(--ease-out, ease-out);
+        stroke var(--dur-fast) var(--ease-out),
+        stroke-width var(--dur-fast) var(--ease-out),
+        opacity var(--dur-fast) var(--ease-out);
     }
     .wm-dot {
-      transition: transform 0.18s var(--ease-out, ease-out);
+      transition: transform var(--dur-fast) var(--ease-out);
     }
     :is(.wm-halo, .wm-core, .wm-ring) {
-      transition: opacity 0.18s var(--ease-out, ease-out);
+      transition: opacity var(--dur-fast) var(--ease-out);
     }
     /* Pointing at a node: the ring breathes once, and a bright dash travels each lit wire toward it,
        three passes at most, so the trace feels alive and then rests */
     .wm-node.src .wm-ring {
       transform-origin: 0 0;
-      animation: breathe 0.9s var(--ease-out, ease-out) both;
+      animation: breathe 0.9s var(--ease-out) both;
     }
     .workmap svg[data-focus] .wm-pulse.on {
       stroke: #fff;

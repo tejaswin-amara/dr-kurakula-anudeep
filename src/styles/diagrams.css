@@ -205,14 +205,14 @@
     }
     .pfig.rv-in .nd,
     .pfig.rv-in .arr {
-      animation: pd-in 0.3s var(--ease-out) backwards;
+      animation: pd-in var(--dur-base) var(--ease-out) backwards;
       animation-delay: calc(var(--i, 0) * 45ms);
-      animation-delay: calc(sqrt(var(--i, 0)) * 150ms);
+      animation-delay: calc(sqrt(var(--i, 0)) * var(--stagger));
     }
     .pfig.rv-in .pulse {
-      animation: pd-run 0.45s var(--ease-out) both;
+      animation: pd-run var(--dur-slow) var(--ease-out) both;
       animation-delay: calc(var(--i, 0) * 45ms + 0.25s);
-      animation-delay: calc(sqrt(var(--i, 0)) * 150ms + 0.25s);
+      animation-delay: calc(sqrt(var(--i, 0)) * var(--stagger) + 0.25s);
     }
     @keyframes pd-in {
       from {
