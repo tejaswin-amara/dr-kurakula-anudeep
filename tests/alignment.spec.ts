@@ -263,3 +263,30 @@ test("equation 4.11 shows a scroll cue on phones", async ({ page }) => {
   expect(info.overflows).toBe(true);
   expect(info.bg).toContain("linear-gradient");
 });
+
+test.describe("circuit symbols sit above the signal wire", () => {
+  for (const [name, width] of [
+    ["desktop", 1440],
+    ["phone", 390],
+  ] as const) {
+    test(`/research: the wire does not paint over any symbol (${name})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/research");
+      const symbols = page.locator(".circuit-item > .symbol");
+      const count = await symbols.count();
+      expect(count).toBeGreaterThan(0);
+      for (let i = 0; i < count; i++) {
+        await symbols.nth(i).scrollIntoViewIfNeeded();
+        // The top element at the symbol's centre must be the symbol itself, not the .traced wire pseudo-element.
+        const covered = await symbols.nth(i).evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !(top === el || el.contains(top));
+        });
+        expect(covered, `symbol ${i} is covered`).toBe(false);
+        const z = await symbols.nth(i).evaluate((el) => getComputedStyle(el).zIndex);
+        expect(z).not.toBe("auto");
+      }
+    });
+  }
+});
