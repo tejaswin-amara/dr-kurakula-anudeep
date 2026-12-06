@@ -214,6 +214,54 @@
   }
 }
 
+/* Forced colours: the panel becomes Canvas, so the pale tints would vanish. Wires, dots and labels map to system colours;
+   the four kinds stay apart by shape and fill (thread: filled core, method: ring, paper: solid dot, patent: diamond). */
+@layer components {
+  @media (forced-colors: active) {
+    .wm-edge {
+      stroke: GrayText;
+    }
+    .wm-edge.wm-spine {
+      stroke: Highlight;
+    }
+    .wm-dot {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+    .k-paper .wm-dot,
+    .k-patent .wm-dot {
+      fill: CanvasText;
+      stroke: none;
+    }
+    .k-patent .wm-dot {
+      fill: Highlight;
+    }
+    .wm-halo {
+      fill: none;
+    }
+    .wm-core {
+      fill: Highlight;
+    }
+    .wm-label {
+      fill: CanvasText;
+      stroke: Canvas;
+    }
+    .wm-key {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+    }
+    .wm-key.k-thread {
+      background: Highlight;
+    }
+    .wm-key.k-paper {
+      background: CanvasText;
+    }
+    .wm-key.k-patent {
+      background: Highlight;
+    }
+  }
+}
+
 @layer motion {
   /* The entrance is played by script (WorkGraph.astro): one settle of about 1.2 s, once, when the map is
      first in view. Until the script has built it the map is held back so it never flashes in finished and

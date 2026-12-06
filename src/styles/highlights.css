@@ -97,6 +97,9 @@
     margin-top: auto;
     padding-top: var(--s2);
     font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px; /* tap target; the padding-top above counts toward it */
   }
 
   /* About: timeline entries for the featured roles. */
