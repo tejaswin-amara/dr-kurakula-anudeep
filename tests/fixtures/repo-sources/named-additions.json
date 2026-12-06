@@ -1,0 +1,18 @@
+{
+  "source": "Repositories named in the owner mission prompt or earlier requests that appear in neither source collection",
+  "entries": [
+    {
+      "repo": "microsoft/playwright-mcp"
+    },
+    {
+      "repo": "cloudflare/skills"
+    },
+    {
+      "repo": "dickwu/apple-design-skill"
+    },
+    {
+      "repo": "greensock/gsap"
+    }
+  ],
+  "note": "greensock/gsap is the lowercase spelling the prompt used for catalogue entry greensock/GSAP (same GitHub repository); it is kept as an explicit alias row."
+}

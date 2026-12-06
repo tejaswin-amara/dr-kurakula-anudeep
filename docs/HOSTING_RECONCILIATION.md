@@ -59,3 +59,31 @@ Pick one; the repository already implements option A.
 - `astro.config.mjs` `site` is `https://dr-kurakula-anudeep.vercel.app`; `tests/audit.test.ts` rejects a `workers.dev` address in source.
 - `vercel.json` defines the security headers, `trailingSlash: false`, three 301 redirects and turns off Vercel's own production deploy from Git.
 - `dist/` built from `main` has canonical, `og:url`, sitemap and `og:image` on the `vercel.app` origin, with a 1200 by 630 image.
+
+## The Cloudflare check on PR #71
+
+- The check run is **Workers Builds: dr-kurakula-anudeep** (app `cloudflare-workers-and-pages`), conclusion `failure`; the Cloudflare bot comment on the PR reads "Failed" and "Not deployed". The check summary on GitHub carries only a build link; the build log is in the Cloudflare dashboard, which is not reachable from here, so the `previews` configuration message reported earlier is **not independently confirmed** in this session.
+- It is **not blocking**: `main` has no branch protection (the API answers 404) and the repository lists no rulesets, so no check is required to merge. The checks that matter (`verify`, `analyze`, CodeQL, `review`) are separate and are not Cloudflare's.
+- It is **not an application defect**: the same commit builds with `npm run build`, passes the unit and Playwright suites, and the Vercel preview check is green. The Worker was removed from the repository by ADR 0007 (no `wrangler.jsonc`), so Cloudflare's pull-request preview integration has nothing to configure.
+- Correct resolution: the owner disconnects Workers Builds in the Cloudflare dashboard (step 3 above). Restoring `wrangler.jsonc` to quiet it would bring back a second production host and is the wrong fix. Nothing was changed.
+
+## Vercel readiness, checked against the repository
+
+| Requirement (ADR 0007)                                  | Result                                                                                                                 |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Canonical, `og:url`, JSON-LD `url` on the Vercel origin | yes, on `/` (and `tests/audit.test.ts`, `tests/seo.test.ts` pass)                                                      |
+| Sitemap                                                 | 11 URLs, all on the Vercel origin, no `/admin`                                                                         |
+| Stray hosts in built HTML, XML, robots, `llms.txt`      | none (`workers.dev`, other `vercel.app`, `pages.dev`)                                                                  |
+| Redirects                                               | three 301s in `vercel.json` (`/mentorship`, `/group` to `/teaching`; `/experience` to `/about`)                        |
+| Security headers                                        | `vercel.json` sets them for `/(.*)`, immutable cache for `/_astro/*`, `no-store` and `noindex` for `/admin` and `/api` |
+| Production-only secrets                                 | the checklist marks them Production only and Sensitive; admin answers 503 outside Production                           |
+| Admin fails closed                                      | `tests/admin-api.test.ts` "fails closed (503) when the rate limiter is not configured or unreachable" passes           |
+| CI deploy gate                                          | `deploy-vercel` runs only when `vars.VERCEL_CI_DEPLOY == 'true'`; `git.deploymentEnabled.main` is `false`              |
+
+Not verifiable until the first production deploy (as ADR 0007 already says): `.ts` import specifiers on Vercel's runtime, the header CSP on function responses, the Upstash connection and the CI deploy itself.
+
+## Other items re-checked on 6 Dec 2026
+
+- The remote branches `feat/fix-x` and `feat/fix-y` no longer exist (`gh api` lists only `main` and the PR branch), so nothing is left to delete.
+- GitHub Pages is still enabled (Pages builds run on every push; the Pages URL answers 404). It is unused. It was not disabled; that needs the owner.
+- Hidden student papers: none of the four titles appears in any built HTML, XML, TXT, JSON or BibTeX file.

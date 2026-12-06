@@ -21,9 +21,20 @@ Nothing here is an instruction to install anything. Dispositions follow the miss
 
 | Status | Rows |
 | --- | ---: |
-| - | 846 |
+| - | 848 |
 | in use | 41 |
-| candidate | 12 |
+| candidate | 10 |
+
+## What the columns claim
+
+| Level | What was done | Rows |
+| --- | --- | --- |
+| Inventory retention | Every source entry is present with its original owner/repo and origin. Guarded by `tests/repo-disposition.test.ts` against frozen copies of the sources in `tests/fixtures/repo-sources/`. | all |
+| Preliminary classification | Disposition from the architecture, ADRs, guardrails and owner decisions, usually by category and purpose text. Not a security or licence audit. | all |
+| Individual technical evaluation | Read for fit, with the repo files and tests it would touch. | the `in use` rows, the `candidate` rows and the `requires owner decision` rows |
+| Adoption | Present in `package.json`, CI or the repo toolchain today. | the `in use` rows (the agent tools among them are used by the agent, not by the site) |
+
+No repository was licence-checked, advisory-checked or security-audited individually, except by the project gates that already run (`npm audit`, CodeQL, gitleaks in CI, dependency-review).
 
 ## Method
 
@@ -43,12 +54,10 @@ Nothing here is an instruction to install anything. Dispositions follow the miss
 | [suzuki-shunsuke/ghalint](https://github.com/suzuki-shunsuke/ghalint) | directly applicable | CI pin and policy check; Actions are already SHA-pinned by Renovate, so this verifies it. |
 | [suzuki-shunsuke/pinact](https://github.com/suzuki-shunsuke/pinact) | directly applicable | CI pin and policy check; Actions are already SHA-pinned by Renovate, so this verifies it. |
 | [DavidAnson/markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) | reference only | Docs are formatted by Biome only for JSON and CSS; markdownlint is optional for docs/. |
-| [streetsidesoftware/cspell](https://github.com/streetsidesoftware/cspell) | reference only | Spelling of content and docs; typos is the lowest-noise option; academic names need an allowlist, so the owner picks. |
 | [sigstore/gitsign](https://github.com/sigstore/gitsign) | requires owner decision | Commit signing is an owner key-management choice. |
 | [louislam/uptime-kuma](https://github.com/louislam/uptime-kuma) | requires owner decision | External uptime monitoring of the live host; depends on the host decision (docs/HOSTING_RECONCILIATION.md). |
 | [TwiN/gatus](https://github.com/TwiN/gatus) | requires owner decision | External uptime monitoring of the live host; depends on the host decision (docs/HOSTING_RECONCILIATION.md). |
-| [codespell-project/codespell](https://github.com/codespell-project/codespell) | reference only | Spelling of content and docs; typos is the lowest-noise option; academic names need an allowlist, so the owner picks. |
-| [crate-ci/typos](https://github.com/crate-ci/typos) | reference only | Spelling of content and docs; typos is the lowest-noise option; academic names need an allowlist, so the owner picks. |
+| [crate-ci/typos](https://github.com/crate-ci/typos) | reference only | Spell check of content and docs as one Rust binary with low noise; academic names need an allowlist, so the owner decides. |
 | [rhysd/actionlint](https://github.com/rhysd/actionlint) | directly applicable | Lints and security-checks the four workflows; agent-side, no runtime dependency; binary not installed in this container. |
 | [stylelint/stylelint](https://github.com/stylelint/stylelint) | reference only | Biome lints CSS; stylelint would add property-order and a11y plugins. Candidate only if CSS regressions recur. |
 | [zizmorcore/zizmor](https://github.com/zizmorcore/zizmor) | directly applicable | Lints and security-checks the four workflows; agent-side, no runtime dependency; binary not installed in this container. |
@@ -196,7 +205,7 @@ Adoption gate for the `candidate` rows: each is a dev-time binary or npm devDepe
 | --- | --- | --- | --- | --- | --- |
 | [actions/attest-build-provenance](https://github.com/actions/attest-build-provenance) | B: added by pipeline | action | not needed | - | No distributed build artifact; Vercel builds the site. |
 | [actions/dependency-review-action](https://github.com/actions/dependency-review-action) | B: added by pipeline | action | directly applicable | in use | .github/workflows/dependency-review.yml. |
-| [actions/starter-workflows](https://github.com/actions/starter-workflows) | B: source docs | spec | reference only | - | Templates only. |
+| [actions/starter-workflows](https://github.com/actions/starter-workflows) | B: source docs | spec | reference only | - | Workflow templates; the four workflows here are hand-tuned and SHA-pinned. |
 | [anthropics/claude-code-action](https://github.com/anthropics/claude-code-action) | B: added by pipeline | action | requires owner decision | - | Would add an AI reviewer with repo secrets to CI. |
 | [anthropics/claude-code-security-review](https://github.com/anthropics/claude-code-security-review) | B: added by pipeline | action | requires owner decision | - | Would add an AI reviewer with repo secrets to CI. |
 | [axodotdev/cargo-dist](https://github.com/axodotdev/cargo-dist) | B: added by pipeline | cli | not needed | - | Release or monorepo automation; the site is a single package deployed from main. |
@@ -380,7 +389,7 @@ Adoption gate for the `candidate` rows: each is a dev-time binary or npm devDepe
 | [scalar/scalar](https://github.com/scalar/scalar) | B: added by pipeline | lib | not needed | - | Docs-site generators and API reference tools; the repo documents in Markdown and ADRs. |
 | [sphinx-doc/sphinx](https://github.com/sphinx-doc/sphinx) | B: added by pipeline | cli | not needed | - | Docs-site generators and API reference tools; the repo documents in Markdown and ADRs. |
 | [squidfunk/mkdocs-material](https://github.com/squidfunk/mkdocs-material) | B: added by pipeline | lib | not needed | - | Docs-site generators and API reference tools; the repo documents in Markdown and ADRs. |
-| [streetsidesoftware/cspell](https://github.com/streetsidesoftware/cspell) | B: source docs | cli | reference only | candidate | Spelling of content and docs; typos is the lowest-noise option; academic names need an allowlist, so the owner picks. |
+| [streetsidesoftware/cspell](https://github.com/streetsidesoftware/cspell) | B: source docs | cli | reference only | - | Alternative spell checker (npm, dictionary-heavy); typos is preferred if the owner wants one, so this is not a candidate. |
 | [swagger-api/swagger-ui](https://github.com/swagger-api/swagger-ui) | B: added by pipeline | lib | not needed | - | Docs-site generators and API reference tools; the repo documents in Markdown and ADRs. |
 | [tcort/markdown-link-check](https://github.com/tcort/markdown-link-check) | B: added by pipeline | cli | reference only | - | Duplicates a tool already in the gate; a second one adds noise without new coverage. linkinator is in use. |
 | [textlint/textlint](https://github.com/textlint/textlint) | B: added by pipeline | cli | reference only | - | AGENTS.md demands a plain voice; a prose linter could enforce it, but the rule set needs the owner. |
@@ -645,7 +654,7 @@ Adoption gate for the `candidate` rows: each is a dev-time binary or npm devDepe
 | [opensearch-project/OpenSearch](https://github.com/opensearch-project/OpenSearch) | B: source docs | service | not needed | - | Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin). |
 | [ory/kratos](https://github.com/ory/kratos) | B: added by pipeline | service | incompatible | - | Admin uses a single password with scrypt and signed sessions by design (docs/STRIDE.md); a user system would widen the boundary. |
 | [prometheus-community/postgres_exporter](https://github.com/prometheus-community/postgres_exporter) | B: added by pipeline | service | not needed | - | Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin). |
-| [prometheus-community/pyrra](https://github.com/prometheus-community/pyrra) | B: added by pipeline | service | not needed | - | No Prometheus. |
+| [prometheus-community/pyrra](https://github.com/prometheus-community/pyrra) | B: added by pipeline | service | not needed | - | No Prometheus or metrics stack; static hosting has no scrape target. |
 | [prometheus/alertmanager](https://github.com/prometheus/alertmanager) | B: added by pipeline | service | not needed | - | Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin). |
 | [prometheus/blackbox_exporter](https://github.com/prometheus/blackbox_exporter) | B: added by pipeline | service | not needed | - | Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin). |
 | [prometheus/node_exporter](https://github.com/prometheus/node_exporter) | B: added by pipeline | service | not needed | - | Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin). |
@@ -653,7 +662,7 @@ Adoption gate for the `candidate` rows: each is a dev-time binary or npm devDepe
 | [rabbitmq/rabbitmq-server](https://github.com/rabbitmq/rabbitmq-server) | B: added by pipeline | service | not needed | - | Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin). |
 | [renovatebot/renovate](https://github.com/renovatebot/renovate) | B: source docs | service | directly applicable | in use | renovate.json with pinGitHubActionDigests. |
 | [SigNoz/signoz](https://github.com/SigNoz/signoz) | B: added by pipeline | service | not needed | - | Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin). |
-| [slok/sloth](https://github.com/slok/sloth) | B: source docs | cli | not needed | - | No Prometheus. |
+| [slok/sloth](https://github.com/slok/sloth) | B: source docs | cli | not needed | - | No Prometheus or metrics stack; static hosting has no scrape target. |
 | [taskforcesh/bullmq](https://github.com/taskforcesh/bullmq) | B: source docs | lib | not needed | - | Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin). |
 | [temporalio/temporal](https://github.com/temporalio/temporal) | B: source docs | service | not needed | - | Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin). |
 | [thanos-io/thanos](https://github.com/thanos-io/thanos) | B: added by pipeline | service | not needed | - | Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin). |
@@ -701,9 +710,9 @@ Adoption gate for the `candidate` rows: each is a dev-time binary or npm devDepe
 | [ast-grep/ast-grep](https://github.com/ast-grep/ast-grep) | B: source docs | cli | reference only | - | Structural codemods; none needed. |
 | [astral-sh/ruff](https://github.com/astral-sh/ruff) | B: source docs | cli | not needed | - | Targets another language or runtime (Python, Go, Rust, JVM, C/C++, Swift/Kotlin); the repo is TypeScript and Astro only. |
 | [biomejs/biome](https://github.com/biomejs/biome) | B: source docs; A: layer 18 | cli | directly applicable | in use | Single lint and format tool (npm run lint, lefthook). |
-| [codespell-project/codespell](https://github.com/codespell-project/codespell) | B: added by pipeline | cli | reference only | candidate | Spelling of content and docs; typos is the lowest-noise option; academic names need an allowlist, so the owner picks. |
+| [codespell-project/codespell](https://github.com/codespell-project/codespell) | B: added by pipeline | cli | reference only | - | Alternative spell checker (Python); typos is preferred if the owner wants one, so this is not a candidate. |
 | [comby-tools/comby](https://github.com/comby-tools/comby) | B: source docs | cli | reference only | - | Structural codemods; none needed. |
-| [crate-ci/typos](https://github.com/crate-ci/typos) | B: source docs | cli | reference only | candidate | Spelling of content and docs; typos is the lowest-noise option; academic names need an allowlist, so the owner picks. |
+| [crate-ci/typos](https://github.com/crate-ci/typos) | B: source docs | cli | reference only | candidate | Spell check of content and docs as one Rust binary with low noise; academic names need an allowlist, so the owner decides. |
 | [depcheck/depcheck](https://github.com/depcheck/depcheck) | B: added by pipeline | cli | not needed | - | Duplicates a tool already in the gate; a second one adds noise without new coverage. knip covers it. |
 | [eslint/eslint](https://github.com/eslint/eslint) | B: added by pipeline | cli | incompatible | - | Biome is the single lint and format tool; a second toolchain would conflict. |
 | [est31/cargo-udeps](https://github.com/est31/cargo-udeps) | B: added by pipeline | cli | not needed | - | Targets another language or runtime (Python, Go, Rust, JVM, C/C++, Swift/Kotlin); the repo is TypeScript and Astro only. |
@@ -885,7 +894,7 @@ Adoption gate for the `candidate` rows: each is a dev-time binary or npm devDepe
 | [cloudflare/vinext](https://github.com/cloudflare/vinext) | A: layer 1 | - | incompatible | - | Next.js-compatible runtime; the site is Astro. |
 | [lit/lit](https://github.com/lit/lit) | A: layer 1 | - | not needed | - | No custom elements needed. |
 | [nuxt/nuxt](https://github.com/nuxt/nuxt) | A: layer 1 | - | incompatible | - | Replaces or duplicates Astro; AGENTS.md guardrail 1. |
-| [QwikDev/qwik](https://github.com/QwikDev/qwik) | A: layer 1 | - | incompatible | - | Replaces Astro. |
+| [QwikDev/qwik](https://github.com/QwikDev/qwik) | A: layer 1 | - | incompatible | - | A different meta-framework; it would replace Astro (ADR 0001). |
 | [remix-run/react-router](https://github.com/remix-run/react-router) | A: layer 1; B: added by pipeline; A: layer 1 | - | incompatible | - | Replaces Astro; AGENTS.md guardrail 1. |
 | [solidjs/solid-start](https://github.com/solidjs/solid-start) | A: layer 1 | - | incompatible | - | Replaces or duplicates Astro; AGENTS.md guardrail 1. |
 | [sveltejs/kit](https://github.com/sveltejs/kit) | A: layer 1 | - | incompatible | - | Replaces or duplicates Astro; AGENTS.md guardrail 1. |
@@ -931,7 +940,7 @@ Adoption gate for the `candidate` rows: each is a dev-time binary or npm devDepe
 | [google-labs-code/design.md](https://github.com/google-labs-code/design.md) | A: layer 4 | - | directly applicable | in use | DESIGN.md is the design source of truth. |
 | [manalkaff/opendesign](https://github.com/manalkaff/opendesign) | A: layer 4 | - | reference only | - | Design-system method or canvas; DESIGN.md is the contract. |
 | [nexu-io/open-design](https://github.com/nexu-io/open-design) | A: layer 4 | - | reference only | - | Design-system method or canvas; DESIGN.md is the contract. |
-| [onlook-dev/onlook](https://github.com/onlook-dev/onlook) | A: layer 4 | - | incompatible | - | React visual editor. |
+| [onlook-dev/onlook](https://github.com/onlook-dev/onlook) | A: layer 4 | - | incompatible | - | React-based visual editor; the site has no React. |
 | [penpot/penpot](https://github.com/penpot/penpot) | A: layer 4 | - | reference only | - | Design tool; no Figma-like workflow in the repo. |
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | A: layer 4 | - | reference only | - | Design-system method or canvas; DESIGN.md is the contract. |
 
@@ -990,12 +999,12 @@ Adoption gate for the `candidate` rows: each is a dev-time binary or npm devDepe
 | [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) | A: layer 8; B: source docs; A: layer 8 | - | incompatible | - | React-only; the site ships no React (ADR 0008). Ideas were ported as CSS (docs/MOTION_PLAN.md). |
 | [educlopez/smoothui](https://github.com/educlopez/smoothui) | A: layer 8 | - | incompatible | - | React-only; the site ships no React (ADR 0008). Ideas were ported as CSS (docs/MOTION_PLAN.md). |
 | [emilkowalski/skills](https://github.com/emilkowalski/skills) | A: layer 8 | - | directly applicable | in use | apple-design skill applied; method only. |
-| [formkit/auto-animate](https://github.com/formkit/auto-animate) | A: layer 8; B: added by pipeline; A: layer 8 | - | not needed | - | No list mutations. |
-| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | A: layer 8 | - | not needed | - | Video tooling. |
+| [formkit/auto-animate](https://github.com/formkit/auto-animate) | A: layer 8; B: added by pipeline; A: layer 8 | - | not needed | - | No dynamic list or layout mutations on a static site. |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | A: layer 8 | - | not needed | - | Video generation tooling; the site has no video. |
 | [ibelick/motion-primitives](https://github.com/ibelick/motion-primitives) | A: layer 8 | - | incompatible | - | React-only; the site ships no React (ADR 0008). Ideas were ported as CSS (docs/MOTION_PLAN.md). |
 | [imskyleen/animate-ui](https://github.com/imskyleen/animate-ui) | A: layer 8 | - | incompatible | - | React-only; the site ships no React (ADR 0008). Ideas were ported as CSS (docs/MOTION_PLAN.md). |
 | [juliangarnier/anime](https://github.com/juliangarnier/anime) | A: layer 8; B: added by pipeline; A: layer 8 | - | not needed | - | Measured; rejected (docs/MOTION_LIBS_MEASURED.md). |
-| [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | A: layer 8 | - | not needed | - | Video tooling. |
+| [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | A: layer 8 | - | not needed | - | Video generation tooling; the site has no video. |
 | [magicuidesign/magicui](https://github.com/magicuidesign/magicui) | A: layer 8 | - | incompatible | - | React-only; the site ships no React (ADR 0008). Ideas were ported as CSS (docs/MOTION_PLAN.md). |
 | [motiondivision/motion](https://github.com/motiondivision/motion) | A: layer 8; B: source docs; A: layer 8 | - | directly applicable | in use | motion-dom spring only (ADR 0012). |
 | [mrdoob/three.js](https://github.com/mrdoob/three.js) | A: layer 8; B: source docs; A: layer 8 | - | incompatible | - | Decorative WebGL is prohibited by the mission and by DESIGN.md; React renderers also forbidden. |
@@ -1129,7 +1138,7 @@ Adoption gate for the `candidate` rows: each is a dev-time binary or npm devDepe
 | [copilotkit/copilotkit](https://github.com/copilotkit/copilotkit) | A: layer 16 | - | not needed | - | No agentic or chat UI. |
 | [ibelick/prompt-kit](https://github.com/ibelick/prompt-kit) | A: layer 16 | - | not needed | - | No agentic or chat UI. |
 | [vercel-labs/json-render](https://github.com/vercel-labs/json-render) | A: layer 16 | - | not needed | - | No agentic or chat UI. |
-| [vercel/ai](https://github.com/vercel/ai) | A: layer 16; B: source docs; A: layer 16 | - | not needed | - | No AI feature. |
+| [vercel/ai](https://github.com/vercel/ai) | A: layer 16; B: source docs; A: layer 16 | - | not needed | - | The site has no AI feature, so an AI SDK would be dead weight. |
 
 ### A/17 Cross-Platform Shells (Desktop, Mobile, PWA &  (8)
 
@@ -1181,7 +1190,7 @@ Adoption gate for the `candidate` rows: each is a dev-time binary or npm devDepe
 
 | Repository | Origin | Kind | Disposition | Status | Reason |
 | --- | --- | --- | --- | --- | --- |
-| [cloudflare/skills](https://github.com/cloudflare/skills) | mission prompt | - | reference only | - | Named in the mission; agent skills for Cloudflare. Cloudflare is the unresolved second host; read only for the hosting reconciliation. |
-| [dickwu/apple-design-skill](https://github.com/dickwu/apple-design-skill) | mission prompt | - | directly applicable | in use | Named in an earlier owner request; the HIG five-lens review was run (docs/APPLE_HIG_REVIEW.md); method only. |
-| [greensock/gsap](https://github.com/greensock/gsap) | mission prompt | - | not needed | - | Named in the mission (spelling of GSAP in the CSV); removed by ADR 0008. |
-| [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) | mission prompt | - | reference only | - | Named in the mission; agent-side browser control. Playwright itself is the dependency. |
+| [cloudflare/skills](https://github.com/cloudflare/skills) | mission prompt (addition, not in A or B) | - | reference only | - | Named in the mission; agent skills for Cloudflare. Cloudflare is the unresolved second host; read only for the hosting reconciliation. |
+| [dickwu/apple-design-skill](https://github.com/dickwu/apple-design-skill) | mission prompt (addition, not in A or B) | - | directly applicable | in use | Named in an earlier owner request; the HIG five-lens review was run (docs/APPLE_HIG_REVIEW.md); method only. |
+| [greensock/gsap](https://github.com/greensock/gsap) | mission prompt (addition, not in A or B; alias of B greensock/GSAP) | - | not needed | - | Named in the mission (spelling of GSAP in the CSV); removed by ADR 0008. |
+| [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) | mission prompt (addition, not in A or B) | - | reference only | - | Named in the mission; agent-side browser control. Playwright itself is the dependency. |

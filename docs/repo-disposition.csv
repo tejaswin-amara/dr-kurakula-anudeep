@@ -109,7 +109,7 @@ spring-projects/spring-boot,https://github.com/spring-projects/spring-boot,B: so
 spring-projects/spring-security,https://github.com/spring-projects/spring-security,B: source docs,B/backend,lib,incompatible,-,AGENTS.md guardrail 1: no runtime API framework; admin runs as three Vercel Functions.
 actions/attest-build-provenance,https://github.com/actions/attest-build-provenance,B: added by pipeline,B/ci,action,not needed,-,No distributed build artifact; Vercel builds the site.
 actions/dependency-review-action,https://github.com/actions/dependency-review-action,B: added by pipeline,B/ci,action,directly applicable,in use,.github/workflows/dependency-review.yml.
-actions/starter-workflows,https://github.com/actions/starter-workflows,B: source docs,B/ci,spec,reference only,-,Templates only.
+actions/starter-workflows,https://github.com/actions/starter-workflows,B: source docs,B/ci,spec,reference only,-,Workflow templates; the four workflows here are hand-tuned and SHA-pinned.
 anthropics/claude-code-action,https://github.com/anthropics/claude-code-action,B: added by pipeline,B/ci,action,requires owner decision,-,Would add an AI reviewer with repo secrets to CI.
 anthropics/claude-code-security-review,https://github.com/anthropics/claude-code-security-review,B: added by pipeline,B/ci,action,requires owner decision,-,Would add an AI reviewer with repo secrets to CI.
 axodotdev/cargo-dist,https://github.com/axodotdev/cargo-dist,B: added by pipeline,B/ci,cli,not needed,-,Release or monorepo automation; the site is a single package deployed from main.
@@ -268,7 +268,7 @@ rust-lang/mdBook,https://github.com/rust-lang/mdBook,B: added by pipeline,B/docs
 scalar/scalar,https://github.com/scalar/scalar,B: added by pipeline,B/docs,lib,not needed,-,Docs-site generators and API reference tools; the repo documents in Markdown and ADRs.
 sphinx-doc/sphinx,https://github.com/sphinx-doc/sphinx,B: added by pipeline,B/docs,cli,not needed,-,Docs-site generators and API reference tools; the repo documents in Markdown and ADRs.
 squidfunk/mkdocs-material,https://github.com/squidfunk/mkdocs-material,B: added by pipeline,B/docs,lib,not needed,-,Docs-site generators and API reference tools; the repo documents in Markdown and ADRs.
-streetsidesoftware/cspell,https://github.com/streetsidesoftware/cspell,B: source docs,B/docs,cli,reference only,candidate,"Spelling of content and docs; typos is the lowest-noise option; academic names need an allowlist, so the owner picks."
+streetsidesoftware/cspell,https://github.com/streetsidesoftware/cspell,B: source docs,B/docs,cli,reference only,-,"Alternative spell checker (npm, dictionary-heavy); typos is preferred if the owner wants one, so this is not a candidate."
 swagger-api/swagger-ui,https://github.com/swagger-api/swagger-ui,B: added by pipeline,B/docs,lib,not needed,-,Docs-site generators and API reference tools; the repo documents in Markdown and ADRs.
 tcort/markdown-link-check,https://github.com/tcort/markdown-link-check,B: added by pipeline,B/docs,cli,reference only,-,Duplicates a tool already in the gate; a second one adds noise without new coverage. linkinator is in use.
 textlint/textlint,https://github.com/textlint/textlint,B: added by pipeline,B/docs,cli,reference only,-,"AGENTS.md demands a plain voice; a prose linter could enforce it, but the rule set needs the owner."
@@ -488,7 +488,7 @@ openfga/openfga,https://github.com/openfga/openfga,B: added by pipeline,B/ops,se
 opensearch-project/OpenSearch,https://github.com/opensearch-project/OpenSearch,B: source docs,B/ops,service,not needed,-,Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin).
 ory/kratos,https://github.com/ory/kratos,B: added by pipeline,B/ops,service,incompatible,-,Admin uses a single password with scrypt and signed sessions by design (docs/STRIDE.md); a user system would widen the boundary.
 prometheus-community/postgres_exporter,https://github.com/prometheus-community/postgres_exporter,B: added by pipeline,B/ops,service,not needed,-,Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin).
-prometheus-community/pyrra,https://github.com/prometheus-community/pyrra,B: added by pipeline,B/ops,service,not needed,-,No Prometheus.
+prometheus-community/pyrra,https://github.com/prometheus-community/pyrra,B: added by pipeline,B/ops,service,not needed,-,No Prometheus or metrics stack; static hosting has no scrape target.
 prometheus/alertmanager,https://github.com/prometheus/alertmanager,B: added by pipeline,B/ops,service,not needed,-,Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin).
 prometheus/blackbox_exporter,https://github.com/prometheus/blackbox_exporter,B: added by pipeline,B/ops,service,not needed,-,Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin).
 prometheus/node_exporter,https://github.com/prometheus/node_exporter,B: added by pipeline,B/ops,service,not needed,-,Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin).
@@ -496,7 +496,7 @@ prometheus/prometheus,https://github.com/prometheus/prometheus,B: source docs,B/
 rabbitmq/rabbitmq-server,https://github.com/rabbitmq/rabbitmq-server,B: added by pipeline,B/ops,service,not needed,-,Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin).
 renovatebot/renovate,https://github.com/renovatebot/renovate,B: source docs,B/ops,service,directly applicable,in use,renovate.json with pinGitHubActionDigests.
 SigNoz/signoz,https://github.com/SigNoz/signoz,B: added by pipeline,B/ops,service,not needed,-,Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin).
-slok/sloth,https://github.com/slok/sloth,B: source docs,B/ops,cli,not needed,-,No Prometheus.
+slok/sloth,https://github.com/slok/sloth,B: source docs,B/ops,cli,not needed,-,No Prometheus or metrics stack; static hosting has no scrape target.
 taskforcesh/bullmq,https://github.com/taskforcesh/bullmq,B: source docs,B/ops,lib,not needed,-,Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin).
 temporalio/temporal,https://github.com/temporalio/temporal,B: source docs,B/ops,service,not needed,-,Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin).
 thanos-io/thanos,https://github.com/thanos-io/thanos,B: added by pipeline,B/ops,service,not needed,-,Server-side infrastructure; the site has no always-on service (only three Vercel Functions for admin).
@@ -534,9 +534,9 @@ adrienverge/yamllint,https://github.com/adrienverge/yamllint,B: added by pipelin
 ast-grep/ast-grep,https://github.com/ast-grep/ast-grep,B: source docs,B/quality,cli,reference only,-,Structural codemods; none needed.
 astral-sh/ruff,https://github.com/astral-sh/ruff,B: source docs,B/quality,cli,not needed,-,"Targets another language or runtime (Python, Go, Rust, JVM, C/C++, Swift/Kotlin); the repo is TypeScript and Astro only."
 biomejs/biome,https://github.com/biomejs/biome,B: source docs; A: layer 18,B/quality,cli,directly applicable,in use,"Single lint and format tool (npm run lint, lefthook)."
-codespell-project/codespell,https://github.com/codespell-project/codespell,B: added by pipeline,B/quality,cli,reference only,candidate,"Spelling of content and docs; typos is the lowest-noise option; academic names need an allowlist, so the owner picks."
+codespell-project/codespell,https://github.com/codespell-project/codespell,B: added by pipeline,B/quality,cli,reference only,-,"Alternative spell checker (Python); typos is preferred if the owner wants one, so this is not a candidate."
 comby-tools/comby,https://github.com/comby-tools/comby,B: source docs,B/quality,cli,reference only,-,Structural codemods; none needed.
-crate-ci/typos,https://github.com/crate-ci/typos,B: source docs,B/quality,cli,reference only,candidate,"Spelling of content and docs; typos is the lowest-noise option; academic names need an allowlist, so the owner picks."
+crate-ci/typos,https://github.com/crate-ci/typos,B: source docs,B/quality,cli,reference only,candidate,"Spell check of content and docs as one Rust binary with low noise; academic names need an allowlist, so the owner decides."
 depcheck/depcheck,https://github.com/depcheck/depcheck,B: added by pipeline,B/quality,cli,not needed,-,Duplicates a tool already in the gate; a second one adds noise without new coverage. knip covers it.
 eslint/eslint,https://github.com/eslint/eslint,B: added by pipeline,B/quality,cli,incompatible,-,Biome is the single lint and format tool; a second toolchain would conflict.
 est31/cargo-udeps,https://github.com/est31/cargo-udeps,B: added by pipeline,B/quality,cli,not needed,-,"Targets another language or runtime (Python, Go, Rust, JVM, C/C++, Swift/Kotlin); the repo is TypeScript and Astro only."
@@ -692,7 +692,7 @@ vercel/next.js,https://github.com/vercel/next.js,A: layer 1; B: source docs; A: 
 cloudflare/vinext,https://github.com/cloudflare/vinext,A: layer 1,"A/1 Core UI Runtimes, Meta-Frameworks & Hypermedia",-,incompatible,-,Next.js-compatible runtime; the site is Astro.
 TanStack/router,https://github.com/TanStack/router,A: layer 1,"A/1 Core UI Runtimes, Meta-Frameworks & Hypermedia",-,incompatible,-,Replaces or duplicates Astro; AGENTS.md guardrail 1.
 withastro/astro,https://github.com/withastro/astro,A: layer 1; B: added by pipeline; A: layer 1,"A/1 Core UI Runtimes, Meta-Frameworks & Hypermedia",-,directly applicable,in use,The framework (ADR 0001).
-QwikDev/qwik,https://github.com/QwikDev/qwik,A: layer 1,"A/1 Core UI Runtimes, Meta-Frameworks & Hypermedia",-,incompatible,-,Replaces Astro.
+QwikDev/qwik,https://github.com/QwikDev/qwik,A: layer 1,"A/1 Core UI Runtimes, Meta-Frameworks & Hypermedia",-,incompatible,-,A different meta-framework; it would replace Astro (ADR 0001).
 remix-run/react-router,https://github.com/remix-run/react-router,A: layer 1; B: added by pipeline; A: layer 1,"A/1 Core UI Runtimes, Meta-Frameworks & Hypermedia",-,incompatible,-,Replaces Astro; AGENTS.md guardrail 1.
 sveltejs/kit,https://github.com/sveltejs/kit,A: layer 1,"A/1 Core UI Runtimes, Meta-Frameworks & Hypermedia",-,incompatible,-,Replaces or duplicates Astro; AGENTS.md guardrail 1.
 nuxt/nuxt,https://github.com/nuxt/nuxt,A: layer 1,"A/1 Core UI Runtimes, Meta-Frameworks & Hypermedia",-,incompatible,-,Replaces or duplicates Astro; AGENTS.md guardrail 1.
@@ -724,7 +724,7 @@ google-labs-code/design.md,https://github.com/google-labs-code/design.md,A: laye
 VoltAgent/awesome-design-md,https://github.com/VoltAgent/awesome-design-md,A: layer 4,"A/4 Design Systems, Portable Specs & Visual Code C",-,reference only,-,Design-system method or canvas; DESIGN.md is the contract.
 nexu-io/open-design,https://github.com/nexu-io/open-design,A: layer 4,"A/4 Design Systems, Portable Specs & Visual Code C",-,reference only,-,Design-system method or canvas; DESIGN.md is the contract.
 manalkaff/opendesign,https://github.com/manalkaff/opendesign,A: layer 4,"A/4 Design Systems, Portable Specs & Visual Code C",-,reference only,-,Design-system method or canvas; DESIGN.md is the contract.
-onlook-dev/onlook,https://github.com/onlook-dev/onlook,A: layer 4,"A/4 Design Systems, Portable Specs & Visual Code C",-,incompatible,-,React visual editor.
+onlook-dev/onlook,https://github.com/onlook-dev/onlook,A: layer 4,"A/4 Design Systems, Portable Specs & Visual Code C",-,incompatible,-,React-based visual editor; the site has no React.
 penpot/penpot,https://github.com/penpot/penpot,A: layer 4,"A/4 Design Systems, Portable Specs & Visual Code C",-,reference only,-,Design tool; no Figma-like workflow in the repo.
 amzn/style-dictionary,https://github.com/amzn/style-dictionary,A: layer 4,"A/4 Design Systems, Portable Specs & Visual Code C",-,reference only,-,Tokens are CSS custom properties (global.css tokens layer); a compiler would add a build step for one platform.
 pbakaus/impeccable,https://github.com/pbakaus/impeccable,A: layer 5,"A/5 AI Agent Skills, Anti-Slop Rules & Live Contex",-,reference only,-,Design-critique skill; used as a review lens only; text is untrusted.
@@ -762,7 +762,7 @@ darkroomengineering/lenis,https://github.com/darkroomengineering/lenis,A: layer 
 creativoma/lenis-gsap-lab,https://github.com/creativoma/lenis-gsap-lab,A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,reference only,-,Lenis demo; GSAP removed (ADR 0008).
 juliangarnier/anime,https://github.com/juliangarnier/anime,A: layer 8; B: added by pipeline; A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,not needed,-,Measured; rejected (docs/MOTION_LIBS_MEASURED.md).
 pmndrs/react-spring,https://github.com/pmndrs/react-spring,A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,incompatible,-,React-only; the site ships no React (ADR 0008). The spring comes from motion-dom (ADR 0012).
-formkit/auto-animate,https://github.com/formkit/auto-animate,A: layer 8; B: added by pipeline; A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,not needed,-,No list mutations.
+formkit/auto-animate,https://github.com/formkit/auto-animate,A: layer 8; B: added by pipeline; A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,not needed,-,No dynamic list or layout mutations on a static site.
 rive-app/rive-react,https://github.com/rive-app/rive-react,A: layer 8; B: source docs; A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,not needed,-,Designer-authored runtime animation; 50 KB or more; the schematic is CSS and SVG.
 airbnb/lottie-web,https://github.com/airbnb/lottie-web,A: layer 8; B: added by pipeline; A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,not needed,-,Designer-authored runtime animation; heavy.
 mrdoob/three.js,https://github.com/mrdoob/three.js,A: layer 8; B: source docs; A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,incompatible,-,Decorative WebGL is prohibited by the mission and by DESIGN.md; React renderers also forbidden.
@@ -779,8 +779,8 @@ imskyleen/animate-ui,https://github.com/imskyleen/animate-ui,A: layer 8,"A/8 Ani
 educlopez/smoothui,https://github.com/educlopez/smoothui,A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,incompatible,-,React-only; the site ships no React (ADR 0008). Ideas were ported as CSS (docs/MOTION_PLAN.md).
 nolly-studio/cult-ui,https://github.com/nolly-studio/cult-ui,A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,incompatible,-,React-only; the site ships no React (ADR 0008). Ideas were ported as CSS (docs/MOTION_PLAN.md).
 remotion-dev/remotion,https://github.com/remotion-dev/remotion,A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,not needed,-,Video tool; no hero video wanted.
-heygen-com/hyperframes,https://github.com/heygen-com/hyperframes,A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,not needed,-,Video tooling.
-lemomo-ai/lemo-opuscar,https://github.com/lemomo-ai/lemo-opuscar,A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,not needed,-,Video tooling.
+heygen-com/hyperframes,https://github.com/heygen-com/hyperframes,A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,not needed,-,Video generation tooling; the site has no video.
+lemomo-ai/lemo-opuscar,https://github.com/lemomo-ai/lemo-opuscar,A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,not needed,-,Video generation tooling; the site has no video.
 emilkowalski/skills,https://github.com/emilkowalski/skills,A: layer 8,"A/8 Animation, Smooth Scroll, Creative Shaders, 3D",-,directly applicable,in use,apple-design skill applied; method only.
 xyflow/xyflow,https://github.com/xyflow/xyflow,A: layer 9,"A/9 Node Graphs, Infinite Canvases, Diagrams & Dra",-,not needed,-,"No node editor, whiteboard or drag-and-drop; the diagrams are static SVG."
 excalidraw/excalidraw,https://github.com/excalidraw/excalidraw,A: layer 9; B: added by pipeline; A: layer 9,"A/9 Node Graphs, Infinite Canvases, Diagrams & Dra",-,reference only,-,Whiteboard for planning only.
@@ -857,7 +857,7 @@ opral/inlang-paraglide-js,https://github.com/opral/inlang-paraglide-js,A: layer 
 i18next/react-i18next,https://github.com/i18next/react-i18next,A: layer 15,"A/15 Authentication, Internationalization (i18n) & ",-,not needed,-,No user accounts; the owner declined a second language.
 date-fns/date-fns,https://github.com/date-fns/date-fns,A: layer 15,"A/15 Authentication, Internationalization (i18n) & ",-,not needed,-,Dates are formatted at build time with Intl.
 iamkun/dayjs,https://github.com/iamkun/dayjs,A: layer 15,"A/15 Authentication, Internationalization (i18n) & ",-,not needed,-,Dates are formatted at build time with Intl.
-vercel/ai,https://github.com/vercel/ai,A: layer 16; B: source docs; A: layer 16,"A/16 Agentic Frontends, Generative UI & AI Chat Kit",-,not needed,-,No AI feature.
+vercel/ai,https://github.com/vercel/ai,A: layer 16; B: source docs; A: layer 16,"A/16 Agentic Frontends, Generative UI & AI Chat Kit",-,not needed,-,"The site has no AI feature, so an AI SDK would be dead weight."
 vercel-labs/json-render,https://github.com/vercel-labs/json-render,A: layer 16,"A/16 Agentic Frontends, Generative UI & AI Chat Kit",-,not needed,-,No agentic or chat UI.
 ag-ui-protocol/ag-ui,https://github.com/ag-ui-protocol/ag-ui,A: layer 16,"A/16 Agentic Frontends, Generative UI & AI Chat Kit",-,not needed,-,No agentic or chat UI.
 copilotkit/copilotkit,https://github.com/copilotkit/copilotkit,A: layer 16,"A/16 Agentic Frontends, Generative UI & AI Chat Kit",-,not needed,-,No agentic or chat UI.
@@ -894,7 +894,7 @@ cloudflare/workers-sdk,https://github.com/cloudflare/workers-sdk,A: layer 19,"A/
 opennextjs/opennextjs-cloudflare,https://github.com/opennextjs/opennextjs-cloudflare,A: layer 19,"A/19 Frontend Observability, Session Replay & Deplo",-,incompatible,-,Next.js on Cloudflare; the site is Astro.
 coollabsio/coolify,https://github.com/coollabsio/coolify,A: layer 19,"A/19 Frontend Observability, Session Replay & Deplo",-,not needed,-,Self-hosted PaaS; ADR 0007.
 Dokploy/dokploy,https://github.com/Dokploy/dokploy,A: layer 19,"A/19 Frontend Observability, Session Replay & Deplo",-,not needed,-,Self-hosted PaaS; ADR 0007.
-microsoft/playwright-mcp,https://github.com/microsoft/playwright-mcp,mission prompt,named,-,reference only,-,Named in the mission; agent-side browser control. Playwright itself is the dependency.
-cloudflare/skills,https://github.com/cloudflare/skills,mission prompt,named,-,reference only,-,Named in the mission; agent skills for Cloudflare. Cloudflare is the unresolved second host; read only for the hosting reconciliation.
-dickwu/apple-design-skill,https://github.com/dickwu/apple-design-skill,mission prompt,named,-,directly applicable,in use,Named in an earlier owner request; the HIG five-lens review was run (docs/APPLE_HIG_REVIEW.md); method only.
-greensock/gsap,https://github.com/greensock/gsap,mission prompt,named,-,not needed,-,Named in the mission (spelling of GSAP in the CSV); removed by ADR 0008.
+microsoft/playwright-mcp,https://github.com/microsoft/playwright-mcp,"mission prompt (addition, not in A or B)",named,-,reference only,-,Named in the mission; agent-side browser control. Playwright itself is the dependency.
+cloudflare/skills,https://github.com/cloudflare/skills,"mission prompt (addition, not in A or B)",named,-,reference only,-,Named in the mission; agent skills for Cloudflare. Cloudflare is the unresolved second host; read only for the hosting reconciliation.
+dickwu/apple-design-skill,https://github.com/dickwu/apple-design-skill,"mission prompt (addition, not in A or B)",named,-,directly applicable,in use,Named in an earlier owner request; the HIG five-lens review was run (docs/APPLE_HIG_REVIEW.md); method only.
+greensock/gsap,https://github.com/greensock/gsap,"mission prompt (addition, not in A or B; alias of B greensock/GSAP)",named,-,not needed,-,Named in the mission (spelling of GSAP in the CSV); removed by ADR 0008.

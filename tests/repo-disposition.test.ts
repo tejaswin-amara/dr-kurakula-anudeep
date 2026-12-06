@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -41,6 +42,18 @@ const rows = body.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i]]))
   string,
   string
 >[];
+const loadSource = (name: string) =>
+  JSON.parse(readFileSync(`tests/fixtures/repo-sources/${name}`, "utf8"));
+const canonical = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? v.map(canonical)
+    : v && typeof v === "object"
+      ? Object.fromEntries(
+          Object.entries(v)
+            .sort(([x], [y]) => (x < y ? -1 : 1))
+            .map(([k, x]) => [k, canonical(x)]),
+        )
+      : v;
 const DISPOSITIONS = [
   "directly applicable",
   "reference only",
@@ -66,22 +79,103 @@ describe("repository disposition matrix", () => {
       expect(r.url).toBe(`https://github.com/${r.repo}`);
       expect(DISPOSITIONS, r.repo).toContain(r.disposition);
       expect(["in use", "candidate", "-"], r.repo).toContain(r.status);
-      expect(r.reason.length, r.repo).toBeGreaterThan(10);
+      expect(r.reason.length, r.repo).toBeGreaterThan(20);
+      expect(r.reason, r.repo).not.toMatch(/\bas above\b|\bsee above\b|\bsame as\b/i);
     }
   });
 
-  it("keeps all 689 catalogue entries, unique, in 25 categories", () => {
+  it("keeps every original catalogue entry, with the same repository and URL", () => {
+    const src = loadSource("pipeline-catalog.json") as {
+      entries: { id: string; repo: string; url: string; category: string }[];
+    };
+    expect(src.entries).toHaveLength(689);
     const b = rows.filter((r) => r.category.startsWith("B/"));
     expect(b).toHaveLength(689);
-    expect(new Set(b.map((r) => r.repo.toLowerCase())).size).toBe(689);
-    expect(new Set(b.map((r) => r.category)).size).toBe(25);
+    const byRepo = new Map(b.map((r) => [r.repo, r]));
+    expect(byRepo.size).toBe(689);
+    for (const e of src.entries) {
+      const r = byRepo.get(e.repo);
+      expect(r, `missing or renamed: ${e.repo}`).toBeDefined();
+      expect(r?.url, e.repo).toBe(e.url);
+      expect(r?.category, e.repo).toBe(`B/${e.category}`);
+      expect(r?.origin, e.repo).toMatch(/^B: /);
+    }
   });
 
-  it("keeps the original 19-layer index, every layer present", () => {
+  it("keeps every original Appendix A occurrence in its layer, with the same repository and URL", () => {
+    const src = loadSource("frontend-index-appendix-a.json") as {
+      entries: { layer: number; repo: string; url: string }[];
+    };
+    expect(src.entries).toHaveLength(206);
+    expect(new Set(src.entries.map((e) => e.repo)).size).toBe(205);
     const a = rows.filter((r) => r.category.startsWith("A/"));
-    expect(new Set(a.map((r) => r.repo.toLowerCase())).size).toBeGreaterThanOrEqual(205);
-    const layers = new Set(a.map((r) => r.category.split(" ")[0]));
-    for (let n = 1; n <= 19; n++) expect(layers.has(`A/${n}`), `layer ${n}`).toBe(true);
+    const key = (layer: number | string, repo: string) => `${layer}|${repo}`;
+    const have = new Map<string, Record<string, string>>();
+    for (const r of a) have.set(key(r.category.split(" ")[0].slice(2), r.repo), r);
+    expect(a).toHaveLength(206);
+    for (const e of src.entries) {
+      const r = have.get(key(e.layer, e.repo));
+      expect(r, `missing or renamed: layer ${e.layer} ${e.repo}`).toBeDefined();
+      expect(r?.url, e.repo).toBe(e.url);
+      expect(r?.origin, e.repo).toMatch(new RegExp(`^A: layer ${e.layer}( |;|$)`));
+    }
+    // oxc-project/oxc sits in two layers and must stay two rows
+    expect(a.filter((r) => r.repo === "oxc-project/oxc")).toHaveLength(2);
+  });
+
+  it("keeps the 49 repositories that appear in both sources, with both origins on both rows", () => {
+    const cat = loadSource("pipeline-catalog.json") as { entries: { repo: string }[] };
+    const idx = loadSource("frontend-index-appendix-a.json") as { entries: { repo: string }[] };
+    const bset = new Map(cat.entries.map((e) => [e.repo.toLowerCase(), e.repo]));
+    const overlap = [...new Set(idx.entries.map((e) => e.repo.toLowerCase()))].filter((k) =>
+      bset.has(k),
+    );
+    expect(overlap).toHaveLength(49);
+    for (const k of overlap) {
+      const mine = rows.filter((r) => r.repo.toLowerCase() === k);
+      const b = mine.filter((r) => r.category.startsWith("B/"));
+      const a = mine.filter((r) => r.category.startsWith("A/"));
+      expect(b, k).toHaveLength(1);
+      expect(a.length, k).toBeGreaterThanOrEqual(1);
+      expect(b[0].origin, k).toContain("; A: layer");
+      for (const r of a) expect(r.origin, k).toContain("; B: ");
+    }
+    const crossRef = rows.filter(
+      (r) => r.category.startsWith("B/") && r.origin.includes("; A: layer"),
+    );
+    expect(crossRef).toHaveLength(49);
+  });
+
+  it("marks every row that is in neither source as an explicit addition", () => {
+    const cat = loadSource("pipeline-catalog.json") as { entries: { repo: string }[] };
+    const idx = loadSource("frontend-index-appendix-a.json") as { entries: { repo: string }[] };
+    const add = loadSource("named-additions.json") as { entries: { repo: string }[] };
+    const known = new Set([...cat.entries, ...idx.entries].map((e) => e.repo));
+    const extra = rows.filter((r) => !known.has(r.repo));
+    expect(extra.map((r) => r.repo).sort()).toEqual(add.entries.map((e) => e.repo).sort());
+    for (const r of extra) {
+      expect(r.category, r.repo).toBe("named");
+      expect(r.origin, r.repo).toMatch(/^mission prompt \(addition/);
+    }
+    expect(rows).toHaveLength(689 + 206 + 4);
+  });
+
+  it("keeps the frozen source files unchanged", () => {
+    // Pinned hashes of the `entries` arrays. Editing a fixture to match an edited CSV changes the hash and fails here;
+    // a deliberate change to the sources must update these constants in the same commit and say why.
+    const pinned: Record<string, string> = {
+      "pipeline-catalog.json": "f377b3fb64b306ae91217c25d679646be997a26e8b181729231d4bcdcfa42b69",
+      "frontend-index-appendix-a.json":
+        "77582cb52f99f2dc9b15842822f639726ccbbb27dc96bf0e662977dadc05cc0f",
+      "named-additions.json": "09eb8ebb901cc63aff5e1e60365aba996f8ca099e575d0e3b3af6ff476b545a9",
+    };
+    for (const [name, hash] of Object.entries(pinned)) {
+      const src = loadSource(name) as { entries: unknown[] };
+      const digest = createHash("sha256")
+        .update(JSON.stringify(canonical(src.entries)))
+        .digest("hex");
+      expect(digest, name).toBe(hash);
+    }
   });
 
   it("keeps the repositories the mission names", () => {
