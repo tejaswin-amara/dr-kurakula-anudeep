@@ -456,41 +456,41 @@ function wrap(text: string, size: number, display: boolean, maxWidth: number): s
  * missing from a table is put on the nearest free spot beside its first neighbour so the page still builds.
  */
 const PLACES_WIDE: Record<string, [number, number]> = {
-  "thread:hess": [540, 333],
-  "thread:twin": [382, 191],
-  "thread:iot": [177, 105],
-  "method:ch3": [403, 357],
-  "method:ch4": [479, 490],
-  "method:ch5": [434, 396],
-  "method:ch6": [231, 332],
-  "method:hil": [444, 445],
-  "method:dma": [321, 157],
-  "method:rl": [314, 474],
-  "method:esp32": [95, 233],
-  "method:health": [333, 241],
-  "method:ml": [300, 202],
-  "method:sensing": [302, 91],
-  "method:rpi": [334, 50],
-  "pub:ajse-2026-frl": [521, 469],
-  "pub:ieee-ic3-2025-soc": [485, 422],
-  "pub:ieee-icefeet-2024-pcc": [357, 331],
-  "pub:ijr-2020-irrigation": [300, 16],
-  "pub:jes-2019-theft": [152, 172],
-  "pub:springer-icdsa-2026-rocasin": [284, 271],
-  "pub:surrogate-rl-g2v-v2g-2026": [224, 380],
-  "pub:wiley-ente-2026-review": [561, 269],
-  "pub:wiley-est-2026-ddpg": [270, 456],
-  "patent:patent-digital-twin-2022": [446, 127],
-  "patent:patent-pv-hess-2026": [150, 302],
+  "thread:hess": [279, 284],
+  "thread:twin": [475, 111],
+  "thread:iot": [332, 449],
+  "method:ch3": [77, 327],
+  "method:ch4": [123, 131],
+  "method:ch5": [74, 257],
+  "method:ch6": [301, 123],
+  "method:hil": [16, 178],
+  "method:dma": [376, 238],
+  "method:rl": [245, 30],
+  "method:esp32": [350, 307],
+  "method:health": [644, 94],
+  "method:ml": [457, 314],
+  "method:sensing": [504, 387],
+  "method:rpi": [512, 485],
+  "pub:ajse-2026-frl": [19, 43],
+  "pub:ieee-ic3-2025-soc": [32, 361],
+  "pub:ieee-icefeet-2024-pcc": [16, 458],
+  "pub:ijr-2020-irrigation": [637, 475],
+  "pub:jes-2019-theft": [457, 500],
+  "pub:springer-icdsa-2026-rocasin": [644, 212],
+  "pub:surrogate-rl-g2v-v2g-2026": [204, 91],
+  "pub:wiley-ente-2026-review": [204, 397],
+  "pub:wiley-est-2026-ddpg": [139, 42],
+  "patent:patent-digital-twin-2022": [623, 268],
+  "patent:patent-pv-hess-2026": [192, 182],
 };
 const PLACES_NARROW: Record<string, [number, number]> = {
-  "thread:hess": [138, 120],
-  "thread:twin": [113, 265],
-  "thread:iot": [200, 422],
-  "method:hil": [167, 19],
-  "method:rl": [57, 102],
-  "method:ml": [117, 359],
-  "method:sensing": [260, 360],
+  "thread:hess": [81, 208],
+  "thread:twin": [195, 30],
+  "thread:iot": [180, 371],
+  "method:hil": [20, 96],
+  "method:rl": [234, 182],
+  "method:ml": [262, 242],
+  "method:sensing": [33, 363],
 };
 
 /** Clear space the layout keeps between two labels, and between a label and another dot (frame units). */
@@ -502,12 +502,42 @@ const round1 = (v: number) => Math.round(v * 10) / 10;
 
 type Pt = { x: number; y: number };
 
+/**
+ * Wires that bow the other way round (written "source|target", as in the edge list). Every wire is a gentle
+ * curve whose control point sits beside the middle of the segment; the search may flip a few to the other
+ * side where that clears a crossing or a label. Found together with the dot places.
+ */
+const FLIPS_WIDE: string[] = [
+  "method:ch3|method:hil",
+  "method:ch4|pub:ajse-2026-frl",
+  "method:ch5|method:hil",
+  "method:ch5|pub:ieee-ic3-2025-soc",
+  "method:ch6|patent:patent-pv-hess-2026",
+  "method:ch6|pub:surrogate-rl-g2v-v2g-2026",
+  "method:dma|method:ml",
+  "method:health|pub:springer-icdsa-2026-rocasin",
+  "method:rpi|pub:ijr-2020-irrigation",
+  "thread:hess|method:ch3",
+  "thread:hess|method:ch4",
+  "thread:hess|pub:wiley-ente-2026-review",
+  "thread:iot|method:sensing",
+  "thread:iot|pub:jes-2019-theft",
+  "thread:twin|method:dma",
+  "thread:twin|method:health",
+  "thread:twin|patent:patent-digital-twin-2022",
+];
+const FLIPS_NARROW: string[] = [
+  "thread:hess|thread:twin",
+  "thread:iot|method:ml",
+  "thread:twin|method:ml",
+];
+
 /** A gentle curve: the control point sits beside the middle of the segment, like a routed wire. */
-function bendOf(a: Pt, b: Pt): [number, number] {
+function bendOf(a: Pt, b: Pt, flip = false): [number, number] {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const len = Math.hypot(dx, dy) || 1;
-  const bend = Math.min(18, len * 0.09);
+  const bend = Math.min(26, len * 0.12) * (flip ? -1 : 1);
   return [(a.x + b.x) / 2 - (dy / len) * bend, (a.y + b.y) / 2 + (dx / len) * bend];
 }
 
@@ -515,7 +545,7 @@ type Bare = Omit<PlacedNode, "lx" | "ly" | "anchor" | "labelBox" | "lines">;
 
 /**
  * Label placement. Every label shows at rest, so each one is kept clear of the other labels, of every
- * other dot and, where it can, of the wires. Candidates sit right, left, below and above the dot, close
+ * other dot and, where it can, of the wires. Candidates sit right, left, below, above and on the four diagonals of the dot, close
  * first; the first that scores best wins. Threads go first, then methods, patents and papers.
  */
 function placeLabels(nodes: Bare[], width: number, height: number, look: Look, wires: Pt[][]) {
@@ -557,11 +587,16 @@ function placeLabels(nodes: Bare[], width: number, height: number, look: Look, w
         dist,
         pref,
       });
+      const d = g * 0.72;
       cands.push(
         at(n.x + g, n.y - h / 2, "start", 0),
         at(n.x - g - w, n.y - h / 2, "end", 0.4),
         at(n.x - w / 2, n.y + g, "middle", 0.8),
         at(n.x - w / 2, n.y - g - h, "middle", 1.2),
+        at(n.x + d, n.y + d, "start", 1.6),
+        at(n.x - d - w, n.y + d, "end", 1.8),
+        at(n.x + d, n.y - d - h, "start", 2),
+        at(n.x - d - w, n.y - d - h, "end", 2.2),
       );
     }
     const score = (c: Cand) => {
@@ -586,7 +621,7 @@ function placeLabels(nodes: Bare[], width: number, height: number, look: Look, w
         // the label should sit nearest to its own dot
         if (gap < own + 3) s += 60;
       }
-      return s + wireHits(b) * 40;
+      return s + wireHits(b) * 80;
     };
     let pick = cands[0];
     let best = Number.POSITIVE_INFINITY;
@@ -621,11 +656,12 @@ export function layoutWorkGraph(
   graph: { nodes: WorkNode[]; edges: WorkEdge[] },
   width: number,
   height: number,
-  opts: { narrow?: boolean; places?: Record<string, [number, number]> } = {},
+  opts: { narrow?: boolean; places?: Record<string, [number, number]>; flips?: string[] } = {},
 ): { nodes: PlacedNode[]; edges: PlacedEdge[] } {
   const narrow = opts.narrow === true;
   const look = narrow ? LOOK_NARROW : LOOK_WIDE;
   const places = opts.places ?? (narrow ? PLACES_NARROW : PLACES_WIDE);
+  const flips = new Set(opts.flips ?? (narrow ? FLIPS_NARROW : FLIPS_WIDE));
   const radius = (n: WorkNode) => (narrow && RADIUS_NARROW[n.kind]) || RADIUS[n.kind];
   const at = new Map<string, Pt>();
   for (const n of graph.nodes) {
@@ -678,7 +714,7 @@ export function layoutWorkGraph(
   const edges: PlacedEdge[] = graph.edges.map((e) => {
     const a = byId.get(e.source) as Bare;
     const b = byId.get(e.target) as Bare;
-    const [bx, by] = bendOf(a, b);
+    const [bx, by] = bendOf(a, b, flips.has(`${e.source}|${e.target}`));
     const cx = round1(bx);
     const cy = round1(by);
     // The wire is drawn from the end nearer a thread; the curve is the same either way round.

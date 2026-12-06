@@ -32,7 +32,12 @@ export const THREAD_HALO = 8;
 /** A wire passing closer than this to a dot it does not join counts as touching it. */
 const WIRE_CLEARANCE = 4;
 
-/** The wire as points along its curve. */
+/** Samples per wire when crossings and dot clearances are measured: fine enough that a 26-unit bend is followed closely. */
+const CROSS_STEPS = 40;
+/** Samples per wire when it is tested against a label box: finer, so a short label cannot slip between two samples. */
+const LABEL_STEPS = 80;
+
+/** The wire as points along its curve (the quadratic Bezier "M x y Q cx cy x y" exactly as drawn). */
 export function wirePoints(d: string, steps = 16): Pt[] {
   const m = (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
   return Array.from({ length: steps + 1 }, (_, k) => {
@@ -101,8 +106,8 @@ export function measureLayout(
       labelDotGap = Math.min(labelDotGap, discGap(a.labelBox, b.x, b.y, reach(b)));
     }
 
-  const pts = edges.map((e) => wirePoints(e.d));
-  const fine = edges.map((e) => wirePoints(e.d, 64));
+  const pts = edges.map((e) => wirePoints(e.d, CROSS_STEPS));
+  const fine = edges.map((e) => wirePoints(e.d, LABEL_STEPS));
   let crossings = 0;
   let wiresOverDots = 0;
   let wiresThroughLabels = 0;
@@ -112,8 +117,8 @@ export function measureLayout(
       if (a.source === b.source || a.source === b.target) continue;
       if (a.target === b.source || a.target === b.target) continue;
       let hit = false;
-      for (let p = 0; p < 16 && !hit; p++)
-        for (let q = 0; q < 16 && !hit; q++)
+      for (let p = 0; p < CROSS_STEPS && !hit; p++)
+        for (let q = 0; q < CROSS_STEPS && !hit; q++)
           hit = segmentsCross(pts[i][p], pts[i][p + 1], pts[j][q], pts[j][q + 1]);
       if (hit) crossings++;
     }
@@ -122,7 +127,6 @@ export function measureLayout(
         if (pts[i].some((q) => Math.hypot(q.x - n.x, q.y - n.y) < n.r + WIRE_CLEARANCE))
           wiresOverDots++;
       const b = n.labelBox;
-      // finer than the 16 steps the eye needs, so a short label cannot slip between two samples
       if (fine[i].some((q) => q.x > b.x0 && q.x < b.x1 && q.y > b.y0 && q.y < b.y1))
         wiresThroughLabels++;
     }
