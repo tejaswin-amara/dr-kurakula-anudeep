@@ -36,7 +36,7 @@ The site is a static Astro 7 portfolio with no React, hosted on Vercel only (ADR
 - **C2. Design-system drift (agent):** run the `design.md` linter on `DESIGN.md`; add a unit test mapping documented tokens to CSS custom properties; fix drift in whichever side is wrong.
 - **C3. Skill-driven design review (agent):** apply Impeccable, Taste Skill, Vercel/Addy/Jakub skills and UI UX Pro Max as read-only reviewers on the built pages (screenshots at 390 and 1440, light and dark); output `docs/DESIGN_REVIEW.md` with ranked findings; fix the top items in a separate PR.
 - **C4. Validator and OG (agent, optional):** measure Valibot against `scripts/admin/validate.mjs` and `server/admin`; build a Satori OG-image script (dev dependency) and wire `og:image` per page. Adopt either only if the tests and size budget hold.
-- **C5. Owner decisions:** analytics choice (Umami/OpenPanel/none), Sentry (yes/no), Cmd-K page search (yes/no), installable PWA (yes/no), second language (yes/no).
+- **C5. Owner decisions (answered 6 Dec 2026):** no analytics, no Sentry, no Cmd-K page search, no installable PWA, no second language. So Umami, OpenPanel, Sentry, cmdk, Vite PWA/Serwist and Paraglide move from "owner decision" to rejected, and the site keeps shipping no third-party script and no service worker.
 
 ## Verification and rules
 
