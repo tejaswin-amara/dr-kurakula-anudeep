@@ -6,6 +6,7 @@
 // Static first. Nothing here is needed to read a page: with no JavaScript, under reduced motion, in print
 // or in an automated browser (navigator.webdriver) every element is in its finished state and
 // `canMove()` is false. Hover and press feedback is plain CSS and does not come through here.
+import { answerCrossFades } from "./fade";
 import { reveal } from "./inview";
 import { initScan, releaseMap } from "./scan";
 
@@ -46,6 +47,7 @@ let started = false;
 export function initMotion(): void {
   if (started) return;
   started = true;
+  answerCrossFades(); // the theme switch and the publication filter cross-fade (also under reduced motion)
   initSmoothScroll();
   if (!canMove()) {
     releaseMap();

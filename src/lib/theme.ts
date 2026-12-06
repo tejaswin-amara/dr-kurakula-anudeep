@@ -2,6 +2,8 @@
 // the theme that is showing and stores the choice. A tiny inline script in <head> (BaseLayout) applies a
 // stored choice before the first paint, so this file only handles presses, the button state and storage.
 // Storage can throw (private modes, blocked cookies): the press still works for the open page then.
+// The switch cross-fades instead of flashing: motion.ts answers the `crossfade` event with a view transition
+// (fade.ts). Nothing answers in an automated browser or before motion.ts has loaded: the plain change runs.
 
 type Theme = "light" | "dark";
 
@@ -25,6 +27,10 @@ function apply(theme: Theme): void {
     m.media = m.dataset.scheme === theme ? "all" : "not all";
 }
 
+/** A cancelable request to run `change` as a cross-fade; dispatchEvent returns false when it was taken. */
+const fadeRequest = (change: () => void, ...classes: string[]) =>
+  new CustomEvent("crossfade", { cancelable: true, detail: { change, classes } });
+
 export function initThemeToggle(): void {
   const button = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
   if (!button) return;
@@ -33,8 +39,12 @@ export function initThemeToggle(): void {
   button.addEventListener("click", () => {
     const next: Theme = effectiveTheme() === "dark" ? "light" : "dark";
     document.documentElement.dataset.themeFlip = ""; // lets the new icon turn in (theme-toggle.css)
-    apply(next);
-    sync();
+    const change = () => {
+      apply(next);
+      sync(); // after the change: under a transition it lands a frame later
+    };
+    const taken = !navigator.webdriver && !dispatchEvent(fadeRequest(change, "vt-fade"));
+    if (!taken) change();
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {

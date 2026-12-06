@@ -142,6 +142,12 @@
     --focus: #0f7c8c; /* 4.6:1 on paper; the lighter trace colour was 2.3:1 */
     --trace-head: #0a5560; /* bright head of the scroll trace */
     --measure: 64ch; /* about 70 characters of running text */
+    /* Tracking by size (docs/APPLE_MOTION_REVIEW.md, section 15): the bigger the type, the tighter; running
+       text stays at 0; the smallest text opens up a little. */
+    --track-display: -0.035em; /* hero heading, 62 px and up */
+    --track-title: -0.02em; /* h1 and h2 */
+    --track-sub: -0.01em; /* h3, brand */
+    --track-small: 0.01em; /* 14 px and under */
   }
   /* Dark palette. It applies when the system asks for dark and the visitor has not chosen light, and
      whenever the theme toggle has set data-theme="dark" on <html>. Screen only: print is always light.
@@ -236,6 +242,9 @@
     color: var(--ink);
     font-family: var(--font-text);
     font-size: 100%;
+    /* Neither face ships an opsz axis today (Fraunces: wght and SOFT; Geist: wght), so this is inert; it
+       makes a later face with one pick its optical size by itself. */
+    font-optical-sizing: auto;
     line-height: 1.6;
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: calc(var(--header-h) + 1rem);
@@ -255,7 +264,7 @@
     font-family: var(--font-display);
     font-weight: 560;
     line-height: 1.08;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--track-title);
     margin: 0 0 var(--s2);
     text-wrap: balance;
     /* A long hyphenated or unbroken word may wrap anywhere rather than push the page sideways. */
@@ -271,7 +280,7 @@
   h3 {
     font-size: var(--step-1);
     line-height: 1.25;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--track-sub);
   }
   p,
   li {
@@ -287,6 +296,30 @@
   }
   a:hover {
     text-decoration-thickness: 2px;
+  }
+  /* the smallest text (14 px and under) opens up a little; running text and headings are set above */
+  .btn-small,
+  .stat .meta,
+  .badge-award,
+  .tag,
+  .source,
+  .stamp,
+  .rail p,
+  .feat-flag,
+  .feat-meta dt,
+  .vp-note,
+  .vp-where,
+  .vp-k,
+  .vp-pill,
+  .vp-better,
+  .bp-badge,
+  .bp-k,
+  .dt thead th,
+  .dt-chip,
+  .dt td[data-label]::before,
+  .mini-title,
+  .mini-caption {
+    letter-spacing: var(--track-small);
   }
   :focus-visible {
     outline: 3px solid var(--focus);
@@ -471,6 +504,22 @@
     background: color-mix(in srgb, var(--paper) 88%, transparent);
     backdrop-filter: saturate(1.4) blur(10px);
     border-bottom: 1px solid var(--rule);
+  }
+  /* The header is the only translucent surface (nothing sits translucent on it: the buttons in it are
+     opaque or tinted by an opacity step on their own box). Two preferences take the glass away: reduced
+     transparency makes it solid paper with no blur, and more contrast adds a firm edge as well. */
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      background: var(--paper);
+      backdrop-filter: none;
+    }
+  }
+  @media (prefers-contrast: more) {
+    .site-header {
+      background: var(--paper);
+      backdrop-filter: none;
+      border-bottom-color: var(--ink);
+    }
   }
   .header-inner {
     display: flex;
@@ -1361,7 +1410,7 @@
     font-size: clamp(2.6rem, 1.2rem + 3vw, 3.9rem);
     text-wrap: balance;
     line-height: 0.98;
-    letter-spacing: -0.035em;
+    letter-spacing: var(--track-display);
     font-weight: 600;
     margin-bottom: var(--s3);
   }
@@ -1766,6 +1815,16 @@
     }
   }
   @media (max-width: 40rem) {
+    /* Larger text on a phone (the text-size setting, docs/APPLE_MOTION_REVIEW.md section 15): labels wrap
+       and a long word breaks inside its box, so nothing pushes the page sideways. The queries are in rem,
+       so they already follow the setting. */
+    .btn {
+      white-space: normal;
+    }
+    :is(main, .site-footer)
+      :is(p, li, a, h1, h2, h3, h4, dt, dd, span, figcaption):not(:is(td, th) *) {
+      overflow-wrap: anywhere;
+    }
     .site-header {
       position: static;
     }
@@ -1951,7 +2010,27 @@ html.lenis body {
       text-decoration-thickness: 1px;
       background:
         linear-gradient(currentColor, currentColor) 0 calc(100% - 0.02em) / 0 2px no-repeat;
-      transition: background-size var(--dur-fast) var(--ease-out);
+      transition:
+        background-size var(--dur-fast) var(--ease-out),
+        opacity var(--dur-fast) var(--ease-out);
+    }
+    /* the other bare links and the disclosure summaries: the press dims them (below), so the dim is eased too */
+    .brand,
+    .hero-link,
+    .feat-link,
+    .next-study,
+    details > summary {
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+    :is(main, .site-footer) a:not([class]):active,
+    .footer-links a:active,
+    .contact-email:active,
+    .brand:active,
+    .hero-link:active,
+    .feat-link:active,
+    .next-study:active,
+    details > summary:active {
+      transition-duration: var(--dur-press);
     }
     :is(main, .site-footer) a:not([class]):focus-visible,
     .footer-links a:focus-visible,
@@ -1985,10 +2064,8 @@ html.lenis body {
     .site-nav a::after {
       transition: transform var(--dur-slow) var(--ease-spring);
     }
-    /* the hover underline draws in from the left and leaves to the right (the origin follows the state) */
-    .site-nav a:not(:hover, :focus-visible)::after {
-      transform-origin: right center;
-    }
+    /* the hover underline draws in from the left and retreats to the left: one origin, so a hover that is
+       let go mid-draw reverses from where the line is (an origin that follows the state jumps it) */
     /* nav links, the theme toggle and the ref buttons answer a press like .btn does: 0.97 at once, a
        softer release */
     .site-nav a,
@@ -2050,9 +2127,6 @@ html.lenis body {
       .pub-card:hover::before,
       .pub-card:focus-within::before {
         transform: scaleY(1);
-      }
-      .pub-card:not(:hover, :focus-within)::before {
-        transform-origin: bottom center;
       }
       @media (forced-colors: active) {
         .cert::after {
@@ -2731,12 +2805,42 @@ html.lenis body {
       }
     }
   }
+  /* Press feedback (docs/APPLE_MOTION_REVIEW.md, section 1): :active starts on pointer-down, so a bare link,
+     the brand and a disclosure summary answer the press at once, in every motion setting (an opacity dim is
+     not motion). The eased version is declared above, under no-preference. */
+  :is(main, .site-footer) a:not([class]):active,
+  .footer-links a:active,
+  .contact-email:active,
+  .brand:active,
+  .hero-link:active,
+  .feat-link:active,
+  .next-study:active,
+  details > summary:active {
+    opacity: 0.6;
+  }
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
     }
-    /* no page transition at all: navigation is a plain document swap (the at-rule is only declared
-       under no-preference above) */
+    /* Reduced motion: no scale on a press, so the same dim answers it for buttons and nav links. */
+    .btn:active,
+    .site-nav a:active,
+    .ref-link:active,
+    .ref-copy:active,
+    .filter-btn:active {
+      opacity: 0.7;
+    }
+    /* No page transition at all: navigation is a plain document swap (the at-rule is only declared under
+       no-preference above). In-page changes that would otherwise jump (the theme, the publication filter)
+       cross-fade for a short moment instead: opacity only, no movement (view-transition rules below). */
+  }
+  /* A same-document view transition that is only a fade: the old page stays, the new one fades in over it.
+     theme.ts and the publications filter add the class for the length of the transition. Opacity only. */
+  :root.vt-fade::view-transition-old(root) {
+    animation: none;
+  }
+  :root.vt-fade::view-transition-new(root) {
+    animation: vt-fade var(--dur-base) var(--ease-out) both;
   }
   @keyframes sym-fade {
     from {
@@ -3033,6 +3137,11 @@ html.lenis body {
   @keyframes pop {
     from {
       transform: scale(0);
+    }
+  }
+  @keyframes vt-fade {
+    from {
+      opacity: 0;
     }
   }
   @keyframes vt-out {
