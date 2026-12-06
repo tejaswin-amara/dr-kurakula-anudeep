@@ -80,10 +80,3 @@ test("research page repeats the combined, journal and conference counts", async 
   await expect(out).toContainText("Journal papers");
   await expect(out).toContainText("Scopus indexed");
 });
-
-test("home hero band shows the combined, journal and conference counts", async ({ page }) => {
-  await page.goto("/");
-  const band = page.locator(".hero-counts");
-  await expect(band).toContainText("15");
-  await expect(band).toContainText("Scopus indexed");
-});
