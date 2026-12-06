@@ -13,5 +13,11 @@
   "dma": { "minC": -140, "maxC": 100 },
   "twinSyncError": { "min": 0.0013, "max": 0.0088 },
   "boards": ["Raspberry Pi", "STM32 Nucleo-L432KC", "Arduino", "ESP32"],
-  "project": "DRDO-CARS"
+  "project": "DRDO-CARS",
+  "declaredCounts": {
+    "_source": "Stated by the author on 6 Dec 2026: 5 journals (3 SCI, 2 UGC CARE), 9 conference papers (3 published, 6 accepted), 1 under review, 2 patents. Two of the six accepted conference papers are not yet entered in publications.json, so the accepted count cannot be derived from the entries; tests require the entries never to exceed it.",
+    "journalsSci": 3,
+    "journalsUgcCare": 2,
+    "conferencesAccepted": 6
+  }
 }

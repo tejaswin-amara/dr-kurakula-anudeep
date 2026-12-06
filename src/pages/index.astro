@@ -33,9 +33,14 @@ if (!grant) throw new Error("profile.json: recognition needs a grant entry");
 // Key figures are derived from the data files, so they cannot drift from the lists.
 const stats = [
   {
-    value: String(paperCounts.published),
-    label: "Published papers",
-    detail: `${paperCounts.journals} journal, ${paperCounts.published - paperCounts.journals} conference. ${paperCounts.accepted} more accepted, ${paperCounts.underReview} under review.`,
+    value: String(paperCounts.journals),
+    label: "Journal papers",
+    detail: `${paperCounts.journalsSci} SCI, ${paperCounts.journalsUgcCare} UGC\u00a0CARE. ${paperCounts.underReview} more under review.`,
+  },
+  {
+    value: String(paperCounts.conferences),
+    label: "Conference papers",
+    detail: `${paperCounts.conferencesPublished} published, ${paperCounts.acceptedConferences} accepted.`,
   },
   {
     value: String(patents.length),
@@ -153,7 +158,7 @@ const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
         <div class="section-head">
           <h2 id="numbers-heading">Published, granted, funded</h2>
         </div>
-        <ul class="stat-list">
+        <ul class="stat-list stat-list-5">
           {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
         </ul>
       </section>

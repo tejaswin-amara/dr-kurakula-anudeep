@@ -78,6 +78,7 @@ const specs = {
       "?issue": "s",
       "?pages": "s",
       "?award": "s",
+      "?indexing": "SCI|UGC CARE",
       "?listed": "b",
     },
   ],
@@ -101,6 +102,12 @@ const specs = {
     twinSyncError: { min: "n", max: "n" },
     boards: ["s"],
     project: "s",
+    declaredCounts: {
+      "?_source": "s",
+      journalsSci: "n",
+      journalsUgcCare: "n",
+      conferencesAccepted: "n",
+    },
   },
 };
 

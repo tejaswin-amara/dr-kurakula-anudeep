@@ -20,6 +20,8 @@ const publications = defineCollection({
     /** Page range or article number (e70436). */
     pages: z.string().optional(),
     award: z.string().optional(),
+    /** Journals only: the index the journal is listed in. */
+    indexing: z.enum(["SCI", "UGC CARE"]).optional(),
     tags: z.array(z.string()),
     /** Omitted when there is nothing citable yet (under review). */
     bibtex: z.string().optional(),
