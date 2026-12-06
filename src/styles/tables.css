@@ -85,7 +85,6 @@
     font-weight: 600;
     white-space: nowrap;
   }
-
   .dt-none {
     color: var(--graphite);
   }
@@ -152,6 +151,76 @@
     }
 
     .dt td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--graphite);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* empty years in the teaching matrix are dropped from the card */
+    .dt-matrix td.dt-cell.dt-cell-empty {
+      display: none;
+    }
+
+    .dt-matrix th.dt-year,
+    .dt-matrix td.dt-cell {
+      text-align: left;
+    }
+
+    .dt-matrix td.dt-cell {
+      display: inline-block;
+      padding-right: 0.5rem;
+    }
+  }
+
+  /* The teaching matrix has five year columns of "Semester II" chips, which need about 55 rem of table.
+     Between 40 and 55 rem it is the same list of cards the other tables become below 40 rem. */
+  @container (min-width: 40.01rem) and (max-width: 55rem) {
+    .dt-matrix,
+    .dt-matrix tbody,
+    .dt-matrix tr,
+    .dt-matrix th,
+    .dt-matrix td {
+      display: block;
+      min-width: 0;
+    }
+
+    .dt-matrix caption {
+      display: block;
+    }
+
+    .dt-matrix thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .dt-matrix tbody tr {
+      margin-bottom: var(--s2);
+      padding: var(--s2);
+      border: 1px solid var(--rule-strong);
+      border-radius: 2px;
+      background: var(--surface);
+    }
+
+    .dt-matrix tbody th,
+    .dt-matrix tbody td {
+      padding: 0.5rem 0;
+      border: 0;
+    }
+
+    .dt-matrix tbody th {
+      padding-top: 0;
+      border-bottom: 1px solid var(--rule);
+      white-space: normal;
+    }
+
+    .dt-matrix td[data-label]::before {
       content: attr(data-label);
       display: block;
       margin-bottom: 0.2rem;

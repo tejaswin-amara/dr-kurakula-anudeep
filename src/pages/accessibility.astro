@@ -20,7 +20,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <div class="section-head"><h2 id="inplace-heading">What is in place</h2></div>
         <ul>
           <li>A skip link, a single main landmark and a logical heading order on every page.</li>
-          <li>Visible keyboard focus and controls and links at least 24 px in size (the WCAG 2.2 minimum).</li>
+          <li>Visible keyboard focus, and controls and standalone links at least 24 px (links inside a sentence follow the line height).</li>
           <li>Light and dark colour schemes that follow your system setting until you press the theme button in the header (it switches at once, and your choice is remembered on this device), and motion that stops when you ask your system to reduce it. That covers the signal trace, the counting figures, the page transitions and the button responses, and the final values are always in the page text.</li>
           <li>Charts are drawn as static graphics with a text description and a data table behind each one.</li>
           <li>Equations are written in MathML so screen readers can read them.</li>
@@ -50,7 +50,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           If something here is hard to use, write to <a href={`mailto:${profile.email}`}>{profile.email}</a> with the page
           address and what went wrong. Please say which assistive technology you use if that helps.
         </p>
-        <p class="meta">Last reviewed 2 December 2026.</p>
+        <p class="meta">Last reviewed 6 December 2026.</p>
       </section>
     </div>
   </div>
