@@ -1,7 +1,9 @@
 ---
 import PageHead from "../../components/PageHead.astro";
 import ResearchCircuit from "../../components/ResearchCircuit.astro";
+import StatTile from "../../components/StatTile.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { paperStatTiles } from "../../lib/facts";
 ---
 
 <BaseLayout
@@ -15,6 +17,12 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     </p>
   </PageHead>
   <div class="wrap page">
+    <section class="traced" aria-labelledby="output-heading">
+      <h2 id="output-heading">Research output</h2>
+      <ul class="stat-list stat-list-3">
+        {paperStatTiles().map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
+      </ul>
+    </section>
     <div class="traced">
       <ResearchCircuit headingLevel={2} />
     </div>

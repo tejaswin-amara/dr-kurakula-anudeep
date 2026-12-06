@@ -600,7 +600,9 @@
     .stat-list {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-    .stat-list-5 {
+    .stat-list-5,
+    .stat-list-6,
+    .stat-list-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
@@ -3015,4 +3017,41 @@ html.lenis body {
       font-size: 10.5pt;
     }
   }
+}
+
+/* Paper counts at the foot of the hero band */
+.hero-counts {
+  list-style: none;
+  margin: var(--s5) 0 0;
+  padding: var(--s4) 0 var(--s5);
+  border-top: 1px solid var(--scope-grid);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s3);
+  color: var(--scope-ink);
+}
+.hero-counts li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.hc-value {
+  font-family: var(--font-display, serif);
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  line-height: 1;
+}
+.hc-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.hc-detail {
+  color: var(--scope-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.hero-band {
+  padding-top: 0;
+}
+.hero-counts-wrap {
+  padding-left: calc(var(--gutter) + var(--trace-pad));
 }
