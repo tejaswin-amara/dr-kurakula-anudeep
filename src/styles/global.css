@@ -107,6 +107,34 @@
       1.002,
       1
     );
+    /* a livelier spring (about 25% overshoot) for icon turns and pops. Both springs are the damped-spring
+       curve from motion-dom's spring generator: soft is stiffness 260, damping 24; bounce is stiffness
+       600, damping 19 (generation: docs/adr/0012). */
+    --ease-spring-bounce: linear(
+      0,
+      0.2388,
+      0.6992,
+      1.081,
+      1.2545,
+      1.239,
+      1.127,
+      1.0107,
+      0.9426,
+      0.9302,
+      0.9537,
+      0.9866,
+      1.0104,
+      1.0189,
+      1.0153,
+      1.0068,
+      0.9991,
+      0.9954,
+      0.9953,
+      0.9973,
+      0.9996,
+      1.001,
+      1
+    );
     /* stagger step for sqrt-spaced sequences: every gap is at most 80 ms */
     --stagger: 70ms;
     --press-scale: 0.97;
@@ -1830,8 +1858,8 @@ html.lenis body {
       view-transition-name: nav-pip;
     }
     ::view-transition-group(nav-pip) {
-      animation-duration: var(--dur-base);
-      animation-timing-function: var(--ease-out);
+      animation-duration: var(--dur-slow);
+      animation-timing-function: var(--ease-spring);
     }
 
     /* motion: buttons and links. Hover and keyboard focus energise, a press answers the click.
@@ -1948,7 +1976,7 @@ html.lenis body {
     }
 
     .site-nav a::after {
-      transition: transform var(--dur-base) var(--ease-out);
+      transition: transform var(--dur-slow) var(--ease-spring);
     }
     /* the hover underline draws in from the left and leaves to the right (the origin follows the state) */
     .site-nav a:not(:hover, :focus-visible)::after {
@@ -2559,7 +2587,7 @@ html.lenis body {
       transform: translateY(4px);
     }
     .table-wrap.rv-in tbody tr {
-      animation: row-in var(--dur-base) var(--ease-out) backwards;
+      animation: row-in var(--dur-slow) var(--ease-spring) backwards;
       animation-delay: calc(var(--i, 0) * 45ms);
     }
 
@@ -2589,28 +2617,50 @@ html.lenis body {
     .cert.rv-in .stamp-granted {
       animation: stamp-land var(--dur-scene) var(--ease-spring) 0.1s backwards;
     }
-    /* One spark burst as the stamp lands: eight dots in a single pseudo-element, scaled outward and faded.
-       No script, no image, finished after 0.7 s; the static page never shows it. */
+    /* The stamp burst and the spring landing come from physics.ts (ADR 0012), a lazy chunk that only runs
+       when motion is allowed. The particles live in one aria-hidden box inside the stamp and are removed
+       when they land; with no script, under reduced motion, in forced colours and in print there is none. */
     .stamp-granted {
       position: relative;
     }
-    .cert.rv-in .stamp-granted::before {
-      content: "";
+    .cert.rv-in .stamp-granted.ph-own {
+      animation: none; /* physics.ts lands the stamp on a velocity spring instead of stamp-land */
+    }
+    .ph-burst {
       position: absolute;
-      inset: -1.1rem -1.4rem;
+      inset: 0;
       pointer-events: none;
-      background:
-        radial-gradient(circle, var(--amber-trace) 0 2px, transparent 2.5px) 50% 0 / 100% 100%
-        no-repeat,
-        radial-gradient(circle, var(--signal-trace) 0 2px, transparent 2.5px) 100% 50% / 100% 100%
-        no-repeat,
-        radial-gradient(circle, var(--amber-trace) 0 2px, transparent 2.5px) 50% 100% / 100% 100%
-        no-repeat,
-        radial-gradient(circle, var(--signal-trace) 0 2px, transparent 2.5px) 0 50% / 100% 100%
-        no-repeat;
-      background-size: 6px 6px;
-      transform-origin: center;
-      animation: stamp-spark 0.7s var(--ease-out) 0.35s both;
+    }
+    .ph-p {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      margin: -2.5px 0 0 -2.5px;
+      border-radius: 50%;
+      background: var(--signal-trace);
+      pointer-events: none;
+    }
+    .ph-p.is-amber {
+      background: var(--amber-trace);
+    }
+    @media print, (forced-colors: active) {
+      .ph-burst {
+        display: none;
+      }
+    }
+    /* Spring tilt and press (physics.ts) own the transform of the element while the pointer is on it, so
+       the plain CSS lift, press and their transitions stand down once the class is there. */
+    .cert.ph-tilt,
+    .btn-primary.ph-press {
+      transition: none;
+    }
+    .cert.ph-tilt:hover {
+      transform: none;
+    }
+    .btn-primary.ph-press:active {
+      transform: translateY(1px); /* the scale is a spring now, only the 1 px drop stays */
     }
     .ref-copy.is-copied {
       animation: copy-pop var(--dur-slow) var(--ease-out);
@@ -2781,16 +2831,6 @@ html.lenis body {
   @keyframes rule-draw {
     from {
       transform: scaleX(0);
-    }
-  }
-  @keyframes stamp-spark {
-    from {
-      opacity: 1;
-      transform: scale(0.35);
-    }
-    to {
-      opacity: 0;
-      transform: scale(1.25);
     }
   }
   @keyframes stamp-land {
