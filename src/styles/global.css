@@ -982,6 +982,7 @@
   .contact-term {
     display: block;
     margin-bottom: var(--s2);
+    margin-left: -15px; /* the pad's outer edge (x = 15 of 44) sits on the heading's left edge, not 15px inside it */
     overflow: visible;
   }
   .ct-wire,
