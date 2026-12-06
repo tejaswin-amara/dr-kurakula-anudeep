@@ -23,7 +23,7 @@ test("featured section sits between Research and the numbers", async ({ page }) 
   const heads = await page.locator("main h2").allTextContents();
   const i = heads.indexOf("Research roles at BITS Pilani");
   expect(i).toBeGreaterThan(heads.indexOf("Research"));
-  expect(i).toBeLessThan(heads.indexOf("Published, granted, funded"));
+  expect(i).toBeLessThan(heads.indexOf("Granted and funded"));
 });
 
 test("about marks exactly the two featured appointments", async ({ page }) => {
