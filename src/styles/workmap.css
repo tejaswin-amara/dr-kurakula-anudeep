@@ -118,9 +118,14 @@
     font-size: 0.85rem;
   }
   .wm-text li {
-    margin-bottom: 0.25rem;
+    margin-bottom: 0;
   }
+  /* Each link is a 28 px target (docs/APPLE_HIG_REVIEW.md M5). The list is closed by default and 25 rows long,
+     so 28 rather than 44; the rows touch, so the targets do not overlap or leave gaps. */
   .wm-text a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
     color: var(--scope-ink);
     margin-right: 0.35rem;
   }
@@ -197,6 +202,18 @@
   .wm-node:focus-visible .wm-dot,
   .wm-node.on .wm-dot {
     transform: scale(1.25);
+  }
+  /* Press feedback for a node link (docs/APPLE_MOTION_REVIEW.md A1): :active starts at pointer-down, and the
+     mark and its label dim at once, in every motion setting (an opacity dim is not motion). Nothing moves
+     or changes size, so the layout, the wires and the scan are as they were. In forced colours, where
+     colour cannot carry the cue, the label is also underlined while it is held. */
+  .wm-node:active :is(.wm-dot, .wm-halo, .wm-core, .wm-label) {
+    opacity: 0.55;
+  }
+  @media (forced-colors: active) {
+    .wm-node:active .wm-label {
+      text-decoration: underline;
+    }
   }
   /* Pointing at or focusing a node keeps it, its neighbours and the wires between them; the rest recedes. */
   .workmap svg[data-focus] .wm-node:not(.on),
@@ -348,10 +365,19 @@
         opacity var(--dur-fast) var(--ease-out);
     }
     .wm-dot {
-      transition: transform var(--dur-fast) var(--ease-out);
+      transition:
+        transform var(--dur-fast) var(--ease-out),
+        opacity var(--dur-fast) var(--ease-out);
+    }
+    .wm-label {
+      transition: opacity var(--dur-fast) var(--ease-out);
     }
     :is(.wm-halo, .wm-core, .wm-ring) {
       transition: opacity var(--dur-fast) var(--ease-out);
+    }
+    /* the press lands at once; the release is the eased one above */
+    .wm-node:active :is(.wm-dot, .wm-halo, .wm-core, .wm-label) {
+      transition-duration: var(--dur-press);
     }
     /* Pointing at a node: the ring breathes once, and a bright dash travels each lit wire toward it,
        three passes at most, so the trace feels alive and then rests */

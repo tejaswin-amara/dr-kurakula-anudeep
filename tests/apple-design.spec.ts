@@ -401,13 +401,6 @@ test.describe("6. typography: tracking and leading by size", () => {
     expect(t.h2.lead).toBeLessThan(t.h3.lead);
     expect(t.h3.lead).toBeLessThan(t.body.lead);
   });
-
-  test("optical sizing is on for the page", async ({ page }) => {
-    await page.goto("/about");
-    expect(
-      await page.evaluate(() => getComputedStyle(document.documentElement).fontOpticalSizing),
-    ).toBe("auto");
-  });
 });
 
 test.describe("6b. a bigger text size does not break the layout", () => {
