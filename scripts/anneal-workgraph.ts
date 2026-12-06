@@ -9,6 +9,13 @@
 // Prints the best table to paste into workgraph.ts, with its measurements. The result depends on the
 // start (random, or a JSON file of places such as the current table) and the seed; refine a table by
 // passing it as the sixth argument: node /tmp/anneal.mjs wide 1 40000 <seed> places.json
+//
+// To keep a look while removing its defects (layout B: the original organic map, cleaned), pass a pull
+// and a limit as the seventh and eighth arguments. The start file then also anchors the search: every
+// dot pays a quadratic price for moving away from it, and more than the limit (viewBox units) is
+// charged heavily. The calm terms (short wires, spread threads) are switched off, because the start
+// already has the look being kept:
+//   node /tmp/anneal.mjs wide 1 60000 7 start-wide.json 0.02 40
 import { readFileSync } from "node:fs";
 import {
   buildWorkGraph,
@@ -25,6 +32,11 @@ const iterations = Number(process.argv[4] ?? 40000);
 const startSeed = Number(process.argv[5] ?? 12345);
 /** Optional start: a JSON file of places to refine at a lower temperature, instead of random places. */
 const startFile = process.argv[6];
+/** Weight of the quadratic pull toward the start places (0: none) and the displacement the search may not exceed. */
+const pull = Number(process.argv[7] ?? 0);
+const maxMove = Number(process.argv[8] ?? 40);
+const anchor: Record<string, [number, number]> =
+  startFile && pull > 0 ? JSON.parse(readFileSync(process.env.ANCHOR ?? startFile, "utf8")) : {};
 const narrow = variant === "narrow";
 const frame = narrow ? FRAME_NARROW : FRAME_WIDE;
 const graph = narrow ? narrowGraph(buildWorkGraph()) : buildWorkGraph();
@@ -46,8 +58,8 @@ const gauss = () => Math.sqrt(-2 * Math.log(rand() + 1e-12)) * Math.cos(2 * Math
 
 type Places = Record<string, [number, number]>;
 
-function energy(places: Places): { e: number; ok: boolean } {
-  const { nodes, edges } = layoutWorkGraph(graph, frame.w, frame.h, { narrow, places });
+function energy(places: Places, flips: string[]): { e: number; ok: boolean } {
+  const { nodes, edges } = layoutWorkGraph(graph, frame.w, frame.h, { narrow, places, flips });
   const m = measureLayout(nodes, edges, frame);
   let e = 0;
   const reach = (n: (typeof nodes)[0]) => n.r + (n.kind === "thread" ? THREAD_HALO : 0);
@@ -74,7 +86,39 @@ function energy(places: Places): { e: number; ok: boolean } {
     if (v < MARGIN_LO) e += (MARGIN_LO - v) ** 2 * 80;
     if (v > MARGIN_HI) e += (v - MARGIN_HI) ** 2 * 3;
   }
+  // stay near the start places (layout B)
+  let worst = 0;
+  for (const n of nodes) {
+    const home = anchor[n.id];
+    if (!home) continue;
+    const d = Math.hypot(n.x - home[0], n.y - home[1]);
+    worst = Math.max(worst, d);
+    e += d * d * pull;
+    if (d > maxMove) e += (d - maxMove) ** 2 * 40;
+  }
   // calm: short wires, and the three threads well apart
+  if (pull === 0) calm(nodes, edges, (v) => (e += v));
+  const ok =
+    worst <= maxMove + 0.5 &&
+    m.nodeGap >= NODE_T - 4 &&
+    m.labelGap >= LABEL_T - 3 &&
+    m.labelDotGap >= DOT_T - 3 &&
+    m.crossings === 0 &&
+    m.wiresOverDots === 0 &&
+    m.wiresThroughLabels <= 0 &&
+    m.margin.left >= 2 &&
+    m.margin.top >= 2 &&
+    m.margin.right >= 2 &&
+    m.margin.bottom >= 2;
+  return { e, ok };
+}
+
+function calm(
+  nodes: ReturnType<typeof layoutWorkGraph>["nodes"],
+  edges: ReturnType<typeof layoutWorkGraph>["edges"],
+  add: (v: number) => void,
+) {
+  let e = 0;
   for (const w of edges) {
     const a = nodes.find((n) => n.id === w.source);
     const b = nodes.find((n) => n.id === w.target);
@@ -92,18 +136,7 @@ function energy(places: Places): { e: number; ok: boolean } {
       const d = Math.hypot(t[i].x - t[j].x, t[i].y - t[j].y);
       if (d < (narrow ? 130 : 210)) e += ((narrow ? 130 : 210) - d) ** 2 * 0.2;
     }
-  const ok =
-    m.nodeGap >= NODE_T - 4 &&
-    m.labelGap >= LABEL_T - 3 &&
-    m.labelDotGap >= DOT_T - 3 &&
-    m.crossings === 0 &&
-    m.wiresOverDots === 0 &&
-    m.wiresThroughLabels <= 0 &&
-    m.margin.left >= 2 &&
-    m.margin.top >= 2 &&
-    m.margin.right >= 2 &&
-    m.margin.bottom >= 2;
-  return { e, ok };
+  add(e);
 }
 
 const radiusOf = (id: string) => {
@@ -118,39 +151,48 @@ const clamp = (id: string, x: number, y: number): [number, number] => {
   ];
 };
 
-let best: { places: Places; e: number; ok: boolean } | null = null;
+const edgeKeys = graph.edges.map((e) => `${e.source}|${e.target}`);
+const startFlips: string[] = process.env.FLIPS ? JSON.parse(process.env.FLIPS) : [];
+let best: { places: Places; flips: string[]; e: number; ok: boolean } | null = null;
 for (let run = 0; run < restarts; run++) {
   let places: Places = {};
+  let flips = startFlips;
   for (const id of ids) places[id] = clamp(id, rand() * frame.w, rand() * frame.h);
   if (startFile) {
     const given = JSON.parse(readFileSync(startFile, "utf8")) as Places;
     for (const id of ids) if (given[id]) places[id] = clamp(id, given[id][0], given[id][1]);
   }
-  let cur = energy(places);
+  let cur = energy(places, flips);
   const t0 = startFile ? 60 : 400;
   const t1 = 0.3;
   for (let it = 0; it < iterations; it++) {
     const temp = t0 * (t1 / t0) ** (it / iterations);
     const sigma = 4 + 60 * (1 - it / iterations) ** 2;
     const next: Places = { ...places };
+    let nextFlips = flips;
     const roll = rand();
-    if (roll < 0.08) {
+    if (roll < 0.12) {
+      // bow one wire the other way round
+      const k = edgeKeys[Math.floor(rand() * edgeKeys.length)];
+      nextFlips = flips.includes(k) ? flips.filter((f) => f !== k) : [...flips, k];
+    } else if (pull === 0 && roll < 0.2) {
       const [a, b] = [ids[Math.floor(rand() * ids.length)], ids[Math.floor(rand() * ids.length)]];
       if (a === b) continue;
       next[a] = clamp(a, places[b][0], places[b][1]);
       next[b] = clamp(b, places[a][0], places[a][1]);
-    } else if (roll < 0.11) {
+    } else if (pull === 0 && roll < 0.23) {
       const a = ids[Math.floor(rand() * ids.length)];
       next[a] = clamp(a, rand() * frame.w, rand() * frame.h);
     } else {
       const a = ids[Math.floor(rand() * ids.length)];
       next[a] = clamp(a, places[a][0] + gauss() * sigma, places[a][1] + gauss() * sigma);
     }
-    const c = energy(next);
+    const c = energy(next, nextFlips);
     if (c.e < cur.e || rand() < Math.exp((cur.e - c.e) / temp)) {
       places = next;
+      flips = nextFlips;
       cur = c;
-      if (!best || cur.e < best.e) best = { places, e: cur.e, ok: cur.ok };
+      if (!best || cur.e < best.e) best = { places, flips, e: cur.e, ok: cur.ok };
     }
     if (it % 5000 === 0)
       console.error(
@@ -163,9 +205,18 @@ if (best) {
   const { nodes, edges } = layoutWorkGraph(graph, frame.w, frame.h, {
     narrow,
     places: best.places,
+    flips: best.flips,
   });
   console.log(JSON.stringify(measureLayout(nodes, edges, frame)));
   console.log(`energy ${best.e.toFixed(1)} ok ${best.ok}`);
+  if (Object.keys(anchor).length) {
+    const moves = Object.entries(best.places).map(([id, [x, y]]) =>
+      Math.hypot(x - anchor[id][0], y - anchor[id][1]),
+    );
+    const mean = moves.reduce((a, b) => a + b, 0) / moves.length;
+    console.log(`max move ${Math.max(...moves).toFixed(1)} mean ${mean.toFixed(1)}`);
+  }
+  console.log(`flips ${JSON.stringify(best.flips)}`);
   console.log(
     Object.entries(best.places)
       .map(([id, [x, y]]) => `  "${id}": [${x}, ${y}],`)

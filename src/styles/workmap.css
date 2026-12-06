@@ -355,3 +355,18 @@
     }
   }
 }
+
+/* layout B labels */
+@layer components {
+  /* Paper labels stay visible but sit back from the method and thread labels: muted ink,
+     regular weight (8.4:1 on the scope panel, above the 4.5:1 minimum). */
+  .k-paper .wm-label {
+    fill: var(--scope-muted);
+    font-weight: 400;
+  }
+  @media (forced-colors: active) {
+    .k-paper .wm-label {
+      fill: CanvasText;
+    }
+  }
+}
