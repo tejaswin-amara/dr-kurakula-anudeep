@@ -422,6 +422,8 @@ test.describe("6b. a bigger text size does not break the layout", () => {
     };
     const ctx = await chromium.launchPersistentContext(dir, {
       executablePath: use.launchOptions?.executablePath,
+      // the old headless shell (the CI default) ignores the font-size setting; the full Chromium reads it
+      channel: use.launchOptions?.executablePath ? undefined : "chromium",
       args: use.launchOptions?.args,
       viewport: { width: 1280, height: 800 },
     });

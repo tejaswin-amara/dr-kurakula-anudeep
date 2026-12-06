@@ -36,6 +36,9 @@ test("no page-level horizontal scroll with the default font size at 200% (phone 
   const executablePath = testInfo.project.use.launchOptions?.executablePath;
   const context = await chromium.launchPersistentContext(dir, {
     executablePath,
+    // CI has no executablePath: the full Chromium (new headless) reads the Preferences file, the old
+    // headless shell ignores the font-size setting
+    channel: executablePath ? undefined : "chromium",
     args: ["--no-sandbox"],
     viewport: { width: 390, height: 800 },
   });
