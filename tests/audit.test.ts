@@ -213,3 +213,24 @@ describe("canonical deployment URL (Vercel only, ADR 0007)", () => {
     }
   });
 });
+
+// docs/ANTI_SLOP_PLAN.md W1: running copy is written for readers. Template punctuation and filler that the
+// anti-slop sources agree on (an em dash as casual punctuation, "learn more", "leverage") stays out of the
+// text the site renders. Titles, citations and the author's own words are not rewritten to satisfy this:
+// the list is short and only holds phrases that carry no meaning.
+describe("copy: no template filler", () => {
+  const rendered = [...walk("src/data").filter((f) => f.endsWith(".json")), ...uiFiles];
+  it("has no em dash in rendered copy", () => {
+    const hits = rendered.filter((f) => read(f).includes("—"));
+    expect(hits).toEqual([]);
+  });
+  it("has no marketing filler phrases", () => {
+    const filler =
+      /\b(learn more|in order to|utilize[sd]?|leverag(?:e|es|ed|ing)|seamless(?:ly)?|cutting-edge|game-chang\w+|revolutionary)\b/i;
+    const hits = rendered.flatMap((f) => {
+      const m = read(f).match(filler);
+      return m ? [`${f}: ${m[0]}`] : [];
+    });
+    expect(hits).toEqual([]);
+  });
+});

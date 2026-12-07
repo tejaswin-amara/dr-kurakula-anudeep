@@ -10,11 +10,11 @@
   }
   .pfig figcaption {
     font-size: 0.95rem;
-    max-width: 44rem;
+    max-width: var(--measure);
   }
   .pd-take {
     margin: var(--s1) 0 var(--s3);
-    max-width: 44rem;
+    max-width: var(--measure-lead);
     color: var(--graphite);
   }
   .pd-group {
@@ -177,14 +177,14 @@
 
   .pd-note {
     margin: var(--s2) 0 0;
-    max-width: 44rem;
+    max-width: var(--measure);
     font-size: 0.95rem;
   }
 
   /* text equivalent */
   .pd-text {
     margin-top: var(--s2);
-    max-width: 44rem;
+    max-width: var(--measure);
   }
   .pd-text ol {
     margin: var(--s1) 0 0;
