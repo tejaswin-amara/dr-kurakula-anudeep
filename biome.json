@@ -28,7 +28,8 @@
       "!!**/node_modules",
       "!!**/.lighthouseci",
       "!!**/test-results",
-      "!!**/playwright-report"
+      "!!**/playwright-report",
+      "!docs/REPO_DISPOSITION.md"
     ]
   },
   "overrides": [

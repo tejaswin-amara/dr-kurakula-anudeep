@@ -1,0 +1,19 @@
+{
+  // Development mirror only (ADR 0013). Vercel stays the stable production host (ADR 0007).
+  // Static assets from dist/ plus a small Worker that adds noindex and security headers.
+  // No secrets, variables, KV or other bindings: the admin does not exist on this host.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dr-kurakula-anudeep",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // Required by `wrangler preview` (Workers Builds pull-request previews); empty because the
+  // preview needs no separate settings.
+  "previews": {}
+}

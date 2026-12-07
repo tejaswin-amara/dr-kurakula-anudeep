@@ -1,0 +1,1037 @@
+{
+  "source": "REPOSITORY_REFERENCE_APPENDIX.md, Appendix A (19-layer frontend index, verbatim section)",
+  "sha256": "71fbbac4dc5c635600fb03121eedc15e3b3cdc52cf3778a2925bd725d215c607",
+  "note": "Frozen occurrences in source order, one per owner/repo in parentheses. The source gives owner/repo only, so the URL is derived. Do not regenerate from docs/repo-disposition.csv.",
+  "entries": [
+    {
+      "layer": 1,
+      "repo": "vercel/next.js",
+      "url": "https://github.com/vercel/next.js"
+    },
+    {
+      "layer": 1,
+      "repo": "cloudflare/vinext",
+      "url": "https://github.com/cloudflare/vinext"
+    },
+    {
+      "layer": 1,
+      "repo": "TanStack/router",
+      "url": "https://github.com/TanStack/router"
+    },
+    {
+      "layer": 1,
+      "repo": "withastro/astro",
+      "url": "https://github.com/withastro/astro"
+    },
+    {
+      "layer": 1,
+      "repo": "QwikDev/qwik",
+      "url": "https://github.com/QwikDev/qwik"
+    },
+    {
+      "layer": 1,
+      "repo": "remix-run/react-router",
+      "url": "https://github.com/remix-run/react-router"
+    },
+    {
+      "layer": 1,
+      "repo": "sveltejs/kit",
+      "url": "https://github.com/sveltejs/kit"
+    },
+    {
+      "layer": 1,
+      "repo": "nuxt/nuxt",
+      "url": "https://github.com/nuxt/nuxt"
+    },
+    {
+      "layer": 1,
+      "repo": "solidjs/solid-start",
+      "url": "https://github.com/solidjs/solid-start"
+    },
+    {
+      "layer": 1,
+      "repo": "bigskysoftware/htmx",
+      "url": "https://github.com/bigskysoftware/htmx"
+    },
+    {
+      "layer": 1,
+      "repo": "alpinejs/alpine",
+      "url": "https://github.com/alpinejs/alpine"
+    },
+    {
+      "layer": 1,
+      "repo": "lit/lit",
+      "url": "https://github.com/lit/lit"
+    },
+    {
+      "layer": 2,
+      "repo": "oven-sh/bun",
+      "url": "https://github.com/oven-sh/bun"
+    },
+    {
+      "layer": 2,
+      "repo": "denoland/deno",
+      "url": "https://github.com/denoland/deno"
+    },
+    {
+      "layer": 2,
+      "repo": "vitejs/vite",
+      "url": "https://github.com/vitejs/vite"
+    },
+    {
+      "layer": 2,
+      "repo": "rolldown/rolldown",
+      "url": "https://github.com/rolldown/rolldown"
+    },
+    {
+      "layer": 2,
+      "repo": "web-infra-dev/rspack",
+      "url": "https://github.com/web-infra-dev/rspack"
+    },
+    {
+      "layer": 2,
+      "repo": "web-infra-dev/rsbuild",
+      "url": "https://github.com/web-infra-dev/rsbuild"
+    },
+    {
+      "layer": 2,
+      "repo": "vercel/turbo",
+      "url": "https://github.com/vercel/turbo"
+    },
+    {
+      "layer": 2,
+      "repo": "nrwl/nx",
+      "url": "https://github.com/nrwl/nx"
+    },
+    {
+      "layer": 2,
+      "repo": "swc-project/swc",
+      "url": "https://github.com/swc-project/swc"
+    },
+    {
+      "layer": 2,
+      "repo": "oxc-project/oxc",
+      "url": "https://github.com/oxc-project/oxc"
+    },
+    {
+      "layer": 2,
+      "repo": "parcel-bundler/lightningcss",
+      "url": "https://github.com/parcel-bundler/lightningcss"
+    },
+    {
+      "layer": 3,
+      "repo": "tailwindlabs/tailwindcss",
+      "url": "https://github.com/tailwindlabs/tailwindcss"
+    },
+    {
+      "layer": 3,
+      "repo": "unocss/unocss",
+      "url": "https://github.com/unocss/unocss"
+    },
+    {
+      "layer": 3,
+      "repo": "facebook/stylex",
+      "url": "https://github.com/facebook/stylex"
+    },
+    {
+      "layer": 3,
+      "repo": "vanilla-extract-css/vanilla-extract",
+      "url": "https://github.com/vanilla-extract-css/vanilla-extract"
+    },
+    {
+      "layer": 3,
+      "repo": "chakra-ui/panda",
+      "url": "https://github.com/chakra-ui/panda"
+    },
+    {
+      "layer": 3,
+      "repo": "joe-bell/cva",
+      "url": "https://github.com/joe-bell/cva"
+    },
+    {
+      "layer": 3,
+      "repo": "nextui-org/tailwind-variants",
+      "url": "https://github.com/nextui-org/tailwind-variants"
+    },
+    {
+      "layer": 3,
+      "repo": "pacocoursey/next-themes",
+      "url": "https://github.com/pacocoursey/next-themes"
+    },
+    {
+      "layer": 3,
+      "repo": "fontsource/fontsource",
+      "url": "https://github.com/fontsource/fontsource"
+    },
+    {
+      "layer": 4,
+      "repo": "google-labs-code/design.md",
+      "url": "https://github.com/google-labs-code/design.md"
+    },
+    {
+      "layer": 4,
+      "repo": "VoltAgent/awesome-design-md",
+      "url": "https://github.com/VoltAgent/awesome-design-md"
+    },
+    {
+      "layer": 4,
+      "repo": "nexu-io/open-design",
+      "url": "https://github.com/nexu-io/open-design"
+    },
+    {
+      "layer": 4,
+      "repo": "manalkaff/opendesign",
+      "url": "https://github.com/manalkaff/opendesign"
+    },
+    {
+      "layer": 4,
+      "repo": "onlook-dev/onlook",
+      "url": "https://github.com/onlook-dev/onlook"
+    },
+    {
+      "layer": 4,
+      "repo": "penpot/penpot",
+      "url": "https://github.com/penpot/penpot"
+    },
+    {
+      "layer": 4,
+      "repo": "amzn/style-dictionary",
+      "url": "https://github.com/amzn/style-dictionary"
+    },
+    {
+      "layer": 5,
+      "repo": "pbakaus/impeccable",
+      "url": "https://github.com/pbakaus/impeccable"
+    },
+    {
+      "layer": 5,
+      "repo": "Leonxlnx/taste-skill",
+      "url": "https://github.com/Leonxlnx/taste-skill"
+    },
+    {
+      "layer": 5,
+      "repo": "anthropics/skills",
+      "url": "https://github.com/anthropics/skills"
+    },
+    {
+      "layer": 5,
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+    },
+    {
+      "layer": 5,
+      "repo": "google-labs-code/stitch-skills",
+      "url": "https://github.com/google-labs-code/stitch-skills"
+    },
+    {
+      "layer": 5,
+      "repo": "CreativesLibrary/Components",
+      "url": "https://github.com/CreativesLibrary/Components"
+    },
+    {
+      "layer": 5,
+      "repo": "Suraj787/motif",
+      "url": "https://github.com/Suraj787/motif"
+    },
+    {
+      "layer": 5,
+      "repo": "addyosmani/agent-skills",
+      "url": "https://github.com/addyosmani/agent-skills"
+    },
+    {
+      "layer": 5,
+      "repo": "vercel-labs/agent-skills",
+      "url": "https://github.com/vercel-labs/agent-skills"
+    },
+    {
+      "layer": 5,
+      "repo": "jakubkrehel/skills",
+      "url": "https://github.com/jakubkrehel/skills"
+    },
+    {
+      "layer": 5,
+      "repo": "upstash/context7",
+      "url": "https://github.com/upstash/context7"
+    },
+    {
+      "layer": 6,
+      "repo": "shadcn-ui/ui",
+      "url": "https://github.com/shadcn-ui/ui"
+    },
+    {
+      "layer": 6,
+      "repo": "huntabyte/shadcn-svelte",
+      "url": "https://github.com/huntabyte/shadcn-svelte"
+    },
+    {
+      "layer": 6,
+      "repo": "radix-ui/primitives",
+      "url": "https://github.com/radix-ui/primitives"
+    },
+    {
+      "layer": 6,
+      "repo": "mui/base-ui",
+      "url": "https://github.com/mui/base-ui"
+    },
+    {
+      "layer": 6,
+      "repo": "adobe/react-spectrum",
+      "url": "https://github.com/adobe/react-spectrum"
+    },
+    {
+      "layer": 6,
+      "repo": "ariakit/ariakit",
+      "url": "https://github.com/ariakit/ariakit"
+    },
+    {
+      "layer": 6,
+      "repo": "chakra-ui/ark",
+      "url": "https://github.com/chakra-ui/ark"
+    },
+    {
+      "layer": 6,
+      "repo": "tailwindlabs/headlessui",
+      "url": "https://github.com/tailwindlabs/headlessui"
+    },
+    {
+      "layer": 6,
+      "repo": "mantinedev/mantine",
+      "url": "https://github.com/mantinedev/mantine"
+    },
+    {
+      "layer": 6,
+      "repo": "heroui-inc/heroui",
+      "url": "https://github.com/heroui-inc/heroui"
+    },
+    {
+      "layer": 7,
+      "repo": "floating-ui/floating-ui",
+      "url": "https://github.com/floating-ui/floating-ui"
+    },
+    {
+      "layer": 7,
+      "repo": "emilkowalski/vaul",
+      "url": "https://github.com/emilkowalski/vaul"
+    },
+    {
+      "layer": 7,
+      "repo": "emilkowalski/sonner",
+      "url": "https://github.com/emilkowalski/sonner"
+    },
+    {
+      "layer": 7,
+      "repo": "pacocoursey/cmdk",
+      "url": "https://github.com/pacocoursey/cmdk"
+    },
+    {
+      "layer": 7,
+      "repo": "gpbl/react-day-picker",
+      "url": "https://github.com/gpbl/react-day-picker"
+    },
+    {
+      "layer": 7,
+      "repo": "wickyilliams/cally",
+      "url": "https://github.com/wickyilliams/cally"
+    },
+    {
+      "layer": 7,
+      "repo": "guilhermerodz/input-otp",
+      "url": "https://github.com/guilhermerodz/input-otp"
+    },
+    {
+      "layer": 7,
+      "repo": "davidjerleke/embla-carousel",
+      "url": "https://github.com/davidjerleke/embla-carousel"
+    },
+    {
+      "layer": 7,
+      "repo": "bvaughn/react-resizable-panels",
+      "url": "https://github.com/bvaughn/react-resizable-panels"
+    },
+    {
+      "layer": 8,
+      "repo": "motiondivision/motion",
+      "url": "https://github.com/motiondivision/motion"
+    },
+    {
+      "layer": 8,
+      "repo": "darkroomengineering/lenis",
+      "url": "https://github.com/darkroomengineering/lenis"
+    },
+    {
+      "layer": 8,
+      "repo": "creativoma/lenis-gsap-lab",
+      "url": "https://github.com/creativoma/lenis-gsap-lab"
+    },
+    {
+      "layer": 8,
+      "repo": "juliangarnier/anime",
+      "url": "https://github.com/juliangarnier/anime"
+    },
+    {
+      "layer": 8,
+      "repo": "pmndrs/react-spring",
+      "url": "https://github.com/pmndrs/react-spring"
+    },
+    {
+      "layer": 8,
+      "repo": "formkit/auto-animate",
+      "url": "https://github.com/formkit/auto-animate"
+    },
+    {
+      "layer": 8,
+      "repo": "rive-app/rive-react",
+      "url": "https://github.com/rive-app/rive-react"
+    },
+    {
+      "layer": 8,
+      "repo": "airbnb/lottie-web",
+      "url": "https://github.com/airbnb/lottie-web"
+    },
+    {
+      "layer": 8,
+      "repo": "mrdoob/three.js",
+      "url": "https://github.com/mrdoob/three.js"
+    },
+    {
+      "layer": 8,
+      "repo": "pmndrs/react-three-fiber",
+      "url": "https://github.com/pmndrs/react-three-fiber"
+    },
+    {
+      "layer": 8,
+      "repo": "pmndrs/drei",
+      "url": "https://github.com/pmndrs/drei"
+    },
+    {
+      "layer": 8,
+      "repo": "splinetool/react-spline",
+      "url": "https://github.com/splinetool/react-spline"
+    },
+    {
+      "layer": 8,
+      "repo": "ruucm/shadergradient",
+      "url": "https://github.com/ruucm/shadergradient"
+    },
+    {
+      "layer": 8,
+      "repo": "theatre-js/theatre",
+      "url": "https://github.com/theatre-js/theatre"
+    },
+    {
+      "layer": 8,
+      "repo": "tsparticles/tsparticles",
+      "url": "https://github.com/tsparticles/tsparticles"
+    },
+    {
+      "layer": 8,
+      "repo": "DavidHDev/react-bits",
+      "url": "https://github.com/DavidHDev/react-bits"
+    },
+    {
+      "layer": 8,
+      "repo": "magicuidesign/magicui",
+      "url": "https://github.com/magicuidesign/magicui"
+    },
+    {
+      "layer": 8,
+      "repo": "ibelick/motion-primitives",
+      "url": "https://github.com/ibelick/motion-primitives"
+    },
+    {
+      "layer": 8,
+      "repo": "imskyleen/animate-ui",
+      "url": "https://github.com/imskyleen/animate-ui"
+    },
+    {
+      "layer": 8,
+      "repo": "educlopez/smoothui",
+      "url": "https://github.com/educlopez/smoothui"
+    },
+    {
+      "layer": 8,
+      "repo": "nolly-studio/cult-ui",
+      "url": "https://github.com/nolly-studio/cult-ui"
+    },
+    {
+      "layer": 8,
+      "repo": "remotion-dev/remotion",
+      "url": "https://github.com/remotion-dev/remotion"
+    },
+    {
+      "layer": 8,
+      "repo": "heygen-com/hyperframes",
+      "url": "https://github.com/heygen-com/hyperframes"
+    },
+    {
+      "layer": 8,
+      "repo": "lemomo-ai/lemo-opuscar",
+      "url": "https://github.com/lemomo-ai/lemo-opuscar"
+    },
+    {
+      "layer": 8,
+      "repo": "emilkowalski/skills",
+      "url": "https://github.com/emilkowalski/skills"
+    },
+    {
+      "layer": 9,
+      "repo": "xyflow/xyflow",
+      "url": "https://github.com/xyflow/xyflow"
+    },
+    {
+      "layer": 9,
+      "repo": "excalidraw/excalidraw",
+      "url": "https://github.com/excalidraw/excalidraw"
+    },
+    {
+      "layer": 9,
+      "repo": "tldraw/tldraw",
+      "url": "https://github.com/tldraw/tldraw"
+    },
+    {
+      "layer": 9,
+      "repo": "mermaid-js/mermaid",
+      "url": "https://github.com/mermaid-js/mermaid"
+    },
+    {
+      "layer": 9,
+      "repo": "terrastruct/d2",
+      "url": "https://github.com/terrastruct/d2"
+    },
+    {
+      "layer": 9,
+      "repo": "clauderic/dnd-kit",
+      "url": "https://github.com/clauderic/dnd-kit"
+    },
+    {
+      "layer": 9,
+      "repo": "atlassian/pragmatic-drag-and-drop",
+      "url": "https://github.com/atlassian/pragmatic-drag-and-drop"
+    },
+    {
+      "layer": 10,
+      "repo": "TanStack/table",
+      "url": "https://github.com/TanStack/table"
+    },
+    {
+      "layer": 10,
+      "repo": "TanStack/virtual",
+      "url": "https://github.com/TanStack/virtual"
+    },
+    {
+      "layer": 10,
+      "repo": "glideapps/glide-data-grid",
+      "url": "https://github.com/glideapps/glide-data-grid"
+    },
+    {
+      "layer": 10,
+      "repo": "tremorlabs/tremor",
+      "url": "https://github.com/tremorlabs/tremor"
+    },
+    {
+      "layer": 10,
+      "repo": "recharts/recharts",
+      "url": "https://github.com/recharts/recharts"
+    },
+    {
+      "layer": 10,
+      "repo": "airbnb/visx",
+      "url": "https://github.com/airbnb/visx"
+    },
+    {
+      "layer": 10,
+      "repo": "plouc/nivo",
+      "url": "https://github.com/plouc/nivo"
+    },
+    {
+      "layer": 10,
+      "repo": "apache/echarts",
+      "url": "https://github.com/apache/echarts"
+    },
+    {
+      "layer": 10,
+      "repo": "maplibre/maplibre-gl-js",
+      "url": "https://github.com/maplibre/maplibre-gl-js"
+    },
+    {
+      "layer": 10,
+      "repo": "visgl/react-map-gl",
+      "url": "https://github.com/visgl/react-map-gl"
+    },
+    {
+      "layer": 10,
+      "repo": "visgl/deck.gl",
+      "url": "https://github.com/visgl/deck.gl"
+    },
+    {
+      "layer": 10,
+      "repo": "shuding/cobe",
+      "url": "https://github.com/shuding/cobe"
+    },
+    {
+      "layer": 11,
+      "repo": "Tonejs/Tone.js",
+      "url": "https://github.com/Tonejs/Tone.js"
+    },
+    {
+      "layer": 11,
+      "repo": "goldfire/howler.js",
+      "url": "https://github.com/goldfire/howler.js"
+    },
+    {
+      "layer": 11,
+      "repo": "katspaugh/wavesurfer.js",
+      "url": "https://github.com/katspaugh/wavesurfer.js"
+    },
+    {
+      "layer": 11,
+      "repo": "vidstack/player",
+      "url": "https://github.com/vidstack/player"
+    },
+    {
+      "layer": 11,
+      "repo": "muxinc/media-chrome",
+      "url": "https://github.com/muxinc/media-chrome"
+    },
+    {
+      "layer": 11,
+      "repo": "video-dev/hls.js",
+      "url": "https://github.com/video-dev/hls.js"
+    },
+    {
+      "layer": 11,
+      "repo": "transloadit/uppy",
+      "url": "https://github.com/transloadit/uppy"
+    },
+    {
+      "layer": 11,
+      "repo": "pqina/filepond",
+      "url": "https://github.com/pqina/filepond"
+    },
+    {
+      "layer": 11,
+      "repo": "mozilla/pdf.js",
+      "url": "https://github.com/mozilla/pdf.js"
+    },
+    {
+      "layer": 12,
+      "repo": "ueberdosis/tiptap",
+      "url": "https://github.com/ueberdosis/tiptap"
+    },
+    {
+      "layer": 12,
+      "repo": "facebook/lexical",
+      "url": "https://github.com/facebook/lexical"
+    },
+    {
+      "layer": 12,
+      "repo": "TypeCellOS/BlockNote",
+      "url": "https://github.com/TypeCellOS/BlockNote"
+    },
+    {
+      "layer": 12,
+      "repo": "microsoft/monaco-editor",
+      "url": "https://github.com/microsoft/monaco-editor"
+    },
+    {
+      "layer": 12,
+      "repo": "codemirror/dev",
+      "url": "https://github.com/codemirror/dev"
+    },
+    {
+      "layer": 12,
+      "repo": "shikijs/shiki",
+      "url": "https://github.com/shikijs/shiki"
+    },
+    {
+      "layer": 12,
+      "repo": "fuma-nama/fumadocs",
+      "url": "https://github.com/fuma-nama/fumadocs"
+    },
+    {
+      "layer": 12,
+      "repo": "withastro/starlight",
+      "url": "https://github.com/withastro/starlight"
+    },
+    {
+      "layer": 12,
+      "repo": "sdorra/content-collections",
+      "url": "https://github.com/sdorra/content-collections"
+    },
+    {
+      "layer": 12,
+      "repo": "resend/react-email",
+      "url": "https://github.com/resend/react-email"
+    },
+    {
+      "layer": 12,
+      "repo": "vercel/satori",
+      "url": "https://github.com/vercel/satori"
+    },
+    {
+      "layer": 12,
+      "repo": "lucide-icons/lucide",
+      "url": "https://github.com/lucide-icons/lucide"
+    },
+    {
+      "layer": 12,
+      "repo": "tabler/tabler-icons",
+      "url": "https://github.com/tabler/tabler-icons"
+    },
+    {
+      "layer": 12,
+      "repo": "phosphor-icons/react",
+      "url": "https://github.com/phosphor-icons/react"
+    },
+    {
+      "layer": 13,
+      "repo": "47ng/nuqs",
+      "url": "https://github.com/47ng/nuqs"
+    },
+    {
+      "layer": 13,
+      "repo": "TanStack/query",
+      "url": "https://github.com/TanStack/query"
+    },
+    {
+      "layer": 13,
+      "repo": "vercel/swr",
+      "url": "https://github.com/vercel/swr"
+    },
+    {
+      "layer": 13,
+      "repo": "trpc/trpc",
+      "url": "https://github.com/trpc/trpc"
+    },
+    {
+      "layer": 13,
+      "repo": "honojs/hono",
+      "url": "https://github.com/honojs/hono"
+    },
+    {
+      "layer": 13,
+      "repo": "pmndrs/zustand",
+      "url": "https://github.com/pmndrs/zustand"
+    },
+    {
+      "layer": 13,
+      "repo": "pmndrs/jotai",
+      "url": "https://github.com/pmndrs/jotai"
+    },
+    {
+      "layer": 13,
+      "repo": "statelyai/xstate",
+      "url": "https://github.com/statelyai/xstate"
+    },
+    {
+      "layer": 13,
+      "repo": "LegendApp/legend-state",
+      "url": "https://github.com/LegendApp/legend-state"
+    },
+    {
+      "layer": 13,
+      "repo": "react-hook-form/react-hook-form",
+      "url": "https://github.com/react-hook-form/react-hook-form"
+    },
+    {
+      "layer": 13,
+      "repo": "TanStack/form",
+      "url": "https://github.com/TanStack/form"
+    },
+    {
+      "layer": 13,
+      "repo": "colinhacks/zod",
+      "url": "https://github.com/colinhacks/zod"
+    },
+    {
+      "layer": 13,
+      "repo": "fabian-hiller/valibot",
+      "url": "https://github.com/fabian-hiller/valibot"
+    },
+    {
+      "layer": 13,
+      "repo": "arktypeio/arktype",
+      "url": "https://github.com/arktypeio/arktype"
+    },
+    {
+      "layer": 14,
+      "repo": "electric-sql/electric",
+      "url": "https://github.com/electric-sql/electric"
+    },
+    {
+      "layer": 14,
+      "repo": "rocicorp/mono",
+      "url": "https://github.com/rocicorp/mono"
+    },
+    {
+      "layer": 14,
+      "repo": "powersync-ja/powersync-js",
+      "url": "https://github.com/powersync-ja/powersync-js"
+    },
+    {
+      "layer": 14,
+      "repo": "TanStack/db",
+      "url": "https://github.com/TanStack/db"
+    },
+    {
+      "layer": 14,
+      "repo": "electric-sql/pglite",
+      "url": "https://github.com/electric-sql/pglite"
+    },
+    {
+      "layer": 14,
+      "repo": "pubkey/rxdb",
+      "url": "https://github.com/pubkey/rxdb"
+    },
+    {
+      "layer": 14,
+      "repo": "dexie/Dexie.js",
+      "url": "https://github.com/dexie/Dexie.js"
+    },
+    {
+      "layer": 14,
+      "repo": "yjs/yjs",
+      "url": "https://github.com/yjs/yjs"
+    },
+    {
+      "layer": 14,
+      "repo": "automerge/automerge",
+      "url": "https://github.com/automerge/automerge"
+    },
+    {
+      "layer": 14,
+      "repo": "loro-dev/loro",
+      "url": "https://github.com/loro-dev/loro"
+    },
+    {
+      "layer": 14,
+      "repo": "partykit/partykit",
+      "url": "https://github.com/partykit/partykit"
+    },
+    {
+      "layer": 14,
+      "repo": "liveblocks/liveblocks",
+      "url": "https://github.com/liveblocks/liveblocks"
+    },
+    {
+      "layer": 15,
+      "repo": "better-auth/better-auth",
+      "url": "https://github.com/better-auth/better-auth"
+    },
+    {
+      "layer": 15,
+      "repo": "nextauthjs/next-auth",
+      "url": "https://github.com/nextauthjs/next-auth"
+    },
+    {
+      "layer": 15,
+      "repo": "amannn/next-intl",
+      "url": "https://github.com/amannn/next-intl"
+    },
+    {
+      "layer": 15,
+      "repo": "opral/inlang-paraglide-js",
+      "url": "https://github.com/opral/inlang-paraglide-js"
+    },
+    {
+      "layer": 15,
+      "repo": "i18next/react-i18next",
+      "url": "https://github.com/i18next/react-i18next"
+    },
+    {
+      "layer": 15,
+      "repo": "date-fns/date-fns",
+      "url": "https://github.com/date-fns/date-fns"
+    },
+    {
+      "layer": 15,
+      "repo": "iamkun/dayjs",
+      "url": "https://github.com/iamkun/dayjs"
+    },
+    {
+      "layer": 16,
+      "repo": "vercel/ai",
+      "url": "https://github.com/vercel/ai"
+    },
+    {
+      "layer": 16,
+      "repo": "vercel-labs/json-render",
+      "url": "https://github.com/vercel-labs/json-render"
+    },
+    {
+      "layer": 16,
+      "repo": "ag-ui-protocol/ag-ui",
+      "url": "https://github.com/ag-ui-protocol/ag-ui"
+    },
+    {
+      "layer": 16,
+      "repo": "copilotkit/copilotkit",
+      "url": "https://github.com/copilotkit/copilotkit"
+    },
+    {
+      "layer": 16,
+      "repo": "assistant-ui/assistant-ui",
+      "url": "https://github.com/assistant-ui/assistant-ui"
+    },
+    {
+      "layer": 16,
+      "repo": "ibelick/prompt-kit",
+      "url": "https://github.com/ibelick/prompt-kit"
+    },
+    {
+      "layer": 17,
+      "repo": "tauri-apps/tauri",
+      "url": "https://github.com/tauri-apps/tauri"
+    },
+    {
+      "layer": 17,
+      "repo": "blackboardsh/electrobun",
+      "url": "https://github.com/blackboardsh/electrobun"
+    },
+    {
+      "layer": 17,
+      "repo": "ionic-team/capacitor",
+      "url": "https://github.com/ionic-team/capacitor"
+    },
+    {
+      "layer": 17,
+      "repo": "expo/expo",
+      "url": "https://github.com/expo/expo"
+    },
+    {
+      "layer": 17,
+      "repo": "wxt-dev/wxt",
+      "url": "https://github.com/wxt-dev/wxt"
+    },
+    {
+      "layer": 17,
+      "repo": "PlasmoHQ/plasmo",
+      "url": "https://github.com/PlasmoHQ/plasmo"
+    },
+    {
+      "layer": 17,
+      "repo": "vite-pwa/vite-plugin-pwa",
+      "url": "https://github.com/vite-pwa/vite-plugin-pwa"
+    },
+    {
+      "layer": 17,
+      "repo": "serwist/serwist",
+      "url": "https://github.com/serwist/serwist"
+    },
+    {
+      "layer": 18,
+      "repo": "biomejs/biome",
+      "url": "https://github.com/biomejs/biome"
+    },
+    {
+      "layer": 18,
+      "repo": "oxc-project/oxc",
+      "url": "https://github.com/oxc-project/oxc"
+    },
+    {
+      "layer": 18,
+      "repo": "webpro-nl/knip",
+      "url": "https://github.com/webpro-nl/knip"
+    },
+    {
+      "layer": 18,
+      "repo": "vitest-dev/vitest",
+      "url": "https://github.com/vitest-dev/vitest"
+    },
+    {
+      "layer": 18,
+      "repo": "testing-library/react-testing-library",
+      "url": "https://github.com/testing-library/react-testing-library"
+    },
+    {
+      "layer": 18,
+      "repo": "ChromeDevTools/chrome-devtools-mcp",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+    },
+    {
+      "layer": 18,
+      "repo": "vercel-labs/agent-browser",
+      "url": "https://github.com/vercel-labs/agent-browser"
+    },
+    {
+      "layer": 18,
+      "repo": "storybookjs/storybook",
+      "url": "https://github.com/storybookjs/storybook"
+    },
+    {
+      "layer": 18,
+      "repo": "mswjs/msw",
+      "url": "https://github.com/mswjs/msw"
+    },
+    {
+      "layer": 18,
+      "repo": "dequelabs/axe-core",
+      "url": "https://github.com/dequelabs/axe-core"
+    },
+    {
+      "layer": 18,
+      "repo": "harlan-zw/unlighthouse",
+      "url": "https://github.com/harlan-zw/unlighthouse"
+    },
+    {
+      "layer": 18,
+      "repo": "thedaviddias/Front-End-Checklist",
+      "url": "https://github.com/thedaviddias/Front-End-Checklist"
+    },
+    {
+      "layer": 19,
+      "repo": "getsentry/sentry-javascript",
+      "url": "https://github.com/getsentry/sentry-javascript"
+    },
+    {
+      "layer": 19,
+      "repo": "getsentry/spotlight",
+      "url": "https://github.com/getsentry/spotlight"
+    },
+    {
+      "layer": 19,
+      "repo": "PostHog/posthog-js",
+      "url": "https://github.com/PostHog/posthog-js"
+    },
+    {
+      "layer": 19,
+      "repo": "OpenPanel-dev/openpanel",
+      "url": "https://github.com/OpenPanel-dev/openpanel"
+    },
+    {
+      "layer": 19,
+      "repo": "umami-software/umami",
+      "url": "https://github.com/umami-software/umami"
+    },
+    {
+      "layer": 19,
+      "repo": "rrweb-io/rrweb",
+      "url": "https://github.com/rrweb-io/rrweb"
+    },
+    {
+      "layer": 19,
+      "repo": "firebase/firebase-tools",
+      "url": "https://github.com/firebase/firebase-tools"
+    },
+    {
+      "layer": 19,
+      "repo": "cloudflare/workers-sdk",
+      "url": "https://github.com/cloudflare/workers-sdk"
+    },
+    {
+      "layer": 19,
+      "repo": "opennextjs/opennextjs-cloudflare",
+      "url": "https://github.com/opennextjs/opennextjs-cloudflare"
+    },
+    {
+      "layer": 19,
+      "repo": "coollabsio/coolify",
+      "url": "https://github.com/coollabsio/coolify"
+    },
+    {
+      "layer": 19,
+      "repo": "Dokploy/dokploy",
+      "url": "https://github.com/Dokploy/dokploy"
+    }
+  ]
+}

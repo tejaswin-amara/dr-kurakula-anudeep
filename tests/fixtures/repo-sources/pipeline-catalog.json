@@ -1,0 +1,4141 @@
+{
+  "source": "engineering-pipeline-v3.2 skills/pipeline/catalog/catalog.json (tools array)",
+  "sha256": "3bb1e7ed312ebf30720694ab0586e09375eed6f97fe792654c4380c675c87a0d",
+  "note": "Frozen copy of the original catalogue entries. Do not regenerate from docs/repo-disposition.csv.",
+  "entries": [
+    {
+      "id": "ripgrep",
+      "repo": "BurntSushi/ripgrep",
+      "url": "https://github.com/BurntSushi/ripgrep",
+      "category": "shell"
+    },
+    {
+      "id": "fzf",
+      "repo": "junegunn/fzf",
+      "url": "https://github.com/junegunn/fzf",
+      "category": "shell"
+    },
+    {
+      "id": "bat",
+      "repo": "sharkdp/bat",
+      "url": "https://github.com/sharkdp/bat",
+      "category": "shell"
+    },
+    {
+      "id": "eza",
+      "repo": "eza-community/eza",
+      "url": "https://github.com/eza-community/eza",
+      "category": "shell"
+    },
+    {
+      "id": "zoxide",
+      "repo": "ajeetdsouza/zoxide",
+      "url": "https://github.com/ajeetdsouza/zoxide",
+      "category": "shell"
+    },
+    {
+      "id": "jq",
+      "repo": "jqlang/jq",
+      "url": "https://github.com/jqlang/jq",
+      "category": "shell"
+    },
+    {
+      "id": "yq",
+      "repo": "mikefarah/yq",
+      "url": "https://github.com/mikefarah/yq",
+      "category": "shell"
+    },
+    {
+      "id": "fx",
+      "repo": "antonmedv/fx",
+      "url": "https://github.com/antonmedv/fx",
+      "category": "shell"
+    },
+    {
+      "id": "starship",
+      "repo": "starship/starship",
+      "url": "https://github.com/starship/starship",
+      "category": "shell"
+    },
+    {
+      "id": "gh",
+      "repo": "cli/cli",
+      "url": "https://github.com/cli/cli",
+      "category": "git"
+    },
+    {
+      "id": "lazygit",
+      "repo": "jesseduffield/lazygit",
+      "url": "https://github.com/jesseduffield/lazygit",
+      "category": "git"
+    },
+    {
+      "id": "delta",
+      "repo": "dandavison/delta",
+      "url": "https://github.com/dandavison/delta",
+      "category": "git"
+    },
+    {
+      "id": "git-cliff",
+      "repo": "orhun/git-cliff",
+      "url": "https://github.com/orhun/git-cliff",
+      "category": "git"
+    },
+    {
+      "id": "git-absorb",
+      "repo": "tummychow/git-absorb",
+      "url": "https://github.com/tummychow/git-absorb",
+      "category": "git"
+    },
+    {
+      "id": "lefthook",
+      "repo": "evilmartians/lefthook",
+      "url": "https://github.com/evilmartians/lefthook",
+      "category": "git"
+    },
+    {
+      "id": "mise",
+      "repo": "jdx/mise",
+      "url": "https://github.com/jdx/mise",
+      "category": "env"
+    },
+    {
+      "id": "direnv",
+      "repo": "direnv/direnv",
+      "url": "https://github.com/direnv/direnv",
+      "category": "env"
+    },
+    {
+      "id": "just",
+      "repo": "casey/just",
+      "url": "https://github.com/casey/just",
+      "category": "env"
+    },
+    {
+      "id": "uv",
+      "repo": "astral-sh/uv",
+      "url": "https://github.com/astral-sh/uv",
+      "category": "env"
+    },
+    {
+      "id": "pnpm",
+      "repo": "pnpm/pnpm",
+      "url": "https://github.com/pnpm/pnpm",
+      "category": "env"
+    },
+    {
+      "id": "cargo-binstall",
+      "repo": "cargo-bins/cargo-binstall",
+      "url": "https://github.com/cargo-bins/cargo-binstall",
+      "category": "env"
+    },
+    {
+      "id": "bruno",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno",
+      "category": "api"
+    },
+    {
+      "id": "httpie",
+      "repo": "httpie/cli",
+      "url": "https://github.com/httpie/cli",
+      "category": "api"
+    },
+    {
+      "id": "buf",
+      "repo": "bufbuild/buf",
+      "url": "https://github.com/bufbuild/buf",
+      "category": "api"
+    },
+    {
+      "id": "grpcurl",
+      "repo": "fullstorydev/grpcurl",
+      "url": "https://github.com/fullstorydev/grpcurl",
+      "category": "api"
+    },
+    {
+      "id": "mitmproxy",
+      "repo": "mitmproxy/mitmproxy",
+      "url": "https://github.com/mitmproxy/mitmproxy",
+      "category": "api"
+    },
+    {
+      "id": "prism",
+      "repo": "stoplightio/prism",
+      "url": "https://github.com/stoplightio/prism",
+      "category": "api"
+    },
+    {
+      "id": "wiremock",
+      "repo": "wiremock/wiremock",
+      "url": "https://github.com/wiremock/wiremock",
+      "category": "api"
+    },
+    {
+      "id": "spectral",
+      "repo": "stoplightio/spectral",
+      "url": "https://github.com/stoplightio/spectral",
+      "category": "api"
+    },
+    {
+      "id": "oasdiff",
+      "repo": "oasdiff/oasdiff",
+      "url": "https://github.com/oasdiff/oasdiff",
+      "category": "api"
+    },
+    {
+      "id": "pact-js",
+      "repo": "pact-foundation/pact-js",
+      "url": "https://github.com/pact-foundation/pact-js",
+      "category": "api"
+    },
+    {
+      "id": "k9s",
+      "repo": "derailed/k9s",
+      "url": "https://github.com/derailed/k9s",
+      "category": "container"
+    },
+    {
+      "id": "dive",
+      "repo": "wagoodman/dive",
+      "url": "https://github.com/wagoodman/dive",
+      "category": "container"
+    },
+    {
+      "id": "kind",
+      "repo": "kubernetes-sigs/kind",
+      "url": "https://github.com/kubernetes-sigs/kind",
+      "category": "container"
+    },
+    {
+      "id": "k3d",
+      "repo": "k3d-io/k3d",
+      "url": "https://github.com/k3d-io/k3d",
+      "category": "container"
+    },
+    {
+      "id": "tilt",
+      "repo": "tilt-dev/tilt",
+      "url": "https://github.com/tilt-dev/tilt",
+      "category": "container"
+    },
+    {
+      "id": "stern",
+      "repo": "stern/stern",
+      "url": "https://github.com/stern/stern",
+      "category": "container"
+    },
+    {
+      "id": "kubectx",
+      "repo": "ahmetb/kubectx",
+      "url": "https://github.com/ahmetb/kubectx",
+      "category": "container"
+    },
+    {
+      "id": "cosign",
+      "repo": "sigstore/cosign",
+      "url": "https://github.com/sigstore/cosign",
+      "category": "container"
+    },
+    {
+      "id": "syft",
+      "repo": "anchore/syft",
+      "url": "https://github.com/anchore/syft",
+      "category": "container"
+    },
+    {
+      "id": "helm",
+      "repo": "helm/helm",
+      "url": "https://github.com/helm/helm",
+      "category": "container"
+    },
+    {
+      "id": "opentofu",
+      "repo": "opentofu/opentofu",
+      "url": "https://github.com/opentofu/opentofu",
+      "category": "iac"
+    },
+    {
+      "id": "tflint",
+      "repo": "terraform-linters/tflint",
+      "url": "https://github.com/terraform-linters/tflint",
+      "category": "iac"
+    },
+    {
+      "id": "atlas",
+      "repo": "ariga/atlas",
+      "url": "https://github.com/ariga/atlas",
+      "category": "database"
+    },
+    {
+      "id": "bytebase",
+      "repo": "bytebase/bytebase",
+      "url": "https://github.com/bytebase/bytebase",
+      "category": "database"
+    },
+    {
+      "id": "pgcli",
+      "repo": "dbcli/pgcli",
+      "url": "https://github.com/dbcli/pgcli",
+      "category": "database"
+    },
+    {
+      "id": "usql",
+      "repo": "xo/usql",
+      "url": "https://github.com/xo/usql",
+      "category": "database"
+    },
+    {
+      "id": "pgbadger",
+      "repo": "darold/pgbadger",
+      "url": "https://github.com/darold/pgbadger",
+      "category": "database"
+    },
+    {
+      "id": "pg_repack",
+      "repo": "reorg/pg_repack",
+      "url": "https://github.com/reorg/pg_repack",
+      "category": "database"
+    },
+    {
+      "id": "gh-ost",
+      "repo": "github/gh-ost",
+      "url": "https://github.com/github/gh-ost",
+      "category": "database"
+    },
+    {
+      "id": "pgbouncer",
+      "repo": "pgbouncer/pgbouncer",
+      "url": "https://github.com/pgbouncer/pgbouncer",
+      "category": "database"
+    },
+    {
+      "id": "hyperfine",
+      "repo": "sharkdp/hyperfine",
+      "url": "https://github.com/sharkdp/hyperfine",
+      "category": "perf"
+    },
+    {
+      "id": "k6",
+      "repo": "grafana/k6",
+      "url": "https://github.com/grafana/k6",
+      "category": "perf"
+    },
+    {
+      "id": "locust",
+      "repo": "locustio/locust",
+      "url": "https://github.com/locustio/locust",
+      "category": "perf"
+    },
+    {
+      "id": "py-spy",
+      "repo": "benfred/py-spy",
+      "url": "https://github.com/benfred/py-spy",
+      "category": "perf"
+    },
+    {
+      "id": "clinicjs",
+      "repo": "clinicjs/node-clinic",
+      "url": "https://github.com/clinicjs/node-clinic",
+      "category": "perf"
+    },
+    {
+      "id": "cargo-flamegraph",
+      "repo": "flamegraph-rs/flamegraph",
+      "url": "https://github.com/flamegraph-rs/flamegraph",
+      "category": "perf"
+    },
+    {
+      "id": "biome",
+      "repo": "biomejs/biome",
+      "url": "https://github.com/biomejs/biome",
+      "category": "quality"
+    },
+    {
+      "id": "ruff",
+      "repo": "astral-sh/ruff",
+      "url": "https://github.com/astral-sh/ruff",
+      "category": "quality"
+    },
+    {
+      "id": "ast-grep",
+      "repo": "ast-grep/ast-grep",
+      "url": "https://github.com/ast-grep/ast-grep",
+      "category": "quality"
+    },
+    {
+      "id": "oxlint",
+      "repo": "oxc-project/oxc",
+      "url": "https://github.com/oxc-project/oxc",
+      "category": "quality"
+    },
+    {
+      "id": "typos",
+      "repo": "crate-ci/typos",
+      "url": "https://github.com/crate-ci/typos",
+      "category": "quality"
+    },
+    {
+      "id": "knip",
+      "repo": "webpro-nl/knip",
+      "url": "https://github.com/webpro-nl/knip",
+      "category": "quality"
+    },
+    {
+      "id": "shellcheck",
+      "repo": "koalaman/shellcheck",
+      "url": "https://github.com/koalaman/shellcheck",
+      "category": "quality"
+    },
+    {
+      "id": "hadolint",
+      "repo": "hadolint/hadolint",
+      "url": "https://github.com/hadolint/hadolint",
+      "category": "quality"
+    },
+    {
+      "id": "sqlfluff",
+      "repo": "sqlfluff/sqlfluff",
+      "url": "https://github.com/sqlfluff/sqlfluff",
+      "category": "quality"
+    },
+    {
+      "id": "actionlint",
+      "repo": "rhysd/actionlint",
+      "url": "https://github.com/rhysd/actionlint",
+      "category": "quality"
+    },
+    {
+      "id": "zizmor",
+      "repo": "zizmorcore/zizmor",
+      "url": "https://github.com/zizmorcore/zizmor",
+      "category": "quality"
+    },
+    {
+      "id": "vitest",
+      "repo": "vitest-dev/vitest",
+      "url": "https://github.com/vitest-dev/vitest",
+      "category": "test"
+    },
+    {
+      "id": "pytest",
+      "repo": "pytest-dev/pytest",
+      "url": "https://github.com/pytest-dev/pytest",
+      "category": "test"
+    },
+    {
+      "id": "hypothesis",
+      "repo": "HypothesisWorks/hypothesis",
+      "url": "https://github.com/HypothesisWorks/hypothesis",
+      "category": "test"
+    },
+    {
+      "id": "testcontainers",
+      "repo": "testcontainers/testcontainers-node",
+      "url": "https://github.com/testcontainers/testcontainers-node",
+      "category": "test"
+    },
+    {
+      "id": "stryker",
+      "repo": "stryker-mutator/stryker-js",
+      "url": "https://github.com/stryker-mutator/stryker-js",
+      "category": "test"
+    },
+    {
+      "id": "playwright",
+      "repo": "microsoft/playwright",
+      "url": "https://github.com/microsoft/playwright",
+      "category": "test"
+    },
+    {
+      "id": "axe-core",
+      "repo": "dequelabs/axe-core",
+      "url": "https://github.com/dequelabs/axe-core",
+      "category": "a11y"
+    },
+    {
+      "id": "pa11y",
+      "repo": "pa11y/pa11y",
+      "url": "https://github.com/pa11y/pa11y",
+      "category": "a11y"
+    },
+    {
+      "id": "gitleaks",
+      "repo": "gitleaks/gitleaks",
+      "url": "https://github.com/gitleaks/gitleaks",
+      "category": "security"
+    },
+    {
+      "id": "trufflehog",
+      "repo": "trufflesecurity/trufflehog",
+      "url": "https://github.com/trufflesecurity/trufflehog",
+      "category": "security"
+    },
+    {
+      "id": "trivy",
+      "repo": "aquasecurity/trivy",
+      "url": "https://github.com/aquasecurity/trivy",
+      "category": "security"
+    },
+    {
+      "id": "grype",
+      "repo": "anchore/grype",
+      "url": "https://github.com/anchore/grype",
+      "category": "security"
+    },
+    {
+      "id": "osv-scanner",
+      "repo": "google/osv-scanner",
+      "url": "https://github.com/google/osv-scanner",
+      "category": "security"
+    },
+    {
+      "id": "semgrep",
+      "repo": "semgrep/semgrep",
+      "url": "https://github.com/semgrep/semgrep",
+      "category": "security"
+    },
+    {
+      "id": "checkov",
+      "repo": "bridgecrewio/checkov",
+      "url": "https://github.com/bridgecrewio/checkov",
+      "category": "security"
+    },
+    {
+      "id": "harden-runner",
+      "repo": "step-security/harden-runner",
+      "url": "https://github.com/step-security/harden-runner",
+      "category": "security"
+    },
+    {
+      "id": "presidio",
+      "repo": "data-privacy-stack/presidio",
+      "url": "https://github.com/data-privacy-stack/presidio",
+      "category": "security"
+    },
+    {
+      "id": "scorecard",
+      "repo": "ossf/scorecard",
+      "url": "https://github.com/ossf/scorecard",
+      "category": "security"
+    },
+    {
+      "id": "oss-review-toolkit",
+      "repo": "oss-review-toolkit/ort",
+      "url": "https://github.com/oss-review-toolkit/ort",
+      "category": "security"
+    },
+    {
+      "id": "mcp-inspector",
+      "repo": "modelcontextprotocol/inspector",
+      "url": "https://github.com/modelcontextprotocol/inspector",
+      "category": "ai"
+    },
+    {
+      "id": "promptfoo",
+      "repo": "promptfoo/promptfoo",
+      "url": "https://github.com/promptfoo/promptfoo",
+      "category": "ai"
+    },
+    {
+      "id": "deepeval",
+      "repo": "confident-ai/deepeval",
+      "url": "https://github.com/confident-ai/deepeval",
+      "category": "ai"
+    },
+    {
+      "id": "litellm",
+      "repo": "BerriAI/litellm",
+      "url": "https://github.com/BerriAI/litellm",
+      "category": "ai"
+    },
+    {
+      "id": "ollama",
+      "repo": "ollama/ollama",
+      "url": "https://github.com/ollama/ollama",
+      "category": "ai"
+    },
+    {
+      "id": "vllm",
+      "repo": "vllm-project/vllm",
+      "url": "https://github.com/vllm-project/vllm",
+      "category": "ai"
+    },
+    {
+      "id": "langfuse",
+      "repo": "langfuse/langfuse",
+      "url": "https://github.com/langfuse/langfuse",
+      "category": "ai"
+    },
+    {
+      "id": "arize-phoenix",
+      "repo": "Arize-ai/phoenix",
+      "url": "https://github.com/Arize-ai/phoenix",
+      "category": "ai"
+    },
+    {
+      "id": "anthropics-skills",
+      "repo": "anthropics/skills",
+      "url": "https://github.com/anthropics/skills",
+      "category": "ai"
+    },
+    {
+      "id": "karpathy-guidelines",
+      "repo": "multica-ai/andrej-karpathy-skills",
+      "url": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "category": "ai"
+    },
+    {
+      "id": "ponytail",
+      "repo": "DietrichGebert/ponytail",
+      "url": "https://github.com/DietrichGebert/ponytail",
+      "category": "ai"
+    },
+    {
+      "id": "ecc",
+      "repo": "affaan-m/ECC",
+      "url": "https://github.com/affaan-m/ECC",
+      "category": "ai"
+    },
+    {
+      "id": "gsap",
+      "repo": "greensock/GSAP",
+      "url": "https://github.com/greensock/GSAP",
+      "category": "motion"
+    },
+    {
+      "id": "lenis",
+      "repo": "darkroomengineering/lenis",
+      "url": "https://github.com/darkroomengineering/lenis",
+      "category": "motion"
+    },
+    {
+      "id": "react-bits",
+      "repo": "DavidHDev/react-bits",
+      "url": "https://github.com/DavidHDev/react-bits",
+      "category": "motion"
+    },
+    {
+      "id": "three",
+      "repo": "mrdoob/three.js",
+      "url": "https://github.com/mrdoob/three.js",
+      "category": "motion"
+    },
+    {
+      "id": "rive",
+      "repo": "rive-app/rive-wasm",
+      "url": "https://github.com/rive-app/rive-wasm",
+      "category": "motion"
+    },
+    {
+      "id": "foundry",
+      "repo": "foundry-rs/foundry",
+      "url": "https://github.com/foundry-rs/foundry",
+      "category": "contracts"
+    },
+    {
+      "id": "slither",
+      "repo": "crytic/slither",
+      "url": "https://github.com/crytic/slither",
+      "category": "contracts"
+    },
+    {
+      "id": "openzeppelin-contracts",
+      "repo": "OpenZeppelin/openzeppelin-contracts",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+      "category": "contracts"
+    },
+    {
+      "id": "zephyr",
+      "repo": "zephyrproject-rtos/zephyr",
+      "url": "https://github.com/zephyrproject-rtos/zephyr",
+      "category": "embedded"
+    },
+    {
+      "id": "platformio",
+      "repo": "platformio/platformio-core",
+      "url": "https://github.com/platformio/platformio-core",
+      "category": "embedded"
+    },
+    {
+      "id": "renode",
+      "repo": "renode/renode",
+      "url": "https://github.com/renode/renode",
+      "category": "embedded"
+    },
+    {
+      "id": "unity",
+      "repo": "ThrowTheSwitch/Unity",
+      "url": "https://github.com/ThrowTheSwitch/Unity",
+      "category": "embedded"
+    },
+    {
+      "id": "dbt",
+      "repo": "dbt-labs/dbt",
+      "url": "https://github.com/dbt-labs/dbt",
+      "category": "data"
+    },
+    {
+      "id": "dagster",
+      "repo": "dagster-io/dagster",
+      "url": "https://github.com/dagster-io/dagster",
+      "category": "data"
+    },
+    {
+      "id": "great-expectations",
+      "repo": "fivetran/great_expectations",
+      "url": "https://github.com/fivetran/great_expectations",
+      "category": "data"
+    },
+    {
+      "id": "duckdb",
+      "repo": "duckdb/duckdb",
+      "url": "https://github.com/duckdb/duckdb",
+      "category": "data"
+    },
+    {
+      "id": "polars",
+      "repo": "pola-rs/polars",
+      "url": "https://github.com/pola-rs/polars",
+      "category": "data"
+    },
+    {
+      "id": "dvc",
+      "repo": "treeverse/dvc",
+      "url": "https://github.com/treeverse/dvc",
+      "category": "data"
+    },
+    {
+      "id": "sloth",
+      "repo": "slok/sloth",
+      "url": "https://github.com/slok/sloth",
+      "category": "ops"
+    },
+    {
+      "id": "prometheus",
+      "repo": "prometheus/prometheus",
+      "url": "https://github.com/prometheus/prometheus",
+      "category": "ops"
+    },
+    {
+      "id": "opentelemetry-collector",
+      "repo": "open-telemetry/opentelemetry-collector",
+      "url": "https://github.com/open-telemetry/opentelemetry-collector",
+      "category": "ops"
+    },
+    {
+      "id": "renovate",
+      "repo": "renovatebot/renovate",
+      "url": "https://github.com/renovatebot/renovate",
+      "category": "ops"
+    },
+    {
+      "id": "release-please",
+      "repo": "googleapis/release-please",
+      "url": "https://github.com/googleapis/release-please",
+      "category": "ops"
+    },
+    {
+      "id": "valkey",
+      "repo": "valkey-io/valkey",
+      "url": "https://github.com/valkey-io/valkey",
+      "category": "ops"
+    },
+    {
+      "id": "pg-boss",
+      "repo": "timgit/pg-boss",
+      "url": "https://github.com/timgit/pg-boss",
+      "category": "ops"
+    },
+    {
+      "id": "better-auth",
+      "repo": "better-auth/better-auth",
+      "url": "https://github.com/better-auth/better-auth",
+      "category": "ops"
+    },
+    {
+      "id": "lychee",
+      "repo": "lycheeverse/lychee",
+      "url": "https://github.com/lycheeverse/lychee",
+      "category": "docs"
+    },
+    {
+      "id": "markdownlint-cli2",
+      "repo": "DavidAnson/markdownlint-cli2",
+      "url": "https://github.com/DavidAnson/markdownlint-cli2",
+      "category": "docs"
+    },
+    {
+      "id": "vale",
+      "repo": "vale-cli/vale",
+      "url": "https://github.com/vale-cli/vale",
+      "category": "docs"
+    },
+    {
+      "id": "accessibility-insights-web",
+      "repo": "microsoft/accessibility-insights-web",
+      "url": "https://github.com/microsoft/accessibility-insights-web",
+      "category": "a11y"
+    },
+    {
+      "id": "eslint-plugin-jsx-a11y",
+      "repo": "jsx-eslint/eslint-plugin-jsx-a11y",
+      "url": "https://github.com/jsx-eslint/eslint-plugin-jsx-a11y",
+      "category": "a11y"
+    },
+    {
+      "id": "wcag",
+      "repo": "w3c/wcag",
+      "url": "https://github.com/w3c/wcag",
+      "category": "a11y"
+    },
+    {
+      "id": "aderyn",
+      "repo": "Cyfrin/aderyn",
+      "url": "https://github.com/Cyfrin/aderyn",
+      "category": "contracts"
+    },
+    {
+      "id": "echidna",
+      "repo": "crytic/echidna",
+      "url": "https://github.com/crytic/echidna",
+      "category": "contracts"
+    },
+    {
+      "id": "hardhat",
+      "repo": "NomicFoundation/hardhat",
+      "url": "https://github.com/NomicFoundation/hardhat",
+      "category": "contracts"
+    },
+    {
+      "id": "ai",
+      "repo": "vercel/ai",
+      "url": "https://github.com/vercel/ai",
+      "category": "ai"
+    },
+    {
+      "id": "langgraph",
+      "repo": "langchain-ai/langgraph",
+      "url": "https://github.com/langchain-ai/langgraph",
+      "category": "ai"
+    },
+    {
+      "id": "instructor",
+      "repo": "567-labs/instructor",
+      "url": "https://github.com/567-labs/instructor",
+      "category": "ai"
+    },
+    {
+      "id": "claude-agent-sdk",
+      "repo": "anthropics/claude-agent-sdk-python",
+      "url": "https://github.com/anthropics/claude-agent-sdk-python",
+      "category": "ai"
+    },
+    {
+      "id": "modelcontextprotocol",
+      "repo": "modelcontextprotocol/modelcontextprotocol",
+      "url": "https://github.com/modelcontextprotocol/modelcontextprotocol",
+      "category": "ai"
+    },
+    {
+      "id": "kubernetes-mcp-server",
+      "repo": "containers/kubernetes-mcp-server",
+      "url": "https://github.com/containers/kubernetes-mcp-server",
+      "category": "ai"
+    },
+    {
+      "id": "chrome-devtools",
+      "repo": "ChromeDevTools/chrome-devtools-mcp",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "category": "ai"
+    },
+    {
+      "id": "codex",
+      "repo": "openai/codex",
+      "url": "https://github.com/openai/codex",
+      "category": "ai"
+    },
+    {
+      "id": "multica",
+      "repo": "multica-ai/multica",
+      "url": "https://github.com/multica-ai/multica",
+      "category": "ai"
+    },
+    {
+      "id": "airflow",
+      "repo": "apache/airflow",
+      "url": "https://github.com/apache/airflow",
+      "category": "data"
+    },
+    {
+      "id": "mlflow",
+      "repo": "mlflow/mlflow",
+      "url": "https://github.com/mlflow/mlflow",
+      "category": "data"
+    },
+    {
+      "id": "kserve",
+      "repo": "kserve/kserve",
+      "url": "https://github.com/kserve/kserve",
+      "category": "data"
+    },
+    {
+      "id": "kafka",
+      "repo": "apache/kafka",
+      "url": "https://github.com/apache/kafka",
+      "category": "data"
+    },
+    {
+      "id": "flink",
+      "repo": "apache/flink",
+      "url": "https://github.com/apache/flink",
+      "category": "data"
+    },
+    {
+      "id": "alembic",
+      "repo": "sqlalchemy/alembic",
+      "url": "https://github.com/sqlalchemy/alembic",
+      "category": "database"
+    },
+    {
+      "id": "sqlalchemy",
+      "repo": "sqlalchemy/sqlalchemy",
+      "url": "https://github.com/sqlalchemy/sqlalchemy",
+      "category": "database"
+    },
+    {
+      "id": "flyway",
+      "repo": "flyway/flyway",
+      "url": "https://github.com/flyway/flyway",
+      "category": "database"
+    },
+    {
+      "id": "drizzle",
+      "repo": "drizzle-team/drizzle-orm",
+      "url": "https://github.com/drizzle-team/drizzle-orm",
+      "category": "database"
+    },
+    {
+      "id": "prisma",
+      "repo": "prisma/orm",
+      "url": "https://github.com/prisma/orm",
+      "category": "database"
+    },
+    {
+      "id": "postgres",
+      "repo": "postgres/postgres",
+      "url": "https://github.com/postgres/postgres",
+      "category": "database"
+    },
+    {
+      "id": "pgvector",
+      "repo": "pgvector/pgvector",
+      "url": "https://github.com/pgvector/pgvector",
+      "category": "database"
+    },
+    {
+      "id": "pgbackrest",
+      "repo": "pgbackrest/pgbackrest",
+      "url": "https://github.com/pgbackrest/pgbackrest",
+      "category": "database"
+    },
+    {
+      "id": "cloudnative-pg",
+      "repo": "cloudnative-pg/cloudnative-pg",
+      "url": "https://github.com/cloudnative-pg/cloudnative-pg",
+      "category": "database"
+    },
+    {
+      "id": "meilisearch",
+      "repo": "meilisearch/meilisearch",
+      "url": "https://github.com/meilisearch/meilisearch",
+      "category": "ops"
+    },
+    {
+      "id": "opensearch",
+      "repo": "opensearch-project/OpenSearch",
+      "url": "https://github.com/opensearch-project/OpenSearch",
+      "category": "ops"
+    },
+    {
+      "id": "keycloak",
+      "repo": "keycloak/keycloak",
+      "url": "https://github.com/keycloak/keycloak",
+      "category": "ops"
+    },
+    {
+      "id": "bullmq",
+      "repo": "taskforcesh/bullmq",
+      "url": "https://github.com/taskforcesh/bullmq",
+      "category": "ops"
+    },
+    {
+      "id": "temporal",
+      "repo": "temporalio/temporal",
+      "url": "https://github.com/temporalio/temporal",
+      "category": "ops"
+    },
+    {
+      "id": "tanstack-query",
+      "repo": "TanStack/query",
+      "url": "https://github.com/TanStack/query",
+      "category": "frontend"
+    },
+    {
+      "id": "zustand",
+      "repo": "pmndrs/zustand",
+      "url": "https://github.com/pmndrs/zustand",
+      "category": "frontend"
+    },
+    {
+      "id": "jotai",
+      "repo": "pmndrs/jotai",
+      "url": "https://github.com/pmndrs/jotai",
+      "category": "frontend"
+    },
+    {
+      "id": "zod",
+      "repo": "colinhacks/zod",
+      "url": "https://github.com/colinhacks/zod",
+      "category": "frontend"
+    },
+    {
+      "id": "react",
+      "repo": "react/react",
+      "url": "https://github.com/react/react",
+      "category": "frontend"
+    },
+    {
+      "id": "nextjs",
+      "repo": "vercel/next.js",
+      "url": "https://github.com/vercel/next.js",
+      "category": "frontend"
+    },
+    {
+      "id": "vite",
+      "repo": "vitejs/vite",
+      "url": "https://github.com/vitejs/vite",
+      "category": "frontend"
+    },
+    {
+      "id": "radix-ui",
+      "repo": "radix-ui/primitives",
+      "url": "https://github.com/radix-ui/primitives",
+      "category": "frontend"
+    },
+    {
+      "id": "shadcn-ui",
+      "repo": "shadcn-ui/ui",
+      "url": "https://github.com/shadcn-ui/ui",
+      "category": "frontend"
+    },
+    {
+      "id": "motion",
+      "repo": "motiondivision/motion",
+      "url": "https://github.com/motiondivision/motion",
+      "category": "motion"
+    },
+    {
+      "id": "rive-app",
+      "repo": "rive-app/rive-react",
+      "url": "https://github.com/rive-app/rive-react",
+      "category": "motion"
+    },
+    {
+      "id": "fastapi",
+      "repo": "fastapi/fastapi",
+      "url": "https://github.com/fastapi/fastapi",
+      "category": "backend"
+    },
+    {
+      "id": "django",
+      "repo": "django/django",
+      "url": "https://github.com/django/django",
+      "category": "backend"
+    },
+    {
+      "id": "spring-boot",
+      "repo": "spring-projects/spring-boot",
+      "url": "https://github.com/spring-projects/spring-boot",
+      "category": "backend"
+    },
+    {
+      "id": "spring-security",
+      "repo": "spring-projects/spring-security",
+      "url": "https://github.com/spring-projects/spring-security",
+      "category": "backend"
+    },
+    {
+      "id": "junit",
+      "repo": "junit-team/junit-framework",
+      "url": "https://github.com/junit-team/junit-framework",
+      "category": "test"
+    },
+    {
+      "id": "archunit",
+      "repo": "TNG/ArchUnit",
+      "url": "https://github.com/TNG/ArchUnit",
+      "category": "test"
+    },
+    {
+      "id": "import-linter",
+      "repo": "seddonym/import-linter",
+      "url": "https://github.com/seddonym/import-linter",
+      "category": "test"
+    },
+    {
+      "id": "mutmut",
+      "repo": "boxed/mutmut",
+      "url": "https://github.com/boxed/mutmut",
+      "category": "test"
+    },
+    {
+      "id": "testcontainers-python",
+      "repo": "testcontainers/testcontainers-python",
+      "url": "https://github.com/testcontainers/testcontainers-python",
+      "category": "test"
+    },
+    {
+      "id": "testcontainers-java",
+      "repo": "testcontainers/testcontainers-java",
+      "url": "https://github.com/testcontainers/testcontainers-java",
+      "category": "test"
+    },
+    {
+      "id": "artillery",
+      "repo": "artilleryio/artillery",
+      "url": "https://github.com/artilleryio/artillery",
+      "category": "perf"
+    },
+    {
+      "id": "parca",
+      "repo": "parca-dev/parca",
+      "url": "https://github.com/parca-dev/parca",
+      "category": "perf"
+    },
+    {
+      "id": "perf",
+      "repo": "torvalds/linux",
+      "url": "https://github.com/torvalds/linux",
+      "category": "perf"
+    },
+    {
+      "id": "rrweb",
+      "repo": "rrweb-io/rrweb",
+      "url": "https://github.com/rrweb-io/rrweb",
+      "category": "perf"
+    },
+    {
+      "id": "jaeger",
+      "repo": "jaegertracing/jaeger",
+      "url": "https://github.com/jaegertracing/jaeger",
+      "category": "ops"
+    },
+    {
+      "id": "opentelemetry-js",
+      "repo": "open-telemetry/opentelemetry-js",
+      "url": "https://github.com/open-telemetry/opentelemetry-js",
+      "category": "ops"
+    },
+    {
+      "id": "opentelemetry-python",
+      "repo": "open-telemetry/opentelemetry-python",
+      "url": "https://github.com/open-telemetry/opentelemetry-python",
+      "category": "ops"
+    },
+    {
+      "id": "grafana",
+      "repo": "grafana/grafana",
+      "url": "https://github.com/grafana/grafana",
+      "category": "ops"
+    },
+    {
+      "id": "mypy",
+      "repo": "python/mypy",
+      "url": "https://github.com/python/mypy",
+      "category": "quality"
+    },
+    {
+      "id": "bandit",
+      "repo": "PyCQA/bandit",
+      "url": "https://github.com/PyCQA/bandit",
+      "category": "security"
+    },
+    {
+      "id": "pip-audit",
+      "repo": "pypa/pip-audit",
+      "url": "https://github.com/pypa/pip-audit",
+      "category": "security"
+    },
+    {
+      "id": "cargo-audit",
+      "repo": "rustsec/rustsec",
+      "url": "https://github.com/rustsec/rustsec",
+      "category": "security"
+    },
+    {
+      "id": "cargo-deny",
+      "repo": "EmbarkStudios/cargo-deny",
+      "url": "https://github.com/EmbarkStudios/cargo-deny",
+      "category": "security"
+    },
+    {
+      "id": "cargo-generate",
+      "repo": "cargo-generate/cargo-generate",
+      "url": "https://github.com/cargo-generate/cargo-generate",
+      "category": "scaffold"
+    },
+    {
+      "id": "cookiecutter",
+      "repo": "cookiecutter/cookiecutter",
+      "url": "https://github.com/cookiecutter/cookiecutter",
+      "category": "scaffold"
+    },
+    {
+      "id": "create-t3-app",
+      "repo": "t3-oss/create-t3-app",
+      "url": "https://github.com/t3-oss/create-t3-app",
+      "category": "scaffold"
+    },
+    {
+      "id": "full-stack-fastapi-template",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "url": "https://github.com/fastapi/full-stack-fastapi-template",
+      "category": "scaffold"
+    },
+    {
+      "id": "starter-workflows",
+      "repo": "actions/starter-workflows",
+      "url": "https://github.com/actions/starter-workflows",
+      "category": "ci"
+    },
+    {
+      "id": "changesets",
+      "repo": "changesets/changesets",
+      "url": "https://github.com/changesets/changesets",
+      "category": "ci"
+    },
+    {
+      "id": "goreleaser",
+      "repo": "goreleaser/goreleaser",
+      "url": "https://github.com/goreleaser/goreleaser",
+      "category": "ci"
+    },
+    {
+      "id": "cargo-dist",
+      "repo": "axodotdev/cargo-dist",
+      "url": "https://github.com/axodotdev/cargo-dist",
+      "category": "ci"
+    },
+    {
+      "id": "slsa-verifier",
+      "repo": "slsa-framework/slsa-verifier",
+      "url": "https://github.com/slsa-framework/slsa-verifier",
+      "category": "security"
+    },
+    {
+      "id": "codeql",
+      "repo": "github/codeql",
+      "url": "https://github.com/github/codeql",
+      "category": "security"
+    },
+    {
+      "id": "spdx-tools",
+      "repo": "spdx/tools-python",
+      "url": "https://github.com/spdx/tools-python",
+      "category": "security"
+    },
+    {
+      "id": "licensee",
+      "repo": "licensee/licensee",
+      "url": "https://github.com/licensee/licensee",
+      "category": "security"
+    },
+    {
+      "id": "choosealicense",
+      "repo": "github/choosealicense.com",
+      "url": "https://github.com/github/choosealicense.com",
+      "category": "security"
+    },
+    {
+      "id": "auditjs",
+      "repo": "sonatype-nexus-community/auditjs",
+      "url": "https://github.com/sonatype-nexus-community/auditjs",
+      "category": "security"
+    },
+    {
+      "id": "owasp-cheatsheets",
+      "repo": "OWASP/CheatSheetSeries",
+      "url": "https://github.com/OWASP/CheatSheetSeries",
+      "category": "learn"
+    },
+    {
+      "id": "system-design-primer",
+      "repo": "donnemartin/system-design-primer",
+      "url": "https://github.com/donnemartin/system-design-primer",
+      "category": "learn"
+    },
+    {
+      "id": "architecture-decision-record",
+      "repo": "architecture-decision-record/architecture-decision-record",
+      "url": "https://github.com/architecture-decision-record/architecture-decision-record",
+      "category": "learn"
+    },
+    {
+      "id": "c4model",
+      "repo": "simonbrowndotje/c4model",
+      "url": "https://github.com/simonbrowndotje/c4model",
+      "category": "learn"
+    },
+    {
+      "id": "structurizr",
+      "repo": "structurizr/structurizr",
+      "url": "https://github.com/structurizr/structurizr",
+      "category": "learn"
+    },
+    {
+      "id": "mermaid",
+      "repo": "mermaid-js/mermaid",
+      "url": "https://github.com/mermaid-js/mermaid",
+      "category": "learn"
+    },
+    {
+      "id": "openapi-spec",
+      "repo": "OAI/OpenAPI-Specification",
+      "url": "https://github.com/OAI/OpenAPI-Specification",
+      "category": "api"
+    },
+    {
+      "id": "protobuf",
+      "repo": "protocolbuffers/protobuf",
+      "url": "https://github.com/protocolbuffers/protobuf",
+      "category": "api"
+    },
+    {
+      "id": "cspell",
+      "repo": "streetsidesoftware/cspell",
+      "url": "https://github.com/streetsidesoftware/cspell",
+      "category": "docs"
+    },
+    {
+      "id": "docusaurus",
+      "repo": "meta/docusaurus",
+      "url": "https://github.com/meta/docusaurus",
+      "category": "docs"
+    },
+    {
+      "id": "starlight",
+      "repo": "withastro/starlight",
+      "url": "https://github.com/withastro/starlight",
+      "category": "docs"
+    },
+    {
+      "id": "devcontainers",
+      "repo": "devcontainers/cli",
+      "url": "https://github.com/devcontainers/cli",
+      "category": "env"
+    },
+    {
+      "id": "comby",
+      "repo": "comby-tools/comby",
+      "url": "https://github.com/comby-tools/comby",
+      "category": "quality"
+    },
+    {
+      "id": "clippy",
+      "repo": "rust-lang/rust-clippy",
+      "url": "https://github.com/rust-lang/rust-clippy",
+      "category": "quality"
+    },
+    {
+      "id": "nextest",
+      "repo": "nextest-rs/nextest",
+      "url": "https://github.com/nextest-rs/nextest",
+      "category": "test"
+    },
+    {
+      "id": "golangci-lint",
+      "repo": "golangci/golangci-lint",
+      "url": "https://github.com/golangci/golangci-lint",
+      "category": "quality"
+    },
+    {
+      "id": "govulncheck",
+      "repo": "golang/vuln",
+      "url": "https://github.com/golang/vuln",
+      "category": "security"
+    },
+    {
+      "id": "vulture",
+      "repo": "jendrikseipp/vulture",
+      "url": "https://github.com/jendrikseipp/vulture",
+      "category": "quality"
+    },
+    {
+      "id": "expo",
+      "repo": "expo/expo",
+      "url": "https://github.com/expo/expo",
+      "category": "mobile"
+    },
+    {
+      "id": "react-native",
+      "repo": "react/react-native",
+      "url": "https://github.com/react/react-native",
+      "category": "mobile"
+    },
+    {
+      "id": "flutter",
+      "repo": "flutter/flutter",
+      "url": "https://github.com/flutter/flutter",
+      "category": "mobile"
+    },
+    {
+      "id": "maestro",
+      "repo": "mobile-dev-inc/maestro",
+      "url": "https://github.com/mobile-dev-inc/maestro",
+      "category": "mobile"
+    },
+    {
+      "id": "fastlane",
+      "repo": "fastlane/fastlane",
+      "url": "https://github.com/fastlane/fastlane",
+      "category": "mobile"
+    },
+    {
+      "id": "tauri",
+      "repo": "tauri-apps/tauri",
+      "url": "https://github.com/tauri-apps/tauri",
+      "category": "mobile"
+    },
+    {
+      "id": "electron",
+      "repo": "electron/electron",
+      "url": "https://github.com/electron/electron",
+      "category": "mobile"
+    },
+    {
+      "id": "esp-idf",
+      "repo": "espressif/esp-idf",
+      "url": "https://github.com/espressif/esp-idf",
+      "category": "embedded"
+    },
+    {
+      "id": "cmock",
+      "repo": "ThrowTheSwitch/CMock",
+      "url": "https://github.com/ThrowTheSwitch/CMock",
+      "category": "embedded"
+    },
+    {
+      "id": "ceedling",
+      "repo": "ThrowTheSwitch/Ceedling",
+      "url": "https://github.com/ThrowTheSwitch/Ceedling",
+      "category": "embedded"
+    },
+    {
+      "id": "cppcheck",
+      "repo": "cppcheck-opensource/cppcheck",
+      "url": "https://github.com/cppcheck-opensource/cppcheck",
+      "category": "embedded"
+    },
+    {
+      "id": "clang-format",
+      "repo": "llvm/llvm-project",
+      "url": "https://github.com/llvm/llvm-project",
+      "category": "embedded"
+    },
+    {
+      "id": "cmake",
+      "repo": "Kitware/CMake",
+      "url": "https://github.com/Kitware/CMake",
+      "category": "embedded"
+    },
+    {
+      "id": "mcuboot",
+      "repo": "mcu-tools/mcuboot",
+      "url": "https://github.com/mcu-tools/mcuboot",
+      "category": "embedded"
+    },
+    {
+      "id": "mosquitto",
+      "repo": "eclipse-mosquitto/mosquitto",
+      "url": "https://github.com/eclipse-mosquitto/mosquitto",
+      "category": "embedded"
+    },
+    {
+      "id": "argo-cd",
+      "repo": "argoproj/argo-cd",
+      "url": "https://github.com/argoproj/argo-cd",
+      "category": "iac"
+    },
+    {
+      "id": "flux",
+      "repo": "fluxcd/flux2",
+      "url": "https://github.com/fluxcd/flux2",
+      "category": "iac"
+    },
+    {
+      "id": "kyverno",
+      "repo": "kyverno/kyverno",
+      "url": "https://github.com/kyverno/kyverno",
+      "category": "iac"
+    },
+    {
+      "id": "opa",
+      "repo": "open-policy-agent/opa",
+      "url": "https://github.com/open-policy-agent/opa",
+      "category": "iac"
+    },
+    {
+      "id": "pulumi",
+      "repo": "pulumi/pulumi",
+      "url": "https://github.com/pulumi/pulumi",
+      "category": "iac"
+    },
+    {
+      "id": "backstage",
+      "repo": "backstage/backstage",
+      "url": "https://github.com/backstage/backstage",
+      "category": "ops"
+    },
+    {
+      "id": "kubectl",
+      "repo": "kubernetes/kubernetes",
+      "url": "https://github.com/kubernetes/kubernetes",
+      "category": "container"
+    },
+    {
+      "id": "devlake",
+      "repo": "apache/devlake",
+      "url": "https://github.com/apache/devlake",
+      "category": "ops"
+    },
+    {
+      "id": "fourkeys",
+      "repo": "dora-team/fourkeys",
+      "url": "https://github.com/dora-team/fourkeys",
+      "category": "ops"
+    },
+    {
+      "id": "agentshield",
+      "repo": "affaan-m/agentshield",
+      "url": "https://github.com/affaan-m/agentshield",
+      "category": "security"
+    },
+    {
+      "id": "kustomize",
+      "repo": "kubernetes-sigs/kustomize",
+      "url": "https://github.com/kubernetes-sigs/kustomize",
+      "category": "iac"
+    },
+    {
+      "id": "turborepo",
+      "repo": "vercel/turborepo",
+      "url": "https://github.com/vercel/turborepo",
+      "category": "ci"
+    },
+    {
+      "id": "nx",
+      "repo": "nrwl/nx",
+      "url": "https://github.com/nrwl/nx",
+      "category": "ci"
+    },
+    {
+      "id": "lerna",
+      "repo": "lerna/lerna",
+      "url": "https://github.com/lerna/lerna",
+      "category": "ci"
+    },
+    {
+      "id": "go",
+      "repo": "golang/go",
+      "url": "https://github.com/golang/go",
+      "category": "backend"
+    },
+    {
+      "id": "cargo",
+      "repo": "rust-lang/cargo",
+      "url": "https://github.com/rust-lang/cargo",
+      "category": "backend"
+    },
+    {
+      "id": "npm",
+      "repo": "npm/cli",
+      "url": "https://github.com/npm/cli",
+      "category": "env"
+    },
+    {
+      "id": "truffle",
+      "repo": "ConsenSys-archive/truffle",
+      "url": "https://github.com/ConsenSys-archive/truffle",
+      "category": "contracts"
+    },
+    {
+      "id": "adr-tools",
+      "repo": "npryce/adr-tools",
+      "url": "https://github.com/npryce/adr-tools",
+      "category": "docs"
+    },
+    {
+      "id": "log4brains",
+      "repo": "thomvaill/log4brains",
+      "url": "https://github.com/thomvaill/log4brains",
+      "category": "docs"
+    },
+    {
+      "id": "madr",
+      "repo": "adr/madr",
+      "url": "https://github.com/adr/madr",
+      "category": "learn"
+    },
+    {
+      "id": "arc42",
+      "repo": "arc42/arc42-template",
+      "url": "https://github.com/arc42/arc42-template",
+      "category": "learn"
+    },
+    {
+      "id": "d2",
+      "repo": "d2lang/d2",
+      "url": "https://github.com/d2lang/d2",
+      "category": "docs"
+    },
+    {
+      "id": "likec4",
+      "repo": "likec4/likec4",
+      "url": "https://github.com/likec4/likec4",
+      "category": "docs"
+    },
+    {
+      "id": "plantuml",
+      "repo": "plantuml/plantuml",
+      "url": "https://github.com/plantuml/plantuml",
+      "category": "docs"
+    },
+    {
+      "id": "excalidraw",
+      "repo": "excalidraw/excalidraw",
+      "url": "https://github.com/excalidraw/excalidraw",
+      "category": "docs"
+    },
+    {
+      "id": "awesome-scalability",
+      "repo": "binhnguyennus/awesome-scalability",
+      "url": "https://github.com/binhnguyennus/awesome-scalability",
+      "category": "learn"
+    },
+    {
+      "id": "reuse-tool",
+      "repo": "fsfe/reuse-tool",
+      "url": "https://github.com/fsfe/reuse-tool",
+      "category": "security"
+    },
+    {
+      "id": "scancode-toolkit",
+      "repo": "aboutcode-org/scancode-toolkit",
+      "url": "https://github.com/aboutcode-org/scancode-toolkit",
+      "category": "security"
+    },
+    {
+      "id": "cyclonedx-cli",
+      "repo": "CycloneDX/cyclonedx-cli",
+      "url": "https://github.com/CycloneDX/cyclonedx-cli",
+      "category": "security"
+    },
+    {
+      "id": "cdxgen",
+      "repo": "cdxgen/cdxgen",
+      "url": "https://github.com/cdxgen/cdxgen",
+      "category": "security"
+    },
+    {
+      "id": "dependency-track",
+      "repo": "DependencyTrack/dependency-track",
+      "url": "https://github.com/DependencyTrack/dependency-track",
+      "category": "security"
+    },
+    {
+      "id": "pip-licenses",
+      "repo": "raimon49/pip-licenses",
+      "url": "https://github.com/raimon49/pip-licenses",
+      "category": "security"
+    },
+    {
+      "id": "go-licenses",
+      "repo": "google/go-licenses",
+      "url": "https://github.com/google/go-licenses",
+      "category": "security"
+    },
+    {
+      "id": "cargo-vet",
+      "repo": "mozilla/cargo-vet",
+      "url": "https://github.com/mozilla/cargo-vet",
+      "category": "security"
+    },
+    {
+      "id": "react-three-fiber",
+      "repo": "pmndrs/react-three-fiber",
+      "url": "https://github.com/pmndrs/react-three-fiber",
+      "category": "motion"
+    },
+    {
+      "id": "drei",
+      "repo": "pmndrs/drei",
+      "url": "https://github.com/pmndrs/drei",
+      "category": "motion"
+    },
+    {
+      "id": "lottie-web",
+      "repo": "airbnb/lottie-web",
+      "url": "https://github.com/airbnb/lottie-web",
+      "category": "motion"
+    },
+    {
+      "id": "auto-animate",
+      "repo": "formkit/auto-animate",
+      "url": "https://github.com/formkit/auto-animate",
+      "category": "motion"
+    },
+    {
+      "id": "theatre",
+      "repo": "theatre-js/theatre",
+      "url": "https://github.com/theatre-js/theatre",
+      "category": "motion"
+    },
+    {
+      "id": "locomotive-scroll",
+      "repo": "locomotivemtl/locomotive-scroll",
+      "url": "https://github.com/locomotivemtl/locomotive-scroll",
+      "category": "motion"
+    },
+    {
+      "id": "animejs",
+      "repo": "juliangarnier/anime",
+      "url": "https://github.com/juliangarnier/anime",
+      "category": "motion"
+    },
+    {
+      "id": "swup",
+      "repo": "swup/swup",
+      "url": "https://github.com/swup/swup",
+      "category": "motion"
+    },
+    {
+      "id": "p5js",
+      "repo": "processing/p5.js",
+      "url": "https://github.com/processing/p5.js",
+      "category": "motion"
+    },
+    {
+      "id": "aria-practices",
+      "repo": "w3c/aria-practices",
+      "url": "https://github.com/w3c/aria-practices",
+      "category": "learn"
+    },
+    {
+      "id": "a11yproject",
+      "repo": "a11yproject/a11yproject.com",
+      "url": "https://github.com/a11yproject/a11yproject.com",
+      "category": "learn"
+    },
+    {
+      "id": "jest-axe",
+      "repo": "nickcolley/jest-axe",
+      "url": "https://github.com/nickcolley/jest-axe",
+      "category": "a11y"
+    },
+    {
+      "id": "html-validate",
+      "repo": "html-validate/html-validate",
+      "url": "https://github.com/html-validate/html-validate",
+      "category": "a11y"
+    },
+    {
+      "id": "pa11y-ci",
+      "repo": "pa11y/pa11y-ci",
+      "url": "https://github.com/pa11y/pa11y-ci",
+      "category": "a11y"
+    },
+    {
+      "id": "lighthouse",
+      "repo": "GoogleChrome/lighthouse",
+      "url": "https://github.com/GoogleChrome/lighthouse",
+      "category": "perf"
+    },
+    {
+      "id": "lighthouse-ci",
+      "repo": "GoogleChrome/lighthouse-ci",
+      "url": "https://github.com/GoogleChrome/lighthouse-ci",
+      "category": "perf"
+    },
+    {
+      "id": "nvda",
+      "repo": "nvaccess/nvda",
+      "url": "https://github.com/nvaccess/nvda",
+      "category": "a11y"
+    },
+    {
+      "id": "equal-access",
+      "repo": "IBMa/equal-access",
+      "url": "https://github.com/IBMa/equal-access",
+      "category": "a11y"
+    },
+    {
+      "id": "halmos",
+      "repo": "a16z/halmos",
+      "url": "https://github.com/a16z/halmos",
+      "category": "contracts"
+    },
+    {
+      "id": "mythril",
+      "repo": "ConsenSysDiligence/mythril",
+      "url": "https://github.com/ConsenSysDiligence/mythril",
+      "category": "contracts"
+    },
+    {
+      "id": "solhint",
+      "repo": "protofire/solhint",
+      "url": "https://github.com/protofire/solhint",
+      "category": "contracts"
+    },
+    {
+      "id": "wake",
+      "repo": "Ackee-Blockchain/wake",
+      "url": "https://github.com/Ackee-Blockchain/wake",
+      "category": "contracts"
+    },
+    {
+      "id": "medusa",
+      "repo": "crytic/medusa",
+      "url": "https://github.com/crytic/medusa",
+      "category": "contracts"
+    },
+    {
+      "id": "forge-std",
+      "repo": "foundry-rs/forge-std",
+      "url": "https://github.com/foundry-rs/forge-std",
+      "category": "contracts"
+    },
+    {
+      "id": "solady",
+      "repo": "Vectorized/solady",
+      "url": "https://github.com/Vectorized/solady",
+      "category": "contracts"
+    },
+    {
+      "id": "solmate",
+      "repo": "transmissions11/solmate",
+      "url": "https://github.com/transmissions11/solmate",
+      "category": "contracts"
+    },
+    {
+      "id": "viem",
+      "repo": "wevm/viem",
+      "url": "https://github.com/wevm/viem",
+      "category": "contracts"
+    },
+    {
+      "id": "ethers",
+      "repo": "ethers-io/ethers.js",
+      "url": "https://github.com/ethers-io/ethers.js",
+      "category": "contracts"
+    },
+    {
+      "id": "openzeppelin-upgrades",
+      "repo": "OpenZeppelin/openzeppelin-upgrades",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-upgrades",
+      "category": "contracts"
+    },
+    {
+      "id": "building-secure-contracts",
+      "repo": "crytic/building-secure-contracts",
+      "url": "https://github.com/crytic/building-secure-contracts",
+      "category": "learn"
+    },
+    {
+      "id": "solidity",
+      "repo": "argotorg/solidity",
+      "url": "https://github.com/argotorg/solidity",
+      "category": "contracts"
+    },
+    {
+      "id": "scribble",
+      "repo": "ConsenSysDiligence/scribble",
+      "url": "https://github.com/ConsenSysDiligence/scribble",
+      "category": "contracts"
+    },
+    {
+      "id": "vyper",
+      "repo": "vyperlang/vyper",
+      "url": "https://github.com/vyperlang/vyper",
+      "category": "contracts"
+    },
+    {
+      "id": "detox",
+      "repo": "wix/Detox",
+      "url": "https://github.com/wix/Detox",
+      "category": "mobile"
+    },
+    {
+      "id": "appium",
+      "repo": "appium/appium",
+      "url": "https://github.com/appium/appium",
+      "category": "mobile"
+    },
+    {
+      "id": "capacitor",
+      "repo": "ionic-team/capacitor",
+      "url": "https://github.com/ionic-team/capacitor",
+      "category": "mobile"
+    },
+    {
+      "id": "swiftlint",
+      "repo": "realm/SwiftLint",
+      "url": "https://github.com/realm/SwiftLint",
+      "category": "mobile"
+    },
+    {
+      "id": "ktlint",
+      "repo": "ktlint/ktlint",
+      "url": "https://github.com/ktlint/ktlint",
+      "category": "mobile"
+    },
+    {
+      "id": "detekt",
+      "repo": "detekt/detekt",
+      "url": "https://github.com/detekt/detekt",
+      "category": "mobile"
+    },
+    {
+      "id": "swift-format",
+      "repo": "swiftlang/swift-format",
+      "url": "https://github.com/swiftlang/swift-format",
+      "category": "mobile"
+    },
+    {
+      "id": "eas-cli",
+      "repo": "expo/eas-cli",
+      "url": "https://github.com/expo/eas-cli",
+      "category": "mobile"
+    },
+    {
+      "id": "kotlin",
+      "repo": "JetBrains/kotlin",
+      "url": "https://github.com/JetBrains/kotlin",
+      "category": "mobile"
+    },
+    {
+      "id": "tuist",
+      "repo": "tuist/tuist",
+      "url": "https://github.com/tuist/tuist",
+      "category": "mobile"
+    },
+    {
+      "id": "react-native-testing-library",
+      "repo": "callstack/react-native-testing-library",
+      "url": "https://github.com/callstack/react-native-testing-library",
+      "category": "mobile"
+    },
+    {
+      "id": "reactotron",
+      "repo": "infinitered/reactotron",
+      "url": "https://github.com/infinitered/reactotron",
+      "category": "mobile"
+    },
+    {
+      "id": "copier",
+      "repo": "copier-org/copier",
+      "url": "https://github.com/copier-org/copier",
+      "category": "scaffold"
+    },
+    {
+      "id": "cookiecutter-django",
+      "repo": "cookiecutter/cookiecutter-django",
+      "url": "https://github.com/cookiecutter/cookiecutter-django",
+      "category": "scaffold"
+    },
+    {
+      "id": "poetry",
+      "repo": "python-poetry/poetry",
+      "url": "https://github.com/python-poetry/poetry",
+      "category": "env"
+    },
+    {
+      "id": "hatch",
+      "repo": "pypa/hatch",
+      "url": "https://github.com/pypa/hatch",
+      "category": "env"
+    },
+    {
+      "id": "bun",
+      "repo": "oven-sh/bun",
+      "url": "https://github.com/oven-sh/bun",
+      "category": "env"
+    },
+    {
+      "id": "deno",
+      "repo": "denoland/deno",
+      "url": "https://github.com/denoland/deno",
+      "category": "env"
+    },
+    {
+      "id": "nestjs",
+      "repo": "nestjs/nest",
+      "url": "https://github.com/nestjs/nest",
+      "category": "backend"
+    },
+    {
+      "id": "moon",
+      "repo": "moonrepo/moon",
+      "url": "https://github.com/moonrepo/moon",
+      "category": "ci"
+    },
+    {
+      "id": "bazel",
+      "repo": "bazelbuild/bazel",
+      "url": "https://github.com/bazelbuild/bazel",
+      "category": "ci"
+    },
+    {
+      "id": "volta",
+      "repo": "volta-cli/volta",
+      "url": "https://github.com/volta-cli/volta",
+      "category": "env"
+    },
+    {
+      "id": "fnm",
+      "repo": "Schniz/fnm",
+      "url": "https://github.com/Schniz/fnm",
+      "category": "env"
+    },
+    {
+      "id": "plop",
+      "repo": "plopjs/plop",
+      "url": "https://github.com/plopjs/plop",
+      "category": "scaffold"
+    },
+    {
+      "id": "degit",
+      "repo": "Rich-Harris/degit",
+      "url": "https://github.com/Rich-Harris/degit",
+      "category": "scaffold"
+    },
+    {
+      "id": "astro",
+      "repo": "withastro/astro",
+      "url": "https://github.com/withastro/astro",
+      "category": "frontend"
+    },
+    {
+      "id": "delve",
+      "repo": "go-delve/delve",
+      "url": "https://github.com/go-delve/delve",
+      "category": "perf"
+    },
+    {
+      "id": "rr",
+      "repo": "rr-debugger/rr",
+      "url": "https://github.com/rr-debugger/rr",
+      "category": "perf"
+    },
+    {
+      "id": "pprof",
+      "repo": "google/pprof",
+      "url": "https://github.com/google/pprof",
+      "category": "perf"
+    },
+    {
+      "id": "memray",
+      "repo": "bloomberg/memray",
+      "url": "https://github.com/bloomberg/memray",
+      "category": "perf"
+    },
+    {
+      "id": "scalene",
+      "repo": "plasma-umass/scalene",
+      "url": "https://github.com/plasma-umass/scalene",
+      "category": "perf"
+    },
+    {
+      "id": "pyinstrument",
+      "repo": "joerick/pyinstrument",
+      "url": "https://github.com/joerick/pyinstrument",
+      "category": "perf"
+    },
+    {
+      "id": "bpftrace",
+      "repo": "bpftrace/bpftrace",
+      "url": "https://github.com/bpftrace/bpftrace",
+      "category": "perf"
+    },
+    {
+      "id": "strace",
+      "repo": "strace/strace",
+      "url": "https://github.com/strace/strace",
+      "category": "perf"
+    },
+    {
+      "id": "async-profiler",
+      "repo": "async-profiler/async-profiler",
+      "url": "https://github.com/async-profiler/async-profiler",
+      "category": "perf"
+    },
+    {
+      "id": "lnav",
+      "repo": "tstack/lnav",
+      "url": "https://github.com/tstack/lnav",
+      "category": "shell"
+    },
+    {
+      "id": "hurl",
+      "repo": "Orange-OpenSource/hurl",
+      "url": "https://github.com/Orange-OpenSource/hurl",
+      "category": "api"
+    },
+    {
+      "id": "heaptrack",
+      "repo": "KDE/heaptrack",
+      "url": "https://github.com/KDE/heaptrack",
+      "category": "perf"
+    },
+    {
+      "id": "sentry",
+      "repo": "getsentry/sentry",
+      "url": "https://github.com/getsentry/sentry",
+      "category": "ops"
+    },
+    {
+      "id": "act",
+      "repo": "nektos/act",
+      "url": "https://github.com/nektos/act",
+      "category": "ci"
+    },
+    {
+      "id": "pinact",
+      "repo": "suzuki-shunsuke/pinact",
+      "url": "https://github.com/suzuki-shunsuke/pinact",
+      "category": "ci"
+    },
+    {
+      "id": "ghalint",
+      "repo": "suzuki-shunsuke/ghalint",
+      "url": "https://github.com/suzuki-shunsuke/ghalint",
+      "category": "ci"
+    },
+    {
+      "id": "commitlint",
+      "repo": "conventional-changelog/commitlint",
+      "url": "https://github.com/conventional-changelog/commitlint",
+      "category": "ci"
+    },
+    {
+      "id": "semantic-release",
+      "repo": "semantic-release/semantic-release",
+      "url": "https://github.com/semantic-release/semantic-release",
+      "category": "ci"
+    },
+    {
+      "id": "pre-commit",
+      "repo": "pre-commit/pre-commit",
+      "url": "https://github.com/pre-commit/pre-commit",
+      "category": "git"
+    },
+    {
+      "id": "reviewdog",
+      "repo": "reviewdog/reviewdog",
+      "url": "https://github.com/reviewdog/reviewdog",
+      "category": "ci"
+    },
+    {
+      "id": "dependency-review-action",
+      "repo": "actions/dependency-review-action",
+      "url": "https://github.com/actions/dependency-review-action",
+      "category": "ci"
+    },
+    {
+      "id": "attest-build-provenance",
+      "repo": "actions/attest-build-provenance",
+      "url": "https://github.com/actions/attest-build-provenance",
+      "category": "ci"
+    },
+    {
+      "id": "scorecard-action",
+      "repo": "ossf/scorecard-action",
+      "url": "https://github.com/ossf/scorecard-action",
+      "category": "ci"
+    },
+    {
+      "id": "slsa-github-generator",
+      "repo": "slsa-framework/slsa-github-generator",
+      "url": "https://github.com/slsa-framework/slsa-github-generator",
+      "category": "ci"
+    },
+    {
+      "id": "dagger",
+      "repo": "dagger/dagger",
+      "url": "https://github.com/dagger/dagger",
+      "category": "ci"
+    },
+    {
+      "id": "conventional-commits",
+      "repo": "conventional-commits/conventionalcommits.org",
+      "url": "https://github.com/conventional-commits/conventionalcommits.org",
+      "category": "learn"
+    },
+    {
+      "id": "codeql-action",
+      "repo": "github/codeql-action",
+      "url": "https://github.com/github/codeql-action",
+      "category": "ci"
+    },
+    {
+      "id": "husky",
+      "repo": "typicode/husky",
+      "url": "https://github.com/typicode/husky",
+      "category": "git"
+    },
+    {
+      "id": "lint-staged",
+      "repo": "lint-staged/lint-staged",
+      "url": "https://github.com/lint-staged/lint-staged",
+      "category": "git"
+    },
+    {
+      "id": "gitsign",
+      "repo": "sigstore/gitsign",
+      "url": "https://github.com/sigstore/gitsign",
+      "category": "git"
+    },
+    {
+      "id": "zaproxy",
+      "repo": "zaproxy/zaproxy",
+      "url": "https://github.com/zaproxy/zaproxy",
+      "category": "security"
+    },
+    {
+      "id": "nuclei",
+      "repo": "projectdiscovery/nuclei",
+      "url": "https://github.com/projectdiscovery/nuclei",
+      "category": "security"
+    },
+    {
+      "id": "bearer",
+      "repo": "Bearer/bearer",
+      "url": "https://github.com/Bearer/bearer",
+      "category": "security"
+    },
+    {
+      "id": "detect-secrets",
+      "repo": "Yelp/detect-secrets",
+      "url": "https://github.com/Yelp/detect-secrets",
+      "category": "security"
+    },
+    {
+      "id": "kubescape",
+      "repo": "kubescape/kubescape",
+      "url": "https://github.com/kubescape/kubescape",
+      "category": "security"
+    },
+    {
+      "id": "kube-bench",
+      "repo": "aquasecurity/kube-bench",
+      "url": "https://github.com/aquasecurity/kube-bench",
+      "category": "security"
+    },
+    {
+      "id": "kube-linter",
+      "repo": "stackrox/kube-linter",
+      "url": "https://github.com/stackrox/kube-linter",
+      "category": "security"
+    },
+    {
+      "id": "falco",
+      "repo": "falcosecurity/falco",
+      "url": "https://github.com/falcosecurity/falco",
+      "category": "security"
+    },
+    {
+      "id": "conftest",
+      "repo": "open-policy-agent/conftest",
+      "url": "https://github.com/open-policy-agent/conftest",
+      "category": "security"
+    },
+    {
+      "id": "gosec",
+      "repo": "securego/gosec",
+      "url": "https://github.com/securego/gosec",
+      "category": "security"
+    },
+    {
+      "id": "eslint-plugin-security",
+      "repo": "eslint-community/eslint-plugin-security",
+      "url": "https://github.com/eslint-community/eslint-plugin-security",
+      "category": "security"
+    },
+    {
+      "id": "brakeman",
+      "repo": "presidentbeef/brakeman",
+      "url": "https://github.com/presidentbeef/brakeman",
+      "category": "security"
+    },
+    {
+      "id": "sops",
+      "repo": "getsops/sops",
+      "url": "https://github.com/getsops/sops",
+      "category": "security"
+    },
+    {
+      "id": "age",
+      "repo": "FiloSottile/age",
+      "url": "https://github.com/FiloSottile/age",
+      "category": "security"
+    },
+    {
+      "id": "vault",
+      "repo": "hashicorp/vault",
+      "url": "https://github.com/hashicorp/vault",
+      "category": "security"
+    },
+    {
+      "id": "cert-manager",
+      "repo": "cert-manager/cert-manager",
+      "url": "https://github.com/cert-manager/cert-manager",
+      "category": "security"
+    },
+    {
+      "id": "external-secrets",
+      "repo": "external-secrets/external-secrets",
+      "url": "https://github.com/external-secrets/external-secrets",
+      "category": "security"
+    },
+    {
+      "id": "owasp-asvs",
+      "repo": "OWASP/ASVS",
+      "url": "https://github.com/OWASP/ASVS",
+      "category": "learn"
+    },
+    {
+      "id": "owasp-llm-top10",
+      "repo": "OWASP/www-project-top-10-for-large-language-model-applications",
+      "url": "https://github.com/OWASP/www-project-top-10-for-large-language-model-applications",
+      "category": "learn"
+    },
+    {
+      "id": "threat-dragon",
+      "repo": "OWASP/threat-dragon",
+      "url": "https://github.com/OWASP/threat-dragon",
+      "category": "security"
+    },
+    {
+      "id": "pytm",
+      "repo": "OWASP/pytm",
+      "url": "https://github.com/OWASP/pytm",
+      "category": "security"
+    },
+    {
+      "id": "owasp-masvs",
+      "repo": "OWASP/masvs",
+      "url": "https://github.com/OWASP/masvs",
+      "category": "learn"
+    },
+    {
+      "id": "slsa",
+      "repo": "slsa-framework/slsa",
+      "url": "https://github.com/slsa-framework/slsa",
+      "category": "learn"
+    },
+    {
+      "id": "oss-fuzz",
+      "repo": "google/oss-fuzz",
+      "url": "https://github.com/google/oss-fuzz",
+      "category": "test"
+    },
+    {
+      "id": "allstar",
+      "repo": "ossf/allstar",
+      "url": "https://github.com/ossf/allstar",
+      "category": "security"
+    },
+    {
+      "id": "wg-best-practices",
+      "repo": "ossf/wg-best-practices-os-developers",
+      "url": "https://github.com/ossf/wg-best-practices-os-developers",
+      "category": "learn"
+    },
+    {
+      "id": "lynis",
+      "repo": "CISOfy/lynis",
+      "url": "https://github.com/CISOfy/lynis",
+      "category": "security"
+    },
+    {
+      "id": "cve-bin-tool",
+      "repo": "ossf/cve-bin-tool",
+      "url": "https://github.com/ossf/cve-bin-tool",
+      "category": "security"
+    },
+    {
+      "id": "deptry",
+      "repo": "osprey-oss/deptry",
+      "url": "https://github.com/osprey-oss/deptry",
+      "category": "quality"
+    },
+    {
+      "id": "depcheck",
+      "repo": "depcheck/depcheck",
+      "url": "https://github.com/depcheck/depcheck",
+      "category": "quality"
+    },
+    {
+      "id": "syncpack",
+      "repo": "JamieMason/syncpack",
+      "url": "https://github.com/JamieMason/syncpack",
+      "category": "quality"
+    },
+    {
+      "id": "npm-check-updates",
+      "repo": "raineorshine/npm-check-updates",
+      "url": "https://github.com/raineorshine/npm-check-updates",
+      "category": "env"
+    },
+    {
+      "id": "pipdeptree",
+      "repo": "tox-dev/pipdeptree",
+      "url": "https://github.com/tox-dev/pipdeptree",
+      "category": "quality"
+    },
+    {
+      "id": "cargo-udeps",
+      "repo": "est31/cargo-udeps",
+      "url": "https://github.com/est31/cargo-udeps",
+      "category": "quality"
+    },
+    {
+      "id": "squawk",
+      "repo": "sbdchd/squawk",
+      "url": "https://github.com/sbdchd/squawk",
+      "category": "database"
+    },
+    {
+      "id": "pgroll",
+      "repo": "xataio/pgroll",
+      "url": "https://github.com/xataio/pgroll",
+      "category": "database"
+    },
+    {
+      "id": "dbmate",
+      "repo": "amacneil/dbmate",
+      "url": "https://github.com/amacneil/dbmate",
+      "category": "database"
+    },
+    {
+      "id": "golang-migrate",
+      "repo": "golang-migrate/migrate",
+      "url": "https://github.com/golang-migrate/migrate",
+      "category": "database"
+    },
+    {
+      "id": "liquibase",
+      "repo": "liquibase/liquibase",
+      "url": "https://github.com/liquibase/liquibase",
+      "category": "database"
+    },
+    {
+      "id": "sqlc",
+      "repo": "sqlc-dev/sqlc",
+      "url": "https://github.com/sqlc-dev/sqlc",
+      "category": "database"
+    },
+    {
+      "id": "pg-partman",
+      "repo": "pgpartman/pg_partman",
+      "url": "https://github.com/pgpartman/pg_partman",
+      "category": "database"
+    },
+    {
+      "id": "patroni",
+      "repo": "patroni/patroni",
+      "url": "https://github.com/patroni/patroni",
+      "category": "database"
+    },
+    {
+      "id": "litestream",
+      "repo": "benbjohnson/litestream",
+      "url": "https://github.com/benbjohnson/litestream",
+      "category": "database"
+    },
+    {
+      "id": "hypopg",
+      "repo": "HypoPG/hypopg",
+      "url": "https://github.com/HypoPG/hypopg",
+      "category": "database"
+    },
+    {
+      "id": "postgres-exporter",
+      "repo": "prometheus-community/postgres_exporter",
+      "url": "https://github.com/prometheus-community/postgres_exporter",
+      "category": "ops"
+    },
+    {
+      "id": "schemaspy",
+      "repo": "schemaspy/schemaspy",
+      "url": "https://github.com/schemaspy/schemaspy",
+      "category": "database"
+    },
+    {
+      "id": "kysely",
+      "repo": "kysely-org/kysely",
+      "url": "https://github.com/kysely-org/kysely",
+      "category": "database"
+    },
+    {
+      "id": "pgmetrics",
+      "repo": "rapidloop/pgmetrics",
+      "url": "https://github.com/rapidloop/pgmetrics",
+      "category": "database"
+    },
+    {
+      "id": "timescaledb",
+      "repo": "timescale/timescaledb",
+      "url": "https://github.com/timescale/timescaledb",
+      "category": "database"
+    },
+    {
+      "id": "pgtap",
+      "repo": "theory/pgtap",
+      "url": "https://github.com/theory/pgtap",
+      "category": "test"
+    },
+    {
+      "id": "openapi-generator",
+      "repo": "OpenAPITools/openapi-generator",
+      "url": "https://github.com/OpenAPITools/openapi-generator",
+      "category": "api"
+    },
+    {
+      "id": "redocly-cli",
+      "repo": "Redocly/redocly-cli",
+      "url": "https://github.com/Redocly/redocly-cli",
+      "category": "api"
+    },
+    {
+      "id": "schemathesis",
+      "repo": "schemathesis/schemathesis",
+      "url": "https://github.com/schemathesis/schemathesis",
+      "category": "api"
+    },
+    {
+      "id": "asyncapi",
+      "repo": "asyncapi/spec",
+      "url": "https://github.com/asyncapi/spec",
+      "category": "learn"
+    },
+    {
+      "id": "graphql-inspector",
+      "repo": "graphql-hive/graphql-inspector",
+      "url": "https://github.com/graphql-hive/graphql-inspector",
+      "category": "api"
+    },
+    {
+      "id": "api-linter",
+      "repo": "googleapis/api-linter",
+      "url": "https://github.com/googleapis/api-linter",
+      "category": "api"
+    },
+    {
+      "id": "google-aip",
+      "repo": "aip-dev/google.aip.dev",
+      "url": "https://github.com/aip-dev/google.aip.dev",
+      "category": "learn"
+    },
+    {
+      "id": "zalando-api-guidelines",
+      "repo": "zalando/restful-api-guidelines",
+      "url": "https://github.com/zalando/restful-api-guidelines",
+      "category": "learn"
+    },
+    {
+      "id": "microsoft-api-guidelines",
+      "repo": "microsoft/api-guidelines",
+      "url": "https://github.com/microsoft/api-guidelines",
+      "category": "learn"
+    },
+    {
+      "id": "scalar",
+      "repo": "scalar/scalar",
+      "url": "https://github.com/scalar/scalar",
+      "category": "docs"
+    },
+    {
+      "id": "swagger-ui",
+      "repo": "swagger-api/swagger-ui",
+      "url": "https://github.com/swagger-api/swagger-ui",
+      "category": "docs"
+    },
+    {
+      "id": "connect-rpc",
+      "repo": "connectrpc/connect-go",
+      "url": "https://github.com/connectrpc/connect-go",
+      "category": "api"
+    },
+    {
+      "id": "trpc",
+      "repo": "trpc/trpc",
+      "url": "https://github.com/trpc/trpc",
+      "category": "api"
+    },
+    {
+      "id": "ajv",
+      "repo": "ajv-validator/ajv",
+      "url": "https://github.com/ajv-validator/ajv",
+      "category": "frontend"
+    },
+    {
+      "id": "json-schema",
+      "repo": "json-schema-org/json-schema-spec",
+      "url": "https://github.com/json-schema-org/json-schema-spec",
+      "category": "learn"
+    },
+    {
+      "id": "specmatic",
+      "repo": "specmatic/specmatic",
+      "url": "https://github.com/specmatic/specmatic",
+      "category": "api"
+    },
+    {
+      "id": "istio",
+      "repo": "istio/istio",
+      "url": "https://github.com/istio/istio",
+      "category": "container"
+    },
+    {
+      "id": "envoy",
+      "repo": "envoyproxy/envoy",
+      "url": "https://github.com/envoyproxy/envoy",
+      "category": "container"
+    },
+    {
+      "id": "caddy",
+      "repo": "caddyserver/caddy",
+      "url": "https://github.com/caddyserver/caddy",
+      "category": "container"
+    },
+    {
+      "id": "traefik",
+      "repo": "traefik/traefik",
+      "url": "https://github.com/traefik/traefik",
+      "category": "container"
+    },
+    {
+      "id": "nats",
+      "repo": "nats-io/nats-server",
+      "url": "https://github.com/nats-io/nats-server",
+      "category": "ops"
+    },
+    {
+      "id": "rabbitmq",
+      "repo": "rabbitmq/rabbitmq-server",
+      "url": "https://github.com/rabbitmq/rabbitmq-server",
+      "category": "ops"
+    },
+    {
+      "id": "celery",
+      "repo": "celery/celery",
+      "url": "https://github.com/celery/celery",
+      "category": "ops"
+    },
+    {
+      "id": "openfga",
+      "repo": "openfga/openfga",
+      "url": "https://github.com/openfga/openfga",
+      "category": "ops"
+    },
+    {
+      "id": "ory-kratos",
+      "repo": "ory/kratos",
+      "url": "https://github.com/ory/kratos",
+      "category": "ops"
+    },
+    {
+      "id": "authjs",
+      "repo": "nextauthjs/next-auth",
+      "url": "https://github.com/nextauthjs/next-auth",
+      "category": "ops"
+    },
+    {
+      "id": "oauth2-proxy",
+      "repo": "oauth2-proxy/oauth2-proxy",
+      "url": "https://github.com/oauth2-proxy/oauth2-proxy",
+      "category": "ops"
+    },
+    {
+      "id": "casbin",
+      "repo": "apache/casbin",
+      "url": "https://github.com/apache/casbin",
+      "category": "ops"
+    },
+    {
+      "id": "hatchet",
+      "repo": "hatchet-dev/hatchet",
+      "url": "https://github.com/hatchet-dev/hatchet",
+      "category": "ops"
+    },
+    {
+      "id": "hono",
+      "repo": "honojs/hono",
+      "url": "https://github.com/honojs/hono",
+      "category": "backend"
+    },
+    {
+      "id": "express",
+      "repo": "expressjs/express",
+      "url": "https://github.com/expressjs/express",
+      "category": "backend"
+    },
+    {
+      "id": "fastify",
+      "repo": "fastify/fastify",
+      "url": "https://github.com/fastify/fastify",
+      "category": "backend"
+    },
+    {
+      "id": "tailwindcss",
+      "repo": "tailwindlabs/tailwindcss",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "category": "frontend"
+    },
+    {
+      "id": "storybook",
+      "repo": "storybookjs/storybook",
+      "url": "https://github.com/storybookjs/storybook",
+      "category": "frontend"
+    },
+    {
+      "id": "typescript",
+      "repo": "microsoft/TypeScript",
+      "url": "https://github.com/microsoft/TypeScript",
+      "category": "frontend"
+    },
+    {
+      "id": "eslint",
+      "repo": "eslint/eslint",
+      "url": "https://github.com/eslint/eslint",
+      "category": "quality"
+    },
+    {
+      "id": "prettier",
+      "repo": "prettier/prettier",
+      "url": "https://github.com/prettier/prettier",
+      "category": "quality"
+    },
+    {
+      "id": "stylelint",
+      "repo": "stylelint/stylelint",
+      "url": "https://github.com/stylelint/stylelint",
+      "category": "quality"
+    },
+    {
+      "id": "size-limit",
+      "repo": "ai/size-limit",
+      "url": "https://github.com/ai/size-limit",
+      "category": "perf"
+    },
+    {
+      "id": "web-vitals",
+      "repo": "GoogleChrome/web-vitals",
+      "url": "https://github.com/GoogleChrome/web-vitals",
+      "category": "perf"
+    },
+    {
+      "id": "msw",
+      "repo": "mswjs/msw",
+      "url": "https://github.com/mswjs/msw",
+      "category": "test"
+    },
+    {
+      "id": "testing-library",
+      "repo": "testing-library/react-testing-library",
+      "url": "https://github.com/testing-library/react-testing-library",
+      "category": "test"
+    },
+    {
+      "id": "react-hook-form",
+      "repo": "react-hook-form/react-hook-form",
+      "url": "https://github.com/react-hook-form/react-hook-form",
+      "category": "frontend"
+    },
+    {
+      "id": "svelte",
+      "repo": "sveltejs/svelte",
+      "url": "https://github.com/sveltejs/svelte",
+      "category": "frontend"
+    },
+    {
+      "id": "vue",
+      "repo": "vuejs/core",
+      "url": "https://github.com/vuejs/core",
+      "category": "frontend"
+    },
+    {
+      "id": "htmx",
+      "repo": "bigskysoftware/htmx",
+      "url": "https://github.com/bigskysoftware/htmx",
+      "category": "frontend"
+    },
+    {
+      "id": "i18next",
+      "repo": "i18next/i18next",
+      "url": "https://github.com/i18next/i18next",
+      "category": "frontend"
+    },
+    {
+      "id": "typescript-eslint",
+      "repo": "typescript-eslint/typescript-eslint",
+      "url": "https://github.com/typescript-eslint/typescript-eslint",
+      "category": "quality"
+    },
+    {
+      "id": "react-router",
+      "repo": "remix-run/react-router",
+      "url": "https://github.com/remix-run/react-router",
+      "category": "frontend"
+    },
+    {
+      "id": "embassy",
+      "repo": "embassy-rs/embassy",
+      "url": "https://github.com/embassy-rs/embassy",
+      "category": "embedded"
+    },
+    {
+      "id": "rtic",
+      "repo": "rtic-rs/rtic",
+      "url": "https://github.com/rtic-rs/rtic",
+      "category": "embedded"
+    },
+    {
+      "id": "probe-rs",
+      "repo": "probe-rs/probe-rs",
+      "url": "https://github.com/probe-rs/probe-rs",
+      "category": "embedded"
+    },
+    {
+      "id": "openocd",
+      "repo": "openocd-org/openocd",
+      "url": "https://github.com/openocd-org/openocd",
+      "category": "embedded"
+    },
+    {
+      "id": "freertos",
+      "repo": "FreeRTOS/FreeRTOS-Kernel",
+      "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel",
+      "category": "embedded"
+    },
+    {
+      "id": "nuttx",
+      "repo": "apache/nuttx",
+      "url": "https://github.com/apache/nuttx",
+      "category": "embedded"
+    },
+    {
+      "id": "lvgl",
+      "repo": "lvgl/lvgl",
+      "url": "https://github.com/lvgl/lvgl",
+      "category": "embedded"
+    },
+    {
+      "id": "mbedtls",
+      "repo": "Mbed-TLS/mbedtls",
+      "url": "https://github.com/Mbed-TLS/mbedtls",
+      "category": "embedded"
+    },
+    {
+      "id": "nanopb",
+      "repo": "nanopb/nanopb",
+      "url": "https://github.com/nanopb/nanopb",
+      "category": "embedded"
+    },
+    {
+      "id": "bloaty",
+      "repo": "google/bloaty",
+      "url": "https://github.com/google/bloaty",
+      "category": "embedded"
+    },
+    {
+      "id": "lizard",
+      "repo": "terryyin/lizard",
+      "url": "https://github.com/terryyin/lizard",
+      "category": "quality"
+    },
+    {
+      "id": "defmt",
+      "repo": "knurling-rs/defmt",
+      "url": "https://github.com/knurling-rs/defmt",
+      "category": "embedded"
+    },
+    {
+      "id": "micropython",
+      "repo": "micropython/micropython",
+      "url": "https://github.com/micropython/micropython",
+      "category": "embedded"
+    },
+    {
+      "id": "tflite-micro",
+      "repo": "tensorflow/tflite-micro",
+      "url": "https://github.com/tensorflow/tflite-micro",
+      "category": "embedded"
+    },
+    {
+      "id": "can-utils",
+      "repo": "linux-can/can-utils",
+      "url": "https://github.com/linux-can/can-utils",
+      "category": "embedded"
+    },
+    {
+      "id": "python-can",
+      "repo": "hardbyte/python-can",
+      "url": "https://github.com/hardbyte/python-can",
+      "category": "embedded"
+    },
+    {
+      "id": "simplefoc",
+      "repo": "simplefoc/Arduino-FOC",
+      "url": "https://github.com/simplefoc/Arduino-FOC",
+      "category": "embedded"
+    },
+    {
+      "id": "esp-hal",
+      "repo": "esp-rs/esp-hal",
+      "url": "https://github.com/esp-rs/esp-hal",
+      "category": "embedded"
+    },
+    {
+      "id": "libopencm3",
+      "repo": "libopencm3/libopencm3",
+      "url": "https://github.com/libopencm3/libopencm3",
+      "category": "embedded"
+    },
+    {
+      "id": "pyocd",
+      "repo": "pyocd/pyOCD",
+      "url": "https://github.com/pyocd/pyOCD",
+      "category": "embedded"
+    },
+    {
+      "id": "qemu",
+      "repo": "qemu/qemu",
+      "url": "https://github.com/qemu/qemu",
+      "category": "embedded"
+    },
+    {
+      "id": "cmsis",
+      "repo": "ARM-software/CMSIS_6",
+      "url": "https://github.com/ARM-software/CMSIS_6",
+      "category": "embedded"
+    },
+    {
+      "id": "cmsis-dsp",
+      "repo": "ARM-software/CMSIS-DSP",
+      "url": "https://github.com/ARM-software/CMSIS-DSP",
+      "category": "embedded"
+    },
+    {
+      "id": "littlefs",
+      "repo": "littlefs-project/littlefs",
+      "url": "https://github.com/littlefs-project/littlefs",
+      "category": "embedded"
+    },
+    {
+      "id": "tinyusb",
+      "repo": "hathach/tinyusb",
+      "url": "https://github.com/hathach/tinyusb",
+      "category": "embedded"
+    },
+    {
+      "id": "arduino-cli",
+      "repo": "arduino/arduino-cli",
+      "url": "https://github.com/arduino/arduino-cli",
+      "category": "embedded"
+    },
+    {
+      "id": "stm32cubeh7",
+      "repo": "STMicroelectronics/STM32CubeH7",
+      "url": "https://github.com/STMicroelectronics/STM32CubeH7",
+      "category": "embedded"
+    },
+    {
+      "id": "tiktoken",
+      "repo": "openai/tiktoken",
+      "url": "https://github.com/openai/tiktoken",
+      "category": "ai"
+    },
+    {
+      "id": "garak",
+      "repo": "NVIDIA/garak",
+      "url": "https://github.com/NVIDIA/garak",
+      "category": "ai"
+    },
+    {
+      "id": "pyrit",
+      "repo": "Azure/PyRIT",
+      "url": "https://github.com/Azure/PyRIT",
+      "category": "ai"
+    },
+    {
+      "id": "llm-guard",
+      "repo": "protectai/llm-guard",
+      "url": "https://github.com/protectai/llm-guard",
+      "category": "ai"
+    },
+    {
+      "id": "guardrails-ai",
+      "repo": "guardrails-ai/guardrails",
+      "url": "https://github.com/guardrails-ai/guardrails",
+      "category": "ai"
+    },
+    {
+      "id": "nemo-guardrails",
+      "repo": "NVIDIA-NeMo/Guardrails",
+      "url": "https://github.com/NVIDIA-NeMo/Guardrails",
+      "category": "ai"
+    },
+    {
+      "id": "ragas",
+      "repo": "vibrantlabsai/ragas",
+      "url": "https://github.com/vibrantlabsai/ragas",
+      "category": "ai"
+    },
+    {
+      "id": "lm-eval",
+      "repo": "EleutherAI/lm-evaluation-harness",
+      "url": "https://github.com/EleutherAI/lm-evaluation-harness",
+      "category": "ai"
+    },
+    {
+      "id": "inspect-ai",
+      "repo": "UKGovernmentBEIS/inspect_ai",
+      "url": "https://github.com/UKGovernmentBEIS/inspect_ai",
+      "category": "ai"
+    },
+    {
+      "id": "langchain",
+      "repo": "langchain-ai/langchain",
+      "url": "https://github.com/langchain-ai/langchain",
+      "category": "ai"
+    },
+    {
+      "id": "llamaindex",
+      "repo": "run-llama/llama_index",
+      "url": "https://github.com/run-llama/llama_index",
+      "category": "ai"
+    },
+    {
+      "id": "haystack",
+      "repo": "deepset-ai/haystack",
+      "url": "https://github.com/deepset-ai/haystack",
+      "category": "ai"
+    },
+    {
+      "id": "dspy",
+      "repo": "stanfordnlp/dspy",
+      "url": "https://github.com/stanfordnlp/dspy",
+      "category": "ai"
+    },
+    {
+      "id": "anthropic-sdk-python",
+      "repo": "anthropics/anthropic-sdk-python",
+      "url": "https://github.com/anthropics/anthropic-sdk-python",
+      "category": "ai"
+    },
+    {
+      "id": "anthropic-sdk-typescript",
+      "repo": "anthropics/anthropic-sdk-typescript",
+      "url": "https://github.com/anthropics/anthropic-sdk-typescript",
+      "category": "ai"
+    },
+    {
+      "id": "openai-python",
+      "repo": "openai/openai-python",
+      "url": "https://github.com/openai/openai-python",
+      "category": "ai"
+    },
+    {
+      "id": "qdrant",
+      "repo": "qdrant/qdrant",
+      "url": "https://github.com/qdrant/qdrant",
+      "category": "ai"
+    },
+    {
+      "id": "chroma",
+      "repo": "chroma-core/chroma",
+      "url": "https://github.com/chroma-core/chroma",
+      "category": "ai"
+    },
+    {
+      "id": "faiss",
+      "repo": "facebookresearch/faiss",
+      "url": "https://github.com/facebookresearch/faiss",
+      "category": "ai"
+    },
+    {
+      "id": "llama-cpp",
+      "repo": "ggml-org/llama.cpp",
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "category": "ai"
+    },
+    {
+      "id": "openllmetry",
+      "repo": "traceloop/openllmetry",
+      "url": "https://github.com/traceloop/openllmetry",
+      "category": "ai"
+    },
+    {
+      "id": "pydantic-ai",
+      "repo": "pydantic/pydantic-ai",
+      "url": "https://github.com/pydantic/pydantic-ai",
+      "category": "ai"
+    },
+    {
+      "id": "transformers",
+      "repo": "huggingface/transformers",
+      "url": "https://github.com/huggingface/transformers",
+      "category": "ai"
+    },
+    {
+      "id": "sentence-transformers",
+      "repo": "huggingface/sentence-transformers",
+      "url": "https://github.com/huggingface/sentence-transformers",
+      "category": "ai"
+    },
+    {
+      "id": "outlines",
+      "repo": "dottxt-ai/outlines",
+      "url": "https://github.com/dottxt-ai/outlines",
+      "category": "ai"
+    },
+    {
+      "id": "docling",
+      "repo": "docling-project/docling",
+      "url": "https://github.com/docling-project/docling",
+      "category": "ai"
+    },
+    {
+      "id": "unstructured",
+      "repo": "Unstructured-IO/unstructured",
+      "url": "https://github.com/Unstructured-IO/unstructured",
+      "category": "ai"
+    },
+    {
+      "id": "pandera",
+      "repo": "unionai-oss/pandera",
+      "url": "https://github.com/unionai-oss/pandera",
+      "category": "data"
+    },
+    {
+      "id": "soda-core",
+      "repo": "sodadata/soda-core",
+      "url": "https://github.com/sodadata/soda-core",
+      "category": "data"
+    },
+    {
+      "id": "sqlmesh",
+      "repo": "SQLMesh/sqlmesh",
+      "url": "https://github.com/SQLMesh/sqlmesh",
+      "category": "data"
+    },
+    {
+      "id": "prefect",
+      "repo": "PrefectHQ/prefect",
+      "url": "https://github.com/PrefectHQ/prefect",
+      "category": "data"
+    },
+    {
+      "id": "airbyte",
+      "repo": "airbytehq/airbyte",
+      "url": "https://github.com/airbytehq/airbyte",
+      "category": "data"
+    },
+    {
+      "id": "dlt",
+      "repo": "dlt-hub/dlt",
+      "url": "https://github.com/dlt-hub/dlt",
+      "category": "data"
+    },
+    {
+      "id": "spark",
+      "repo": "apache/spark",
+      "url": "https://github.com/apache/spark",
+      "category": "data"
+    },
+    {
+      "id": "lakefs",
+      "repo": "treeverse/lakeFS",
+      "url": "https://github.com/treeverse/lakeFS",
+      "category": "data"
+    },
+    {
+      "id": "openlineage",
+      "repo": "OpenLineage/OpenLineage",
+      "url": "https://github.com/OpenLineage/OpenLineage",
+      "category": "data"
+    },
+    {
+      "id": "evidently",
+      "repo": "evidentlyai/evidently",
+      "url": "https://github.com/evidentlyai/evidently",
+      "category": "data"
+    },
+    {
+      "id": "feast",
+      "repo": "feast-dev/feast",
+      "url": "https://github.com/feast-dev/feast",
+      "category": "data"
+    },
+    {
+      "id": "ray",
+      "repo": "ray-project/ray",
+      "url": "https://github.com/ray-project/ray",
+      "category": "data"
+    },
+    {
+      "id": "clickhouse",
+      "repo": "ClickHouse/ClickHouse",
+      "url": "https://github.com/ClickHouse/ClickHouse",
+      "category": "data"
+    },
+    {
+      "id": "superset",
+      "repo": "apache/superset",
+      "url": "https://github.com/apache/superset",
+      "category": "data"
+    },
+    {
+      "id": "marimo",
+      "repo": "marimo-team/marimo",
+      "url": "https://github.com/marimo-team/marimo",
+      "category": "data"
+    },
+    {
+      "id": "jupyter",
+      "repo": "jupyter/notebook",
+      "url": "https://github.com/jupyter/notebook",
+      "category": "data"
+    },
+    {
+      "id": "papermill",
+      "repo": "nteract/papermill",
+      "url": "https://github.com/nteract/papermill",
+      "category": "data"
+    },
+    {
+      "id": "nbstripout",
+      "repo": "kynan/nbstripout",
+      "url": "https://github.com/kynan/nbstripout",
+      "category": "data"
+    },
+    {
+      "id": "datahub",
+      "repo": "datahub-project/datahub",
+      "url": "https://github.com/datahub-project/datahub",
+      "category": "data"
+    },
+    {
+      "id": "iceberg",
+      "repo": "apache/iceberg",
+      "url": "https://github.com/apache/iceberg",
+      "category": "data"
+    },
+    {
+      "id": "delta-rs",
+      "repo": "delta-io/delta-rs",
+      "url": "https://github.com/delta-io/delta-rs",
+      "category": "data"
+    },
+    {
+      "id": "bentoml",
+      "repo": "bentoml/BentoML",
+      "url": "https://github.com/bentoml/BentoML",
+      "category": "data"
+    },
+    {
+      "id": "pytorch",
+      "repo": "pytorch/pytorch",
+      "url": "https://github.com/pytorch/pytorch",
+      "category": "data"
+    },
+    {
+      "id": "scikit-learn",
+      "repo": "scikit-learn/scikit-learn",
+      "url": "https://github.com/scikit-learn/scikit-learn",
+      "category": "data"
+    },
+    {
+      "id": "terragrunt",
+      "repo": "gruntwork-io/terragrunt",
+      "url": "https://github.com/gruntwork-io/terragrunt",
+      "category": "iac"
+    },
+    {
+      "id": "terraform-docs",
+      "repo": "terraform-docs/terraform-docs",
+      "url": "https://github.com/terraform-docs/terraform-docs",
+      "category": "iac"
+    },
+    {
+      "id": "infracost",
+      "repo": "infracost/infracost",
+      "url": "https://github.com/infracost/infracost",
+      "category": "iac"
+    },
+    {
+      "id": "atlantis",
+      "repo": "runatlantis/atlantis",
+      "url": "https://github.com/runatlantis/atlantis",
+      "category": "iac"
+    },
+    {
+      "id": "crossplane",
+      "repo": "crossplane/crossplane",
+      "url": "https://github.com/crossplane/crossplane",
+      "category": "iac"
+    },
+    {
+      "id": "kubeconform",
+      "repo": "yannh/kubeconform",
+      "url": "https://github.com/yannh/kubeconform",
+      "category": "iac"
+    },
+    {
+      "id": "polaris",
+      "repo": "FairwindsOps/polaris",
+      "url": "https://github.com/FairwindsOps/polaris",
+      "category": "iac"
+    },
+    {
+      "id": "pluto",
+      "repo": "FairwindsOps/pluto",
+      "url": "https://github.com/FairwindsOps/pluto",
+      "category": "iac"
+    },
+    {
+      "id": "velero",
+      "repo": "velero-io/velero",
+      "url": "https://github.com/velero-io/velero",
+      "category": "iac"
+    },
+    {
+      "id": "sealed-secrets",
+      "repo": "bitnami/sealed-secrets",
+      "url": "https://github.com/bitnami/sealed-secrets",
+      "category": "iac"
+    },
+    {
+      "id": "cilium",
+      "repo": "cilium/cilium",
+      "url": "https://github.com/cilium/cilium",
+      "category": "iac"
+    },
+    {
+      "id": "k3s",
+      "repo": "k3s-io/k3s",
+      "url": "https://github.com/k3s-io/k3s",
+      "category": "iac"
+    },
+    {
+      "id": "minikube",
+      "repo": "kubernetes/minikube",
+      "url": "https://github.com/kubernetes/minikube",
+      "category": "iac"
+    },
+    {
+      "id": "skaffold",
+      "repo": "GoogleContainerTools/skaffold",
+      "url": "https://github.com/GoogleContainerTools/skaffold",
+      "category": "iac"
+    },
+    {
+      "id": "helmfile",
+      "repo": "helmfile/helmfile",
+      "url": "https://github.com/helmfile/helmfile",
+      "category": "iac"
+    },
+    {
+      "id": "chart-testing",
+      "repo": "helm/chart-testing",
+      "url": "https://github.com/helm/chart-testing",
+      "category": "iac"
+    },
+    {
+      "id": "dockle",
+      "repo": "goodwithtech/dockle",
+      "url": "https://github.com/goodwithtech/dockle",
+      "category": "container"
+    },
+    {
+      "id": "slim",
+      "repo": "slimtoolkit/slim",
+      "url": "https://github.com/slimtoolkit/slim",
+      "category": "container"
+    },
+    {
+      "id": "crane",
+      "repo": "google/go-containerregistry",
+      "url": "https://github.com/google/go-containerregistry",
+      "category": "container"
+    },
+    {
+      "id": "skopeo",
+      "repo": "podman-container-tools/skopeo",
+      "url": "https://github.com/podman-container-tools/skopeo",
+      "category": "container"
+    },
+    {
+      "id": "podman",
+      "repo": "podman-container-tools/podman",
+      "url": "https://github.com/podman-container-tools/podman",
+      "category": "container"
+    },
+    {
+      "id": "buildkit",
+      "repo": "moby/buildkit",
+      "url": "https://github.com/moby/buildkit",
+      "category": "container"
+    },
+    {
+      "id": "ko",
+      "repo": "ko-build/ko",
+      "url": "https://github.com/ko-build/ko",
+      "category": "container"
+    },
+    {
+      "id": "packer",
+      "repo": "hashicorp/packer",
+      "url": "https://github.com/hashicorp/packer",
+      "category": "iac"
+    },
+    {
+      "id": "ansible",
+      "repo": "ansible/ansible",
+      "url": "https://github.com/ansible/ansible",
+      "category": "iac"
+    },
+    {
+      "id": "ansible-lint",
+      "repo": "ansible/ansible-lint",
+      "url": "https://github.com/ansible/ansible-lint",
+      "category": "iac"
+    },
+    {
+      "id": "yamllint",
+      "repo": "adrienverge/yamllint",
+      "url": "https://github.com/adrienverge/yamllint",
+      "category": "quality"
+    },
+    {
+      "id": "docker-compose",
+      "repo": "docker/compose",
+      "url": "https://github.com/docker/compose",
+      "category": "container"
+    },
+    {
+      "id": "gvisor",
+      "repo": "google/gvisor",
+      "url": "https://github.com/google/gvisor",
+      "category": "container"
+    },
+    {
+      "id": "firecracker",
+      "repo": "firecracker-microvm/firecracker",
+      "url": "https://github.com/firecracker-microvm/firecracker",
+      "category": "container"
+    },
+    {
+      "id": "bubblewrap",
+      "repo": "containers/bubblewrap",
+      "url": "https://github.com/containers/bubblewrap",
+      "category": "container"
+    },
+    {
+      "id": "kata-containers",
+      "repo": "kata-containers/kata-containers",
+      "url": "https://github.com/kata-containers/kata-containers",
+      "category": "container"
+    },
+    {
+      "id": "nix",
+      "repo": "NixOS/nix",
+      "url": "https://github.com/NixOS/nix",
+      "category": "env"
+    },
+    {
+      "id": "terratest",
+      "repo": "gruntwork-io/terratest",
+      "url": "https://github.com/gruntwork-io/terratest",
+      "category": "test"
+    },
+    {
+      "id": "kubent",
+      "repo": "doitintl/kube-no-trouble",
+      "url": "https://github.com/doitintl/kube-no-trouble",
+      "category": "iac"
+    },
+    {
+      "id": "loki",
+      "repo": "grafana/loki",
+      "url": "https://github.com/grafana/loki",
+      "category": "ops"
+    },
+    {
+      "id": "tempo",
+      "repo": "grafana/tempo",
+      "url": "https://github.com/grafana/tempo",
+      "category": "ops"
+    },
+    {
+      "id": "alertmanager",
+      "repo": "prometheus/alertmanager",
+      "url": "https://github.com/prometheus/alertmanager",
+      "category": "ops"
+    },
+    {
+      "id": "node-exporter",
+      "repo": "prometheus/node_exporter",
+      "url": "https://github.com/prometheus/node_exporter",
+      "category": "ops"
+    },
+    {
+      "id": "blackbox-exporter",
+      "repo": "prometheus/blackbox_exporter",
+      "url": "https://github.com/prometheus/blackbox_exporter",
+      "category": "ops"
+    },
+    {
+      "id": "victoriametrics",
+      "repo": "VictoriaMetrics/VictoriaMetrics",
+      "url": "https://github.com/VictoriaMetrics/VictoriaMetrics",
+      "category": "ops"
+    },
+    {
+      "id": "thanos",
+      "repo": "thanos-io/thanos",
+      "url": "https://github.com/thanos-io/thanos",
+      "category": "ops"
+    },
+    {
+      "id": "pyrra",
+      "repo": "prometheus-community/pyrra",
+      "url": "https://github.com/prometheus-community/pyrra",
+      "category": "ops"
+    },
+    {
+      "id": "openslo",
+      "repo": "OpenSLO/OpenSLO",
+      "url": "https://github.com/OpenSLO/OpenSLO",
+      "category": "learn"
+    },
+    {
+      "id": "vector",
+      "repo": "vectordotdev/vector",
+      "url": "https://github.com/vectordotdev/vector",
+      "category": "ops"
+    },
+    {
+      "id": "fluent-bit",
+      "repo": "fluent/fluent-bit",
+      "url": "https://github.com/fluent/fluent-bit",
+      "category": "ops"
+    },
+    {
+      "id": "signoz",
+      "repo": "SigNoz/signoz",
+      "url": "https://github.com/SigNoz/signoz",
+      "category": "ops"
+    },
+    {
+      "id": "uptime-kuma",
+      "repo": "louislam/uptime-kuma",
+      "url": "https://github.com/louislam/uptime-kuma",
+      "category": "ops"
+    },
+    {
+      "id": "gatus",
+      "repo": "TwiN/gatus",
+      "url": "https://github.com/TwiN/gatus",
+      "category": "ops"
+    },
+    {
+      "id": "chaos-mesh",
+      "repo": "chaos-mesh/chaos-mesh",
+      "url": "https://github.com/chaos-mesh/chaos-mesh",
+      "category": "ops"
+    },
+    {
+      "id": "litmus",
+      "repo": "litmuschaos/litmus",
+      "url": "https://github.com/litmuschaos/litmus",
+      "category": "ops"
+    },
+    {
+      "id": "toxiproxy",
+      "repo": "Shopify/toxiproxy",
+      "url": "https://github.com/Shopify/toxiproxy",
+      "category": "test"
+    },
+    {
+      "id": "pyroscope",
+      "repo": "grafana/pyroscope",
+      "url": "https://github.com/grafana/pyroscope",
+      "category": "perf"
+    },
+    {
+      "id": "alloy",
+      "repo": "grafana/alloy",
+      "url": "https://github.com/grafana/alloy",
+      "category": "ops"
+    },
+    {
+      "id": "jest",
+      "repo": "jestjs/jest",
+      "url": "https://github.com/jestjs/jest",
+      "category": "test"
+    },
+    {
+      "id": "cypress",
+      "repo": "cypress-io/cypress",
+      "url": "https://github.com/cypress-io/cypress",
+      "category": "test"
+    },
+    {
+      "id": "selenium",
+      "repo": "SeleniumHQ/selenium",
+      "url": "https://github.com/SeleniumHQ/selenium",
+      "category": "test"
+    },
+    {
+      "id": "faker",
+      "repo": "faker-js/faker",
+      "url": "https://github.com/faker-js/faker",
+      "category": "test"
+    },
+    {
+      "id": "coveragepy",
+      "repo": "coveragepy/coveragepy",
+      "url": "https://github.com/coveragepy/coveragepy",
+      "category": "test"
+    },
+    {
+      "id": "c8",
+      "repo": "bcoe/c8",
+      "url": "https://github.com/bcoe/c8",
+      "category": "test"
+    },
+    {
+      "id": "pitest",
+      "repo": "hcoles/pitest",
+      "url": "https://github.com/hcoles/pitest",
+      "category": "test"
+    },
+    {
+      "id": "cargo-mutants",
+      "repo": "sourcefrog/cargo-mutants",
+      "url": "https://github.com/sourcefrog/cargo-mutants",
+      "category": "test"
+    },
+    {
+      "id": "cargo-fuzz",
+      "repo": "rust-fuzz/cargo-fuzz",
+      "url": "https://github.com/rust-fuzz/cargo-fuzz",
+      "category": "test"
+    },
+    {
+      "id": "atheris",
+      "repo": "google/atheris",
+      "url": "https://github.com/google/atheris",
+      "category": "test"
+    },
+    {
+      "id": "aflplusplus",
+      "repo": "AFLplusplus/AFLplusplus",
+      "url": "https://github.com/AFLplusplus/AFLplusplus",
+      "category": "test"
+    },
+    {
+      "id": "fast-check",
+      "repo": "dubzzz/fast-check",
+      "url": "https://github.com/dubzzz/fast-check",
+      "category": "test"
+    },
+    {
+      "id": "proptest",
+      "repo": "proptest-rs/proptest",
+      "url": "https://github.com/proptest-rs/proptest",
+      "category": "test"
+    },
+    {
+      "id": "gotestsum",
+      "repo": "gotestyourself/gotestsum",
+      "url": "https://github.com/gotestyourself/gotestsum",
+      "category": "test"
+    },
+    {
+      "id": "testify",
+      "repo": "stretchr/testify",
+      "url": "https://github.com/stretchr/testify",
+      "category": "test"
+    },
+    {
+      "id": "nox",
+      "repo": "wntrblm/nox",
+      "url": "https://github.com/wntrblm/nox",
+      "category": "test"
+    },
+    {
+      "id": "tox",
+      "repo": "tox-dev/tox",
+      "url": "https://github.com/tox-dev/tox",
+      "category": "test"
+    },
+    {
+      "id": "pytest-xdist",
+      "repo": "pytest-dev/pytest-xdist",
+      "url": "https://github.com/pytest-dev/pytest-xdist",
+      "category": "test"
+    },
+    {
+      "id": "localstack",
+      "repo": "localstack/localstack",
+      "url": "https://github.com/localstack/localstack",
+      "category": "test"
+    },
+    {
+      "id": "vcrpy",
+      "repo": "kevin1024/vcrpy",
+      "url": "https://github.com/kevin1024/vcrpy",
+      "category": "test"
+    },
+    {
+      "id": "mockoon",
+      "repo": "mockoon/mockoon",
+      "url": "https://github.com/mockoon/mockoon",
+      "category": "test"
+    },
+    {
+      "id": "allure",
+      "repo": "allure-framework/allure2",
+      "url": "https://github.com/allure-framework/allure2",
+      "category": "test"
+    },
+    {
+      "id": "testcontainers-go",
+      "repo": "testcontainers/testcontainers-go",
+      "url": "https://github.com/testcontainers/testcontainers-go",
+      "category": "test"
+    },
+    {
+      "id": "pytest-randomly",
+      "repo": "pytest-dev/pytest-randomly",
+      "url": "https://github.com/pytest-dev/pytest-randomly",
+      "category": "test"
+    },
+    {
+      "id": "jazzer",
+      "repo": "CodeIntelligenceTesting/jazzer",
+      "url": "https://github.com/CodeIntelligenceTesting/jazzer",
+      "category": "test"
+    },
+    {
+      "id": "claude-code",
+      "repo": "anthropics/claude-code",
+      "url": "https://github.com/anthropics/claude-code",
+      "category": "ai"
+    },
+    {
+      "id": "mcp-python-sdk",
+      "repo": "modelcontextprotocol/python-sdk",
+      "url": "https://github.com/modelcontextprotocol/python-sdk",
+      "category": "ai"
+    },
+    {
+      "id": "mcp-typescript-sdk",
+      "repo": "modelcontextprotocol/typescript-sdk",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk",
+      "category": "ai"
+    },
+    {
+      "id": "mcp-servers",
+      "repo": "modelcontextprotocol/servers",
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "category": "ai"
+    },
+    {
+      "id": "fastmcp",
+      "repo": "PrefectHQ/fastmcp",
+      "url": "https://github.com/PrefectHQ/fastmcp",
+      "category": "ai"
+    },
+    {
+      "id": "agents-md",
+      "repo": "agentsmd/agents.md",
+      "url": "https://github.com/agentsmd/agents.md",
+      "category": "learn"
+    },
+    {
+      "id": "openai-agents",
+      "repo": "openai/openai-agents-python",
+      "url": "https://github.com/openai/openai-agents-python",
+      "category": "ai"
+    },
+    {
+      "id": "mcp-scan",
+      "repo": "snyk/agent-scan",
+      "url": "https://github.com/snyk/agent-scan",
+      "category": "security"
+    },
+    {
+      "id": "agentdojo",
+      "repo": "ethz-spylab/agentdojo",
+      "url": "https://github.com/ethz-spylab/agentdojo",
+      "category": "ai"
+    },
+    {
+      "id": "repomix",
+      "repo": "yamadashy/repomix",
+      "url": "https://github.com/yamadashy/repomix",
+      "category": "ai"
+    },
+    {
+      "id": "aider",
+      "repo": "Aider-AI/aider",
+      "url": "https://github.com/Aider-AI/aider",
+      "category": "ai"
+    },
+    {
+      "id": "goose",
+      "repo": "aaif-goose/goose",
+      "url": "https://github.com/aaif-goose/goose",
+      "category": "ai"
+    },
+    {
+      "id": "opencode",
+      "repo": "anomalyco/opencode",
+      "url": "https://github.com/anomalyco/opencode",
+      "category": "ai"
+    },
+    {
+      "id": "gemini-cli",
+      "repo": "google-gemini/gemini-cli",
+      "url": "https://github.com/google-gemini/gemini-cli",
+      "category": "ai"
+    },
+    {
+      "id": "swe-agent",
+      "repo": "SWE-agent/SWE-agent",
+      "url": "https://github.com/SWE-agent/SWE-agent",
+      "category": "ai"
+    },
+    {
+      "id": "openhands",
+      "repo": "OpenHands/OpenHands",
+      "url": "https://github.com/OpenHands/OpenHands",
+      "category": "ai"
+    },
+    {
+      "id": "claude-code-action",
+      "repo": "anthropics/claude-code-action",
+      "url": "https://github.com/anthropics/claude-code-action",
+      "category": "ci"
+    },
+    {
+      "id": "claude-code-security-review",
+      "repo": "anthropics/claude-code-security-review",
+      "url": "https://github.com/anthropics/claude-code-security-review",
+      "category": "ci"
+    },
+    {
+      "id": "sandbox-runtime",
+      "repo": "anthropics/sandbox-runtime",
+      "url": "https://github.com/anthropics/sandbox-runtime",
+      "category": "ai"
+    },
+    {
+      "id": "e2b",
+      "repo": "e2b-dev/E2B",
+      "url": "https://github.com/e2b-dev/E2B",
+      "category": "ai"
+    },
+    {
+      "id": "nsjail",
+      "repo": "google/nsjail",
+      "url": "https://github.com/google/nsjail",
+      "category": "container"
+    },
+    {
+      "id": "smolagents",
+      "repo": "huggingface/smolagents",
+      "url": "https://github.com/huggingface/smolagents",
+      "category": "ai"
+    },
+    {
+      "id": "autogen",
+      "repo": "microsoft/autogen",
+      "url": "https://github.com/microsoft/autogen",
+      "category": "ai"
+    },
+    {
+      "id": "crewai",
+      "repo": "crewAIInc/crewAI",
+      "url": "https://github.com/crewAIInc/crewAI",
+      "category": "ai"
+    },
+    {
+      "id": "mkdocs",
+      "repo": "mkdocs/mkdocs",
+      "url": "https://github.com/mkdocs/mkdocs",
+      "category": "docs"
+    },
+    {
+      "id": "mkdocs-material",
+      "repo": "squidfunk/mkdocs-material",
+      "url": "https://github.com/squidfunk/mkdocs-material",
+      "category": "docs"
+    },
+    {
+      "id": "sphinx",
+      "repo": "sphinx-doc/sphinx",
+      "url": "https://github.com/sphinx-doc/sphinx",
+      "category": "docs"
+    },
+    {
+      "id": "vitepress",
+      "repo": "vuejs/vitepress",
+      "url": "https://github.com/vuejs/vitepress",
+      "category": "docs"
+    },
+    {
+      "id": "mdbook",
+      "repo": "rust-lang/mdBook",
+      "url": "https://github.com/rust-lang/mdBook",
+      "category": "docs"
+    },
+    {
+      "id": "typedoc",
+      "repo": "TypeStrong/typedoc",
+      "url": "https://github.com/TypeStrong/typedoc",
+      "category": "docs"
+    },
+    {
+      "id": "redoc",
+      "repo": "Redocly/redoc",
+      "url": "https://github.com/Redocly/redoc",
+      "category": "docs"
+    },
+    {
+      "id": "codespell",
+      "repo": "codespell-project/codespell",
+      "url": "https://github.com/codespell-project/codespell",
+      "category": "quality"
+    },
+    {
+      "id": "alex",
+      "repo": "get-alex/alex",
+      "url": "https://github.com/get-alex/alex",
+      "category": "docs"
+    },
+    {
+      "id": "proselint",
+      "repo": "amperser/proselint",
+      "url": "https://github.com/amperser/proselint",
+      "category": "docs"
+    },
+    {
+      "id": "textlint",
+      "repo": "textlint/textlint",
+      "url": "https://github.com/textlint/textlint",
+      "category": "docs"
+    },
+    {
+      "id": "markdown-link-check",
+      "repo": "tcort/markdown-link-check",
+      "url": "https://github.com/tcort/markdown-link-check",
+      "category": "docs"
+    },
+    {
+      "id": "linkinator",
+      "repo": "JustinBeckwith/linkinator",
+      "url": "https://github.com/JustinBeckwith/linkinator",
+      "category": "docs"
+    },
+    {
+      "id": "mdformat",
+      "repo": "hukkin/mdformat",
+      "url": "https://github.com/hukkin/mdformat",
+      "category": "docs"
+    },
+    {
+      "id": "all-contributors",
+      "repo": "all-contributors/cli",
+      "url": "https://github.com/all-contributors/cli",
+      "category": "docs"
+    },
+    {
+      "id": "conventional-changelog",
+      "repo": "conventional-changelog/conventional-changelog",
+      "url": "https://github.com/conventional-changelog/conventional-changelog",
+      "category": "ci"
+    },
+    {
+      "id": "shields",
+      "repo": "badges/shields",
+      "url": "https://github.com/badges/shields",
+      "category": "docs"
+    },
+    {
+      "id": "diataxis",
+      "repo": "evildmp/diataxis-documentation-framework",
+      "url": "https://github.com/evildmp/diataxis-documentation-framework",
+      "category": "learn"
+    },
+    {
+      "id": "devbox",
+      "repo": "jetify-com/devbox",
+      "url": "https://github.com/jetify-com/devbox",
+      "category": "env"
+    },
+    {
+      "id": "asdf",
+      "repo": "asdf-vm/asdf",
+      "url": "https://github.com/asdf-vm/asdf",
+      "category": "env"
+    },
+    {
+      "id": "gitui",
+      "repo": "gitui-org/gitui",
+      "url": "https://github.com/gitui-org/gitui",
+      "category": "git"
+    },
+    {
+      "id": "jj",
+      "repo": "jj-vcs/jj",
+      "url": "https://github.com/jj-vcs/jj",
+      "category": "git"
+    },
+    {
+      "id": "git-lfs",
+      "repo": "git-lfs/git-lfs",
+      "url": "https://github.com/git-lfs/git-lfs",
+      "category": "git"
+    },
+    {
+      "id": "dotenvx",
+      "repo": "dotenvx/dotenvx",
+      "url": "https://github.com/dotenvx/dotenvx",
+      "category": "env"
+    },
+    {
+      "id": "infisical",
+      "repo": "Infisical/infisical",
+      "url": "https://github.com/Infisical/infisical",
+      "category": "security"
+    },
+    {
+      "id": "chezmoi",
+      "repo": "twpayne/chezmoi",
+      "url": "https://github.com/twpayne/chezmoi",
+      "category": "env"
+    },
+    {
+      "id": "tmux",
+      "repo": "tmux/tmux",
+      "url": "https://github.com/tmux/tmux",
+      "category": "shell"
+    },
+    {
+      "id": "zellij",
+      "repo": "zellij-org/zellij",
+      "url": "https://github.com/zellij-org/zellij",
+      "category": "shell"
+    },
+    {
+      "id": "atuin",
+      "repo": "atuinsh/atuin",
+      "url": "https://github.com/atuinsh/atuin",
+      "category": "shell"
+    },
+    {
+      "id": "watchexec",
+      "repo": "watchexec/watchexec",
+      "url": "https://github.com/watchexec/watchexec",
+      "category": "shell"
+    },
+    {
+      "id": "process-compose",
+      "repo": "F1bonacc1/process-compose",
+      "url": "https://github.com/F1bonacc1/process-compose",
+      "category": "shell"
+    },
+    {
+      "id": "colima",
+      "repo": "abiosoft/colima",
+      "url": "https://github.com/abiosoft/colima",
+      "category": "container"
+    },
+    {
+      "id": "lazydocker",
+      "repo": "jesseduffield/lazydocker",
+      "url": "https://github.com/jesseduffield/lazydocker",
+      "category": "container"
+    },
+    {
+      "id": "btop",
+      "repo": "aristocratos/btop",
+      "url": "https://github.com/aristocratos/btop",
+      "category": "shell"
+    },
+    {
+      "id": "fd",
+      "repo": "sharkdp/fd",
+      "url": "https://github.com/sharkdp/fd",
+      "category": "shell"
+    },
+    {
+      "id": "sd",
+      "repo": "chmln/sd",
+      "url": "https://github.com/chmln/sd",
+      "category": "shell"
+    },
+    {
+      "id": "tldr",
+      "repo": "tldr-pages/tldr",
+      "url": "https://github.com/tldr-pages/tldr",
+      "category": "shell"
+    },
+    {
+      "id": "gum",
+      "repo": "charmbracelet/gum",
+      "url": "https://github.com/charmbracelet/gum",
+      "category": "shell"
+    },
+    {
+      "id": "glow",
+      "repo": "charmbracelet/glow",
+      "url": "https://github.com/charmbracelet/glow",
+      "category": "shell"
+    },
+    {
+      "id": "task",
+      "repo": "go-task/task",
+      "url": "https://github.com/go-task/task",
+      "category": "env"
+    },
+    {
+      "id": "neovim",
+      "repo": "neovim/neovim",
+      "url": "https://github.com/neovim/neovim",
+      "category": "shell"
+    },
+    {
+      "id": "helix",
+      "repo": "helix-editor/helix",
+      "url": "https://github.com/helix-editor/helix",
+      "category": "shell"
+    }
+  ]
+}

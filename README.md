@@ -18,6 +18,7 @@ npm run verify      # Biome lint/format + Astro typecheck + Vitest unit/PII test
 npm run test:e2e    # Playwright: axe WCAG 2.2 AA (light + dark), responsive, quality checks
 npm run knip        # Dead file and unused export check
 npm run size        # Inline JavaScript budget: 15 KB per built HTML page (run after build)
+npm run html        # html-validate over dist/ (run after build; rules in .htmlvalidate.json)
 npm run og          # Regenerate public/og.png (needs Playwright Chromium)
 npm run admin       # Local admin editor (127.0.0.1 only). Hosted version at /admin: see docs/ADMIN.md
 npm run admin:hash  # Make the password hash and session secret for the hosted /admin
@@ -46,6 +47,7 @@ Local checks that do not need Vercel: `npm run verify`, `npm run test:e2e`, and 
 
 - [ADR 0001: Astro SSG & Typed Content Collections](docs/adr/0001-astro-ssg.md)
 - [ADR 0002: Cloudflare Workers Static Assets](docs/adr/0002-cloudflare-workers-static-assets.md) (superseded)
+- [ADR 0013: Cloudflare as a development mirror](docs/adr/0013-cloudflare-development-mirror.md) (Vercel stays production)
 - [ADR 0007: Hosting on Vercel only](docs/adr/0007-hosting-on-vercel-only.md)
 - [Launch checklist and owner steps](docs/LAUNCH_CHECKLIST.md)
 - [ADR 0004: Build-Time Charts and MathML Equations](docs/adr/0004-build-time-figures-and-mathml.md)

@@ -79,10 +79,13 @@ test.describe("default and one press", () => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/");
     await toggle(page).click();
+    // The press may run inside a cross-fade; reload only once the choice has been written.
+    await expect.poll(() => stored(page)).toBe("light");
     await page.reload();
     expect(await dataTheme(page)).toBe("light");
     expect(await stored(page)).toBe("light");
     await toggle(page).click();
+    await expect.poll(() => stored(page)).toBeNull();
     await page.reload();
     expect(await dataTheme(page)).toBeNull();
     expect(await stored(page)).toBeNull();

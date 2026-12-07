@@ -111,15 +111,9 @@ describe("deploys come from CI only", () => {
   });
 });
 
-describe("Cloudflare is gone", () => {
-  it("has no Worker, wrangler config, _headers or _redirects", () => {
-    for (const f of [
-      "worker",
-      "wrangler.jsonc",
-      "public/_headers",
-      "public/_redirects",
-      "scripts/csp-headers.mjs",
-    ])
+describe("Cloudflare is only a development mirror (ADR 0013)", () => {
+  it("has none of the old production Worker pieces", () => {
+    for (const f of ["worker", "public/_headers", "public/_redirects", "scripts/csp-headers.mjs"])
       expect(existsSync(f), f).toBe(false);
   });
   it("has no wrangler dependency or deploy script", () => {

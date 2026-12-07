@@ -42,9 +42,10 @@ Settings > Environment Variables; for each, tick **Production only** (untick Pre
 - [ ] Merge the pull request first. CI stays green and deploys nothing while the variable below is unset.
 - [ ] Repository > Settings > Secrets and variables > Actions > **Variables**: `VERCEL_CI_DEPLOY` = `true`. Then push any commit to `main` or re-run the latest CI run on `main`. The `deploy-vercel` job runs only after `verify` passes.
 
-### 5. Retire Cloudflare
+### 5. Cloudflare as the development mirror ([ADR 0013](adr/0013-cloudflare-development-mirror.md))
 
-- [ ] Cloudflare dashboard > Workers & Pages > `dr-kurakula-anudeep` > Settings: disconnect the Git repository (Workers Builds), delete the Worker, and delete its secrets (`ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `GITHUB_TOKEN`) and the rate-limit binding with it. The `workers.dev` address then stops answering; links already shared will break (the maintainer's call: a redirect Worker can be left there instead).
+- [ ] Cloudflare dashboard > Workers & Pages > `dr-kurakula-anudeep` > Settings > Build: build command `npm ci && npm run build`, deploy command `npx wrangler deploy`, preview command `npx wrangler preview`, Preview Builds on.
+- [ ] Delete the old Worker secrets (`ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `GITHUB_TOKEN`) and the rate-limit binding from the Worker; the mirror has no admin.
 - [ ] GitHub: delete the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` and the variable `CF_CI_DEPLOY` if they exist; revoke the Cloudflare API token in Cloudflare.
 - [ ] Rotate the GitHub token that the old Worker held (create the new one in step 3; revoke the old one).
 

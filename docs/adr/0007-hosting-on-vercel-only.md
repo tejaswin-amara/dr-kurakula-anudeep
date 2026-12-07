@@ -2,6 +2,7 @@
 
 - **Status:** Accepted (owner decision, 6 Dec 2026); code and configuration landed, first production deploy pending the owner steps in `docs/LAUNCH_CHECKLIST.md`
 - **Date:** 2026-12-06
+- **Amended by:** [ADR 0013](0013-cloudflare-development-mirror.md) (Cloudflare kept as a development mirror; Vercel stays the only production host)
 - **Supersedes:** [ADR 0002](0002-cloudflare-workers-static-assets.md) (Cloudflare Workers Static Assets)
 
 ## Context
