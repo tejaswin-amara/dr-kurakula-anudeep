@@ -68,3 +68,11 @@ The earlier plan listed the home page, `/research`, `/teaching` and `/cv` as uns
 ## Motion review (W6)
 
 Spring or overshoot easing is used at five sites: the mini-diagram `pop` (`diagrams-mini.css:252`), a pointer-card transition (`global.css:2261`), `row-in` on results rows (`global.css:2867`), `stamp-land` (`global.css:2895`) and the theme icon swap (`theme-toggle.css:54`), plus one at `global.css:2120`. Each plays once in answer to a state change or a first view, none loops, and all are off under reduced motion and in automation (`canMove()`). They follow ADR 0011 and 0012, so they stay. Static greps found no `transition: all`, no animated width, height, top or left, no `overflow-x: hidden` or `100vw`, and one `outline: none` (`.wm-node`) with a `:focus-visible` replacement. Changing any of these would need a new ADR, so none was changed.
+
+## Interactive states and first screen (W4, W5)
+
+Probe of nine control types at 1280 by 800. Hover, keyboard focus ring and pressed state were present on all but two: the search field and `details > summary` had no hover. Both now have one (`.filter-bar input[type="search"]:hover` darkens the border; `details summary:hover` underlines). The `.btn` hover and press are drawn on `::before` and `::after`, so the test reads the pseudo-elements. The test failed on exactly those two controls before the fix. The empty publications state already existed. First screen: all 11 routes show the headline and the supporting sentence within 800 px; home, research and contact also show their main action.
+
+## Mockups (W7)
+
+Reviewed again against the live site: the Research output tiles in the mockup are the site's own; the About headline is the same wording; the glow background and the social-icon row (links not in the data) are not adopted. Nothing was imported.

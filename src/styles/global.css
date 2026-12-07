@@ -429,6 +429,11 @@
     padding-block: 0.65rem;
     box-sizing: border-box;
   }
+  details summary:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
   [id] {
     scroll-margin-top: calc(var(--header-h) + 1rem);
   }
@@ -1360,6 +1365,10 @@
     color: var(--ink);
     font: inherit;
     font-size: max(1rem, 16px);
+  }
+  /* hover: the border darkens to the ink colour (focus draws the ring, see the focus rules) */
+  .filter-bar input[type="search"]:hover {
+    border-color: var(--ink);
   }
 
   /* Timeline (About) */

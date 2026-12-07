@@ -82,3 +82,17 @@ W0, W2, W3 (low risk, visible), W1, W4, W5, W6, W8, then W7 if chosen. One PR pe
 2. W7: adopt the mockup ideas, or skip them?
 3. Detector: ad hoc only (recommended), or also a CI step?
 4. The three sources I could not read (Medium, Reddit, YouTube): paste the text if you want them included.
+
+## 9. Outcome (7 Dec 2026)
+
+| Package | Result                                                                                                                                                                                                                                                                        |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| W0      | Done. Every built page scanned before and after; `docs/ANTI_SLOP_FINDINGS.md`                                                                                                                                                                                                 |
+| W1      | Done. Two em dashes in `profile.json` grades became commas; copy guards in `tests/audit.test.ts`. No other filler found in `src/`                                                                                                                                             |
+| W2      | Done. `--measure` 50ch and `--measure-lead` 52ch; `tests/typography.spec.ts` counts real characters per line                                                                                                                                                                  |
+| W3      | Done. Side-tab replaced by a full border with a trace spur; text arrow replaced by an SVG                                                                                                                                                                                     |
+| W4      | Done. Hover was missing on the search field and on disclosure summaries; both added. `tests/states.spec.ts` covers nine control types. No control is disabled or loading, and a test says so                                                                                  |
+| W5      | Done. All 11 routes already showed the headline and a supporting sentence in the first screen; locked in by `tests/first-screen.spec.ts` at 1280x800 and 1920x1080                                                                                                            |
+| W6      | Reviewed, no change. Five one-shot spring uses stay under ADR 0011 and 0012                                                                                                                                                                                                   |
+| W7      | Reviewed, nothing adopted. The mockups' research-output tiles already exist on the site (`paperStatTiles`, from real data); the About headline is the same copy and structure; what remains is a gradient glow background and invented content, which the guardrails rule out |
+| W8      | Done. `docs/DESIGN_GUARDRAILS.md`, linked from `AGENTS.md` and `DESIGN.md`                                                                                                                                                                                                    |
