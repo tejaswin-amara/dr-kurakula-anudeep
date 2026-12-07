@@ -87,3 +87,7 @@ Not verifiable until the first production deploy (as ADR 0007 already says): `.t
 - The remote branches `feat/fix-x` and `feat/fix-y` no longer exist (`gh api` lists only `main` and the PR branch), so nothing is left to delete.
 - GitHub Pages is still enabled (Pages builds run on every push; the Pages URL answers 404). It is unused. It was not disabled; that needs the owner.
 - Hidden student papers: none of the four titles appears in any built HTML, XML, TXT, JSON or BibTeX file.
+
+## Owner decision, 7 Dec 2026: Cloudflare for development, Vercel stable
+
+Recorded in [ADR 0013](adr/0013-cloudflare-development-mirror.md). The repository now carries a minimal `wrangler.jsonc` (assets from `dist/`, `previews: {}`) and `cloudflare/worker.mjs` (noindex, security headers, no admin). This addresses H1 (the mirror is noindex and every page names Vercel as canonical), H3 (headers added), H4 (`drop-trailing-slash`) and the Cloudflare check failure. H2 (Vercel stale) still needs the Vercel launch, and H6 (GitHub Pages) is unchanged. After merge, the owner sets the Workers Builds commands from step 5 of the launch checklist; whether the check turns green can only be confirmed by Cloudflare's build.

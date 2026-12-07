@@ -1,12 +1,19 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/pages/**/*.astro", "scripts/**/*.mjs", "tests/**/*.ts", "api/**/*.ts"],
+  "entry": [
+    "src/pages/**/*.astro",
+    "scripts/**/*.mjs",
+    "tests/**/*.ts",
+    "api/**/*.ts",
+    "cloudflare/worker.mjs"
+  ],
   "project": [
     "src/**/*.{ts,astro}",
     "scripts/**/*.mjs",
     "tests/**/*.ts",
     "server/**/*.ts",
-    "api/**/*.ts"
+    "api/**/*.ts",
+    "cloudflare/**/*.mjs"
   ],
   "ignoreDependencies": ["@fontsource-variable/fraunces"]
 }

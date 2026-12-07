@@ -47,6 +47,7 @@ Local checks that do not need Vercel: `npm run verify`, `npm run test:e2e`, and 
 
 - [ADR 0001: Astro SSG & Typed Content Collections](docs/adr/0001-astro-ssg.md)
 - [ADR 0002: Cloudflare Workers Static Assets](docs/adr/0002-cloudflare-workers-static-assets.md) (superseded)
+- [ADR 0013: Cloudflare as a development mirror](docs/adr/0013-cloudflare-development-mirror.md) (Vercel stays production)
 - [ADR 0007: Hosting on Vercel only](docs/adr/0007-hosting-on-vercel-only.md)
 - [Launch checklist and owner steps](docs/LAUNCH_CHECKLIST.md)
 - [ADR 0004: Build-Time Charts and MathML Equations](docs/adr/0004-build-time-figures-and-mathml.md)
