@@ -79,14 +79,13 @@ test("home has one Papers, patents and funding section holding the counts, award
   expect(heads.filter((h) => h === "Papers, patents and funding")).toHaveLength(1);
   expect(heads).not.toContain("Granted and funded");
   expect(heads).not.toContain("Research output");
+  expect(heads).not.toContain("Teaching and mentoring");
   // it stays first on the trace, ahead of the Research circuit
   expect(heads.indexOf("Papers, patents and funding")).toBeLessThan(heads.indexOf("Research"));
   const section = page.locator('section[aria-labelledby="output-heading"]');
-  await expect(section.locator(".stat")).toHaveCount(6);
+  await expect(section.locator(".stat")).toHaveCount(4);
   for (const label of [
     "Papers in total",
-    "Journal papers",
-    "Conference papers",
     "Indian patents",
     "Best paper awards",
     "Research seed grant (INR)",

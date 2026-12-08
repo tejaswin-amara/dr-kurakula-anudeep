@@ -9,7 +9,7 @@ import profile from "../data/profile.json";
 import results from "../data/results.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { sortPublicationsDesc } from "../lib/bibtex";
-import { credentialLine, paperStatTiles } from "../lib/facts";
+import { credentialLine, paperTotalTile } from "../lib/facts";
 import { personLd as buildPersonLd } from "../lib/jsonld";
 import { listedPublications } from "../lib/publications";
 import { byStartDesc } from "../lib/site";
@@ -100,8 +100,8 @@ const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
         <div class="section-head">
           <h2 id="output-heading">Papers, patents and funding</h2>
         </div>
-        <ul class="stat-list stat-list-6">
-          {[...paperStatTiles(), ...stats].map((t) => <StatTile value={t.value} label={t.label} detail={t.detail} />)}
+        <ul class="stat-list stat-list-first-wide">
+          {[paperTotalTile(), ...stats].map((t) => <StatTile value={t.value} label={t.label} detail={t.detail} />)}
         </ul>
       </section>
 
@@ -160,19 +160,6 @@ const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
         </div>
         <RefList pubs={recent} />
         <p><a class="go-link" href="/publications">All publications and patents</a></p>
-      </section>
-
-      <section class="node" aria-labelledby="teaching-heading">
-        <span class="node-mark" aria-hidden="true"></span>
-        <div class="section-head">
-          <h2 id="teaching-heading">Teaching and mentoring</h2>
-          <p>
-            Faculty teaching in Kadapa, ten semesters as a teaching assistant at BITS Pilani across{" "}
-            {["one", "two", "three", "four", "five", "six"][profile.teachingAssistantCourses.length - 1]} courses,
-            and head of the Embedded Systems and IoT research group at KL University since July 2026.
-          </p>
-        </div>
-        <p><a class="go-link" href="/teaching">Courses and the research group</a></p>
       </section>
     </div>
   </div>
