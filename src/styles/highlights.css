@@ -29,9 +29,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding: var(--s3) var(--s3) var(--s3) calc(var(--s3) + 10px);
+    padding: var(--s3);
     border: 1px solid var(--rule-strong);
-    border-left: 6px solid var(--amber-trace);
     border-radius: 2px;
     background: var(--surface);
     min-width: 0;
@@ -47,6 +46,16 @@
     border-radius: 50%;
     background: var(--paper);
     border: 3px solid var(--amber-trace);
+  }
+  /* the spur: a short trace from the pad into the card, so the card reads as hanging on the wire */
+  .feat::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: calc(var(--s3) + 5.5px);
+    width: 0.75rem;
+    height: 3px;
+    background: var(--amber-trace);
   }
   .feat > .feat-flag {
     align-self: flex-start;

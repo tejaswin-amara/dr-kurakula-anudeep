@@ -228,7 +228,7 @@ test("patent cards on /publications are equal height", async ({ page }) => {
   expect(new Set(heights).size, heights.join(",")).toBe(1);
 });
 
-test("running text keeps to the 64ch measure", async ({ page }) => {
+test("running text keeps to the 50ch measure", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const [route, sel] of [
     ["/cv", ".cv-entry"],
@@ -242,7 +242,7 @@ test("running text keeps to the 64ch measure", async ({ page }) => {
       .evaluate((e) => {
         const cs = getComputedStyle(e);
         const probe = document.createElement("span");
-        probe.style.cssText = `position:absolute;visibility:hidden;font:${cs.font};width:64ch`;
+        probe.style.cssText = `position:absolute;visibility:hidden;font:${cs.font};width:50ch`;
         document.body.append(probe);
         const max = probe.getBoundingClientRect().width;
         probe.remove();

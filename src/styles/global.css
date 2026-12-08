@@ -144,7 +144,8 @@
     --header-h: 4rem;
     --focus: #0f7c8c; /* 4.6:1 on paper; the lighter trace colour was 2.3:1 */
     --trace-head: #0a5560; /* bright head of the scroll trace */
-    --measure: 64ch; /* about 70 characters of running text */
+    --measure: 50ch; /* about 70 characters of Geist running text: ch is the width of "0", which is wide in Geist, so 64ch drew 90 */
+    --measure-lead: 52ch; /* intro paragraphs and figure takeaways, about 74 characters */
     /* Tracking by size (docs/APPLE_MOTION_REVIEW.md, section 15): the bigger the type, the tighter; running
        text stays at 0; the smallest text opens up a little. */
     --track-display: -0.035em; /* hero heading, 62 px and up */
@@ -331,7 +332,8 @@
     letter-spacing: var(--track-sub);
   }
   p,
-  li {
+  li,
+  figcaption {
     text-wrap: pretty;
   }
   /* At a larger text size a long compound (Hardware-in-the-Loop) may break rather than widen the page. */
@@ -426,6 +428,11 @@
     min-height: 44px;
     padding-block: 0.65rem;
     box-sizing: border-box;
+  }
+  details summary:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
   [id] {
     scroll-margin-top: calc(var(--header-h) + 1rem);
@@ -851,7 +858,7 @@
     font-size: var(--step-1);
     line-height: 1.5;
     color: var(--graphite);
-    max-width: 44rem;
+    max-width: var(--measure-lead);
   }
   .kicker {
     font-size: 0.95rem;
@@ -951,7 +958,7 @@
   .circuit-item p {
     color: var(--graphite);
     margin: 0;
-    max-width: 40rem;
+    max-width: var(--measure);
   }
   .circuit-item .result {
     margin-top: var(--s2);
@@ -1081,7 +1088,7 @@
   .figure figcaption {
     font-size: 0.95rem;
     margin-bottom: var(--s3);
-    max-width: 44rem;
+    max-width: var(--measure);
   }
   .chart-group {
     max-width: 44rem;
@@ -1359,6 +1366,10 @@
     font: inherit;
     font-size: max(1rem, 16px);
   }
+  /* hover: the border darkens to the ink colour (focus draws the ring, see the focus rules) */
+  .filter-bar input[type="search"]:hover {
+    border-color: var(--ink);
+  }
 
   /* Timeline (About) */
   .timeline {
@@ -1599,7 +1610,7 @@
   .case-head .lead {
     font-size: var(--step-0);
     line-height: 1.6;
-    max-width: 44rem;
+    max-width: var(--measure-lead);
   }
   /* 404: the open circuit */
   .open-circuit .oc-wire {

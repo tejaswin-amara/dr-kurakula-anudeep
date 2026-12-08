@@ -120,7 +120,7 @@
   }
   .vp-to {
     color: var(--graphite);
-    font-size: 1.25rem;
+    flex: none;
   }
   .vp-change {
     display: flex;
@@ -221,7 +221,7 @@
   }
   .bp-howto {
     margin: 0 0 0.75rem;
-    max-width: none;
+    max-width: var(--measure-lead);
     color: var(--graphite);
     font-size: 0.9375rem;
   }

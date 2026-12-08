@@ -72,7 +72,7 @@ const down = (d: string) => d.startsWith("-") || d.startsWith("−");
           ) : (
             <div class="vp-pair">
               <span class="vp-stat"><span class="vp-k">Before</span><span class="vp-v">{m.before}{m.unit && <small>{NB}{m.unit}</small>}</span></span>
-              <span class="vp-to" aria-hidden="true">→</span>
+              <svg class="vp-to" viewBox="0 0 24 12" width="24" height="12" aria-hidden="true" focusable="false"><path d="M1 6h20M16 1.5 21.5 6 16 10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
               <span class="vp-stat vp-stat-after"><span class="vp-k">After</span><span class="vp-v vp-v-after">{m.after}{m.unit && <small>{NB}{m.unit}</small>}</span></span>
             </div>
           )}

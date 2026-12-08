@@ -83,8 +83,8 @@ Stylesheets are scoped to the code that uses them. `global.css` holds the tokens
 
 ## 8. Responsive
 
-Tested at 375, 768, 1024 and 1440 px: no page-level horizontal scroll, charts swap to narrow build-time variants below 40rem, below 48rem the nav is a second header row (all five items shown, wrapping at 320 px), the "Dr." prefix drops below 60rem, the header stops being sticky on phones. Focus rings use `--focus` (#0f7c8c light, #5ed0e0 dark, both above 3:1). Running text is capped at `--measure` (64ch, about 70 characters). Grids that can overflow use `minmax(min(18rem, 100%), 1fr)`.
+Tested at 375, 768, 1024 and 1440 px: no page-level horizontal scroll, charts swap to narrow build-time variants below 40rem, below 48rem the nav is a second header row (all five items shown, wrapping at 320 px), the "Dr." prefix drops below 60rem, the header stops being sticky on phones. Focus rings use `--focus` (#0f7c8c light, #5ed0e0 dark, both above 3:1). Running text is capped at `--measure` (50ch, about 70 characters of Geist: `ch` is the width of "0", which is wide, so 64ch had drawn about 90) and intro paragraphs at `--measure-lead` (52ch); `tests/typography.spec.ts` counts real characters per line. Grids that can overflow use `minmax(min(18rem, 100%), 1fr)`.
 
 ## 9. Sources applied
 
-frontend-design (Anthropic), taste-skill, Impeccable, ui-ux-pro-max, Emil Kowalski skills, unslop (CC BY 4.0, Damir Sokolovsky), interface-design, awesome-design-md. Ideas only; no code or text copied. Full list in the redesign plan.
+frontend-design (Anthropic), taste-skill, Impeccable, ui-ux-pro-max, Emil Kowalski skills, unslop (CC BY 4.0, Damir Sokolovsky), interface-design, awesome-design-md. Ideas only; no code or text copied. Full list in the redesign plan. The anti-slop pass added no-slop-ui, miqdadbadjuber/anti-slop, hallmark and agent-style as checks only: see `docs/DESIGN_GUARDRAILS.md` and `docs/ANTI_SLOP_FINDINGS.md`.
