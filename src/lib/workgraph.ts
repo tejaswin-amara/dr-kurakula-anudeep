@@ -85,7 +85,7 @@ const PAPER_LABEL: Record<string, string> = {
   "wiley-est-2026-ddpg": "Energy Storage 2026",
   "wiley-ente-2026-review": "Energy Technology 2026",
   "surrogate-rl-g2v-v2g-2026": "Under review",
-  "springer-icdsa-2026-rocasin": "ICDSA 2026, best paper",
+  "springer-icdsa-2026-rocasin": "ICDSA 2025, best paper",
   "ieee-ic3-2025-soc": "IEEE IC3 2025",
   "ieee-icefeet-2024-pcc": "ICEFEET 2024, best paper",
   "ijr-2020-irrigation": "IJR 2020",

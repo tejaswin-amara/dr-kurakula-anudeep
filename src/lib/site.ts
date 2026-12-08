@@ -52,7 +52,7 @@ export const researchThreads = [
     mini: "twin",
     title: "A component Digital Twin for a protective casing",
     text: `Dynamic mechanical analysis of ROCASIN rubber from \u2212140${NB}\u00b0C to 100${NB}\u00b0C, a benchmark of eight regression models and a Safe, Caution, Danger health index.`,
-    result: `Random Forest MAE ${rf.mae}; best paper award, Springer ICDSA 2026`,
+    result: `Random Forest MAE ${rf.mae}; best paper award, Springer ICDSA 2025`,
   },
   {
     href: "/research/embedded-iot",
