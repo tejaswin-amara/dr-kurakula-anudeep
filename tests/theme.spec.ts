@@ -22,6 +22,22 @@ const themeColor = (page: Page) =>
     return active?.content ?? null;
   });
 
+// A page whose system colour scheme is set before anything loads. emulateMedia() followed by a reload can
+// run the page's script while the old scheme is still reported; a stored choice that equals that scheme is
+// then correctly dropped, which made the reload tests fail now and then.
+const withScheme = async (
+  browser: Browser,
+  scheme: "light" | "dark",
+  run: (page: Page) => Promise<void>,
+) => {
+  const context = await browser.newContext({ colorScheme: scheme });
+  try {
+    await run(await context.newPage());
+  } finally {
+    await context.close();
+  }
+};
+
 test.describe("default and one press", () => {
   for (const scheme of ["light", "dark"] as const) {
     test(`follows the system when nothing is stored (${scheme})`, async ({ page }) => {
@@ -74,35 +90,37 @@ test.describe("default and one press", () => {
   });
 
   test("a press survives a reload, and a second press then clears it across a reload", async ({
-    page,
+    browser,
   }) => {
-    await page.emulateMedia({ colorScheme: "dark" });
-    await page.goto("/");
-    await toggle(page).click();
-    // The press may run inside a cross-fade; reload only once the choice has been written.
-    await expect.poll(() => stored(page)).toBe("light");
-    await page.reload();
-    expect(await dataTheme(page)).toBe("light");
-    expect(await stored(page)).toBe("light");
-    await toggle(page).click();
-    await expect.poll(() => stored(page)).toBeNull();
-    await page.reload();
-    expect(await dataTheme(page)).toBeNull();
-    expect(await stored(page)).toBeNull();
-    expect(await htmlBg(page)).toBe(DARK_BG);
+    await withScheme(browser, "dark", async (page) => {
+      await page.goto("/");
+      await toggle(page).click();
+      // The press may run inside a cross-fade; reload only once the choice has been written.
+      await expect.poll(() => stored(page)).toBe("light");
+      await page.reload();
+      expect(await dataTheme(page)).toBe("light");
+      expect(await stored(page)).toBe("light");
+      await toggle(page).click();
+      await expect.poll(() => stored(page)).toBeNull();
+      await page.reload();
+      expect(await dataTheme(page)).toBeNull();
+      expect(await stored(page)).toBeNull();
+      expect(await htmlBg(page)).toBe(DARK_BG);
+    });
   });
 
   test("a stored choice that differs from the system survives reloads and a repeated system value", async ({
-    page,
+    browser,
   }) => {
-    await page.emulateMedia({ colorScheme: "light" });
-    await page.goto("/");
-    await toggle(page).click(); // dark, on a light system
-    await page.emulateMedia({ colorScheme: "light" }); // no change: no event, the choice stays
-    await page.reload();
-    expect(await htmlBg(page)).toBe(DARK_BG);
-    expect(await stored(page)).toBe("dark");
-    await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+    await withScheme(browser, "light", async (page) => {
+      await page.goto("/");
+      await toggle(page).click(); // dark, on a light system
+      await page.emulateMedia({ colorScheme: "light" }); // no change: no event, the choice stays
+      await page.reload();
+      expect(await htmlBg(page)).toBe(DARK_BG);
+      expect(await stored(page)).toBe("dark");
+      await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+    });
   });
 
   // Changed from "an explicit choice beats a later change of the system setting", which pinned the old rule
@@ -164,26 +182,27 @@ test.describe("default and one press", () => {
 });
 
 test.describe("persistence", () => {
-  test("the choice survives a reload and navigation to other pages", async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "light" });
-    await page.goto("/");
-    await toggle(page).click();
-    await page.reload();
-    expect(await dataTheme(page)).toBe("dark");
-    await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
-    await page.goto("/research");
-    expect(await dataTheme(page)).toBe("dark");
-    expect(await htmlBg(page)).toBe(DARK_BG);
-    await page.getByRole("link", { name: "Publications", exact: true }).first().click();
-    await page.waitForURL("**/publications");
-    expect(await dataTheme(page)).toBe("dark");
-    await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
-    // and back to the system (light here): the stored choice is cleared, the page follows the system
-    await toggle(page).click();
-    await page.goto("/about");
-    expect(await dataTheme(page)).toBeNull();
-    expect(await stored(page)).toBeNull();
-    expect(await htmlBg(page)).toBe(LIGHT_BG);
+  test("the choice survives a reload and navigation to other pages", async ({ browser }) => {
+    await withScheme(browser, "light", async (page) => {
+      await page.goto("/");
+      await toggle(page).click();
+      await page.reload();
+      expect(await dataTheme(page)).toBe("dark");
+      await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+      await page.goto("/research");
+      expect(await dataTheme(page)).toBe("dark");
+      expect(await htmlBg(page)).toBe(DARK_BG);
+      await page.getByRole("link", { name: "Publications", exact: true }).first().click();
+      await page.waitForURL("**/publications");
+      expect(await dataTheme(page)).toBe("dark");
+      await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+      // and back to the system (light here): the stored choice is cleared, the page follows the system
+      await toggle(page).click();
+      await page.goto("/about");
+      expect(await dataTheme(page)).toBeNull();
+      expect(await stored(page)).toBeNull();
+      expect(await htmlBg(page)).toBe(LIGHT_BG);
+    });
   });
 
   test("an invalid stored value is ignored", async ({ page }) => {
