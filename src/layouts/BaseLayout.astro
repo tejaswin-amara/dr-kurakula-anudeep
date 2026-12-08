@@ -16,14 +16,22 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Keep the page out of search results (404). */
   noindex?: boolean;
+  /** Put the name before the title, for the page people reach by searching for the name (the home page). */
+  nameFirst?: boolean;
 }
 
-const { title, description = profile.headline, jsonLd, noindex = false } = Astro.props;
+const {
+  title,
+  description = profile.headline,
+  jsonLd,
+  noindex = false,
+  nameFirst = false,
+} = Astro.props;
 // The theme script in <head> is inline, so the strict CSP needs its hash (Astro only hashes the scripts it bundles).
 Astro.csp?.insertScriptHash(themeInitHash);
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 const canonical = new URL(currentPath, Astro.site).href;
-const fullTitle = `${title} | ${profile.name}`;
+const fullTitle = nameFirst ? `${profile.name} | ${title}` : `${title} | ${profile.name}`;
 const ogImage = new URL("/og.png", Astro.site).href;
 const ogAlt = `${profile.name}: research on hybrid energy storage, intelligent control and Digital Twins`;
 // BreadcrumbList for every page below the home page, built from the URL segments and the nav labels.

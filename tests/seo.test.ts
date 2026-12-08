@@ -3,7 +3,14 @@ import { describe, expect, it } from "vitest";
 import patents from "../src/data/patents.json";
 import profile from "../src/data/profile.json";
 import publications from "../src/data/publications.json";
-import { patentsLd, personLd, publicationsLd, thesisLd } from "../src/lib/jsonld";
+import {
+  patentsLd,
+  personLd,
+  profilePageLd,
+  publicationsLd,
+  thesisLd,
+  websiteLd,
+} from "../src/lib/jsonld";
 
 const site = "https://example.com";
 // biome-ignore lint/suspicious/noExplicitAny: test helper over loosely typed JSON-LD
@@ -19,6 +26,29 @@ describe("Person JSON-LD", () => {
     expect(p.sameAs).toContain(profile.orcidUrl);
     expect(p.worksFor.name).toContain("KL University");
     expect(p.alumniOf.map((a: Item) => a.name)).toContain("BITS Pilani, Hyderabad Campus");
+  });
+});
+
+describe("WebSite and ProfilePage JSON-LD", () => {
+  const w = websiteLd(profile, site) as Item;
+  const page = profilePageLd(profile, site, "/") as Item;
+  const person = personLd(profile, site) as Item;
+  it("names the site and points at the home page, with the person as its author", () => {
+    expect(w["@type"]).toBe("WebSite");
+    expect(w.name).toBe(profile.name);
+    expect(w.url).toBe("https://example.com/");
+    expect(w["@id"]).toBe("https://example.com/#website");
+    expect(w.author).toEqual({ "@id": person["@id"] });
+  });
+  it("makes the person the main entity of the profile page, with the same id", () => {
+    expect(page["@type"]).toBe("ProfilePage");
+    expect(page.url).toBe("https://example.com/");
+    expect(page.mainEntity["@type"]).toBe("Person");
+    expect(page.mainEntity["@id"]).toBe(person["@id"]);
+    expect(page.isPartOf).toEqual({ "@id": w["@id"] });
+  });
+  it("builds the URL of an inner profile page from its path", () => {
+    expect((profilePageLd(profile, site, "/about") as Item).url).toBe("https://example.com/about");
   });
 });
 

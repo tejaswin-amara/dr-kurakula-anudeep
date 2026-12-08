@@ -5,14 +5,17 @@ import Monogram from "../components/Monogram.astro";
 import PageHead from "../components/PageHead.astro";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { profilePageLd } from "../lib/jsonld";
 import { byStartDesc } from "../lib/site";
 
 const experience = byStartDesc((await getCollection("experience")).map((e) => e.data));
+const aboutLd = profilePageLd(profile, Astro.site ?? "https://example.com", "/about");
 ---
 
 <BaseLayout
   title="About"
   description="Biography, experience, education and technical skills of Dr. Kurakula Anudeep."
+  jsonLd={aboutLd}
 >
   <PageHead slot="hero" kicker="About" title="Researcher in energy storage, control and Digital Twins">
     <p class="lead">{profile.role}, {profile.institution}.</p>
