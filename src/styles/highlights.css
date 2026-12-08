@@ -146,6 +146,18 @@
       padding-left: var(--s2);
     }
   }
+  /* Wide experience rows: the marker sits on the role block, not the whole entry, so the highlights column
+     starts at the same place in every row. */
+  @media (min-width: 64rem) {
+    .timeline-wide > li.is-featured > div {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .timeline-wide > li.is-featured .role-head {
+      padding-left: var(--s3);
+      border-left: 4px solid var(--amber-trace);
+    }
+  }
 }
 
 @layer print {

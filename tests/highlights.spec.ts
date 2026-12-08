@@ -95,3 +95,33 @@ test("home has one Papers, patents and funding section holding the counts, award
     ).toHaveCount(1);
   }
 });
+
+test.describe("about experience", () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  test("is headed Experience, not Appointments", async ({ page }) => {
+    await page.goto("/about");
+    const heads = await page.locator("main h2").allTextContents();
+    expect(heads).toContain("Experience");
+    expect(heads).not.toContain("Appointments");
+  });
+
+  test("entries use the whole row and the highlights line up in every row", async ({ page }) => {
+    await page.goto("/about");
+    const list = page.locator(".timeline-wide");
+    const listBox = await list.boundingBox();
+    const entries = await list.locator("> li").all();
+    expect(entries.length).toBeGreaterThanOrEqual(5);
+    const lefts = new Set<number>();
+    for (const li of entries) {
+      const box = await li.boundingBox();
+      expect(box?.width ?? 0, "an entry spans the list").toBeGreaterThan((listBox?.width ?? 0) - 2);
+      const ul = await li.locator("> div > ul").boundingBox();
+      const head = await li.locator(".role-head").boundingBox();
+      expect(ul, "highlights sit to the right of the role").not.toBeNull();
+      expect(ul?.x ?? 0).toBeGreaterThan((head?.x ?? 0) + (head?.width ?? 0));
+      lefts.add(Math.round(ul?.x ?? 0));
+    }
+    expect([...lefts], "one left edge for every highlights column").toHaveLength(1);
+  });
+});
