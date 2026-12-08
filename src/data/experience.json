@@ -8,9 +8,9 @@
     "period": "Jul 2026 – Present",
     "category": "faculty",
     "highlights": [
-      "Head of the Embedded Systems & IoT Cohort and Research Group.",
+      "Embedded Systems & IoT Cohort and Research Group Head.",
       "Department In-Charge for Alumni Affairs.",
-      "Supervising multidisciplinary student research teams in AI-enabled IoT, edge intelligence, and energy harvesting, producing four accepted IEEE and Springer conference papers in 2026."
+      "Supervising multidisciplinary student research teams in Medical (IoMT), AI-enabled IoT, edge intelligence, agriculture and energy harvesting. Submitted 18 various IEEE and Springer conference papers in 2026."
     ]
   },
   {
@@ -22,8 +22,9 @@
     "period": "Jan 2022 – Jul 2023",
     "category": "fellowship",
     "highlights": [
-      "Built embedded multi-sensor acquisition nodes using Raspberry Pi, STM32 Nucleo-L432KC, Arduino, ESP32, and Embedded C.",
-      "Trained and benchmarked eight regression models for predictive maintenance (linear and polynomial regression, SVM, LSTM, ANN, XGBoost, Decision Tree and Random Forest) and co-invented a Digital Twin patent, granted in 2026."
+      "Built embedded multi-sensor acquisition nodes using Raspberry Pi, STM32 Nucleo-L432KC, Arduino, ESP32, and various microcontroller.",
+      "Designed printed circuit boards for the sensor nodes using Fritzing, Proteus 8, AutoCAD and KiCad.",
+      "Trained and benchmarked multiple regression models for predictive maintenance and co-invented a Digital Twin patent, granted in 2026."
     ],
     "featured": true,
     "href": "/research/embedded-iot",
@@ -71,8 +72,8 @@
     "period": "Mar 2021 – Jul 2021",
     "category": "faculty",
     "highlights": [
-      "Taught Internet of Things (IoT) and mentored undergraduate innovation teams.",
-      "Guided a student team to All India First Prize for a smart medication reminder system.",
+      "Taught Internet of Things (IoT) to undergraduate students.",
+      "Mentored students in start-up training through the Sri Krishnadevaraya University Atal Incubation Centre; the team secured the All India First Prize for a medication reminder idea.",
       "Investigated remaining-useful-life prediction for solar panels using ARIMA time-series modelling."
     ]
   },

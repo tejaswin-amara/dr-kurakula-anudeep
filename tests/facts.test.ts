@@ -93,7 +93,13 @@ describe("figures typed into page prose stay equal to the data", () => {
       const text = read(f);
       expect(/\bfour\b/i.test(text), f).toBe(word === "four");
     }
-    expect(JSON.parse(read("src/data/experience.json")).toString()).toBeTruthy();
-    expect(read("src/data/experience.json").includes("four accepted")).toBe(word === "four");
+    // The experience text may say how many papers were submitted (the author's own count), but it must not
+    // state an accepted count that disagrees with the data.
+    const experience = read("src/data/experience.json");
+    const stated = [
+      ...experience.matchAll(/\b(zero|one|two|three|four|five|six|\d+) accepted\b/gi),
+    ].map((m) => m[1].toLowerCase());
+    for (const n of stated)
+      expect([word, String(paperCounts.accepted)], `experience says "${n} accepted"`).toContain(n);
   });
 });

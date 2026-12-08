@@ -72,7 +72,7 @@
     "doi": "10.1007/978-3-032-10753-4_30",
     "award": "Best Paper Award",
     "tags": ["Digital Twin", "ROCASIN", "Random Forest", "Predictive Maintenance"],
-    "bibtex": "@incollection{anudeep2026icdsa,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Component Digital Twin Framework for ROCASIN Deterioration Monitoring and Predictive Maintenance},\n  booktitle = {Data Science and Applications},\n  publisher = {Springer Nature Switzerland},\n  year      = {2026},\n  doi       = {10.1007/978-3-032-10753-4_30},\n  pages = {358--370}\n}",
+    "bibtex": "@incollection{anudeep2026icdsa,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Component Digital Twin Framework for ROCASIN Deterioration Monitoring and Predictive Maintenance},\n  booktitle = {Data Science and Applications},\n  series    = {Lecture Notes in Networks and Systems},\n  publisher = {Springer Nature Switzerland},\n  year      = {2026},\n  doi       = {10.1007/978-3-032-10753-4_30},\n  pages = {358--370}\n}",
     "pages": "358–370"
   },
   {
@@ -100,7 +100,7 @@
     "status": "published",
     "award": "Best Paper Award",
     "tags": ["Power Coordination", "Modified Passive Topology", "dSPACE"],
-    "bibtex": "@inproceedings{anudeep2024icefeet,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Power Coordination for Enhanced Battery-Supercapacitor Integration by Proposed Modified Passive Topology},\n  booktitle = {IEEE International Conference on Emerging Frontiers in Electrical and Electronic Technologies (ICEFEET)},\n  year      = {2024},\n  doi       = {10.1109/ICEFEET64463.2024.10866418},\n  pages = {1--6}\n}",
+    "bibtex": "@inproceedings{anudeep2024icefeet,\n  author    = {Anudeep, Kurakula and Parimi, Alivelu Manga and Deshmukh, Sandip S. and Sahatiya, Parikshit},\n  title     = {Power Coordination for Enhanced Battery-Supercapacitor Integration by Proposed Modified Passive Topology},\n  booktitle = {2024 4th International Conference on Emerging Frontiers in Electrical and Electronic Technologies (ICEFEET)},\n  publisher = {IEEE},\n  year      = {2024},\n  doi       = {10.1109/ICEFEET64463.2024.10866418},\n  pages = {1--6}\n}",
     "doi": "10.1109/ICEFEET64463.2024.10866418",
     "pages": "1–6"
   },
