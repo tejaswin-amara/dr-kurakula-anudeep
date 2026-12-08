@@ -18,12 +18,12 @@ test("home shows two featured role cards with links", async ({ page }) => {
   await expect(phd.locator("a.feat-link")).toHaveAttribute("href", "/research/hess-protection");
 });
 
-test("featured section sits between Research and the numbers", async ({ page }) => {
+test("featured section sits between Research and Recent publications", async ({ page }) => {
   await page.goto("/");
   const heads = await page.locator("main h2").allTextContents();
   const i = heads.indexOf("Research roles at BITS Pilani");
   expect(i).toBeGreaterThan(heads.indexOf("Research"));
-  expect(i).toBeLessThan(heads.indexOf("Granted and funded"));
+  expect(i).toBeLessThan(heads.indexOf("Recent publications"));
 });
 
 test("about marks exactly the two featured appointments", async ({ page }) => {
@@ -70,3 +70,28 @@ for (const route of ["/", "/about", "/cv"]) {
     });
   }
 }
+
+test("home has one Research output section holding papers, patents, awards and the grant", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const heads = await page.locator("main h2").allTextContents();
+  expect(heads.filter((h) => h === "Research output")).toHaveLength(1);
+  expect(heads).not.toContain("Granted and funded");
+  // it stays first on the trace, ahead of the Research circuit
+  expect(heads.indexOf("Research output")).toBeLessThan(heads.indexOf("Research"));
+  const section = page.locator('section[aria-labelledby="output-heading"]');
+  await expect(section.locator(".stat")).toHaveCount(6);
+  for (const label of [
+    "Papers in total",
+    "Journal papers",
+    "Conference papers",
+    "Indian patents",
+    "Best paper awards",
+    "Research seed grant (INR)",
+  ]) {
+    await expect(
+      section.locator(".stat", { has: page.getByText(label, { exact: true }) }),
+    ).toHaveCount(1);
+  }
+});

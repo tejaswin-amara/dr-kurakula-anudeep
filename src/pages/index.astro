@@ -100,8 +100,8 @@ const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
         <div class="section-head">
           <h2 id="output-heading">Research output</h2>
         </div>
-        <ul class="stat-list stat-list-3 stat-list-lead">
-          {paperStatTiles().map((t) => <StatTile value={t.value} label={t.label} detail={t.detail} />)}
+        <ul class="stat-list stat-list-6">
+          {[...paperStatTiles(), ...stats].map((t) => <StatTile value={t.value} label={t.label} detail={t.detail} />)}
         </ul>
       </section>
 
@@ -151,16 +151,6 @@ const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
             </article>
           ))}
         </div>
-      </section>
-
-      <section class="node" aria-labelledby="numbers-heading">
-        <span class="node-mark" aria-hidden="true"></span>
-        <div class="section-head">
-          <h2 id="numbers-heading">Granted and funded</h2>
-        </div>
-        <ul class="stat-list stat-list-3">
-          {stats.map((s) => <StatTile value={s.value} label={s.label} detail={s.detail} />)}
-        </ul>
       </section>
 
       <section class="node" aria-labelledby="pubs-heading">
