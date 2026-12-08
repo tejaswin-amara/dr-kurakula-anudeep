@@ -53,24 +53,12 @@ const jrf = required(
 /** The hero's second line, built from education and experience. */
 export const credentialLine = `Ph.D., ${phd.institution.replace(/,.*$/, "")} (${phd.period.slice(-4)}). Formerly ${jrf.role.replace(/\s*\(.*\)$/, "")} on the ${paperFacts.project.replace("-", "‑")} project.`;
 
-/** The three paper tiles (combined, journals, conferences), shared by the home and research pages. */
-export function paperStatTiles() {
+/** The home page's paper tile: the combined count, with the journal, conference and review split, and their indexing, in its detail. */
+export function paperTotalTile() {
   const c = paperCounts;
-  return [
-    {
-      value: String(c.journals + c.conferences + c.underReview),
-      label: "Papers in total",
-      detail: `${c.journals} journal, ${c.conferences} conference, ${c.underReview} under review.`,
-    },
-    {
-      value: String(c.journals),
-      label: "Journal papers",
-      detail: `${c.journalsSci} SCI, ${c.journalsUgcCare} UGC\u00a0CARE.`,
-    },
-    {
-      value: String(c.conferences),
-      label: "Conference papers",
-      detail: `Scopus indexed. ${c.conferencesPublished} published, ${c.acceptedConferences} accepted.`,
-    },
-  ];
+  return {
+    value: String(c.journals + c.conferences + c.underReview),
+    label: "Papers in total",
+    detail: `${c.journals} journal (${c.journalsSci} SCI, ${c.journalsUgcCare} UGC\u00a0CARE), ${c.conferences} conference (Scopus indexed, ${c.conferencesPublished} published, ${c.acceptedConferences} accepted), ${c.underReview} under review.`,
+  };
 }

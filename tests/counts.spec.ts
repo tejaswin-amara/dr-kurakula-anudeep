@@ -35,14 +35,17 @@ test("home stats show the author's paper counts", async ({ page }) => {
   const tile = (label: string) =>
     page.locator(".stat", { has: page.getByText(label, { exact: true }) });
   await expect(tile("Papers in total")).toContainText("15");
-  await expect(tile("Papers in total")).toContainText("5 journal, 9 conference, 1 under review");
-  const journals = tile("Journal papers");
-  await expect(journals).toContainText("5");
-  await expect(journals).toContainText("3 SCI, 2 UGC\u00a0CARE");
-  const conferences = tile("Conference papers");
-  await expect(conferences).toContainText("9");
-  await expect(conferences).toContainText("Scopus indexed");
-  await expect(conferences).toContainText("3 published, 6 accepted");
+  const total = tile("Papers in total");
+  await expect(total).toContainText("5 journal (3 SCI, 2 UGC\u00a0CARE)");
+  await expect(total).toContainText("9 conference (Scopus indexed, 3 published, 6 accepted)");
+  await expect(total).toContainText("1 under review");
+  // journals and conferences are not separate tiles: the one tile carries them
+  await expect(
+    page.locator(".stat", { has: page.getByText("Journal papers", { exact: true }) }),
+  ).toHaveCount(0);
+  await expect(
+    page.locator(".stat", { has: page.getByText("Conference papers", { exact: true }) }),
+  ).toHaveCount(0);
   await expect(tile("Indian patents")).toContainText("2");
   expect(published.length).toBe(8); // listed, published entries: 5 journals + 3 conference papers
   expect(accepted.length).toBeLessThanOrEqual(6); // entered accepted papers never exceed the declared 6

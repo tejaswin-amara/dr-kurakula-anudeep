@@ -59,7 +59,7 @@ describe("credential line", () => {
 describe("home page source", () => {
   const home = read("src/pages/index.astro");
   it("takes the paper stats from paperCounts, not from the collection length", () => {
-    expect(home).toContain("paperStatTiles()");
+    expect(home).toContain("paperTotalTile()");
     expect(read("src/lib/facts.ts")).toContain("c.journals + c.conferences + c.underReview");
     expect(home).not.toMatch(/getCollection\("publications"\)/);
   });

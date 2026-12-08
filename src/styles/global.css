@@ -793,6 +793,10 @@
     .stat-list-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+    /* the home list: the first tile (papers) carries a long detail, so it gets two shares of four */
+    .stat-list-first-wide {
+      grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    }
   }
   @media (min-width: 64rem) {
     .stat-list-5 {
