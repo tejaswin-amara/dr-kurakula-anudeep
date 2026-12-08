@@ -1409,6 +1409,23 @@
     padding-left: 1.1rem;
     color: var(--graphite);
   }
+  /* An entry spans the whole row (the list-item cap above is for running text, not for the entry itself). */
+  .page .timeline > li {
+    max-width: none;
+  }
+  /* Experience on a wide screen: the role, place and project on the left, what was done on the right, so
+     the entry uses the row while every line of text keeps its own measure. */
+  @media (min-width: 64rem) {
+    .timeline-wide > li > div {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: var(--s5);
+      align-items: start;
+    }
+    .timeline-wide > li > div > ul {
+      margin-top: 0;
+    }
+  }
 
   /* Certificates (patents) */
   .certs {

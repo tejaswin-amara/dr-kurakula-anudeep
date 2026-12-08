@@ -12,7 +12,7 @@ const experience = byStartDesc((await getCollection("experience")).map((e) => e.
 
 <BaseLayout
   title="About"
-  description="Biography, appointments, education and technical skills of Dr. Kurakula Anudeep."
+  description="Biography, experience, education and technical skills of Dr. Kurakula Anudeep."
 >
   <PageHead slot="hero" kicker="About" title="Researcher in energy storage, control and Digital Twins">
     <p class="lead">{profile.role}, {profile.institution}.</p>
@@ -39,23 +39,25 @@ const experience = byStartDesc((await getCollection("experience")).map((e) => e.
         </div>
       </section>
 
-      <section class="node" aria-labelledby="appointments-heading">
+      <section class="node" aria-labelledby="experience-heading">
         <span class="node-mark" aria-hidden="true"></span>
-        <div class="section-head"><h2 id="appointments-heading">Appointments</h2></div>
-        <ol class="timeline">
+        <div class="section-head"><h2 id="experience-heading">Experience</h2></div>
+        <ol class="timeline timeline-wide">
           {experience.map((item) => (
             <li class:list={[item.featured && "is-featured"]}>
               <p class="when">{item.period}</p>
               <div>
-                {item.featured && <p class="feat-flag">Featured</p>}
-                <h3>{item.role}</h3>
-                <p class="meta">{item.institution}, {item.department}, {item.location}</p>
-                {item.project && (
-                  <p class="feat-project">
-                    <strong>{item.project}</strong>, sponsored by {item.sponsor}.
-                    {item.people && ` ${item.people.map((x) => `${x.role}: ${x.name}`).join("; ")}.`}
-                  </p>
-                )}
+                <div class="role-head">
+                  {item.featured && <p class="feat-flag">Featured</p>}
+                  <h3>{item.role}</h3>
+                  <p class="meta">{item.institution}, {item.department}, {item.location}</p>
+                  {item.project && (
+                    <p class="feat-project">
+                      <strong>{item.project}</strong>, sponsored by {item.sponsor}.
+                      {item.people && ` ${item.people.map((x) => `${x.role}: ${x.name}`).join("; ")}.`}
+                    </p>
+                  )}
+                </div>
                 <ul>
                   {item.highlights.map((h) => <li>{h}</li>)}
                 </ul>
