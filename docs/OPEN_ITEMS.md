@@ -47,3 +47,12 @@ Student co-author consent for the four 2026 group papers: pending. The papers ar
 - **Paper counts updated from the author (6 Dec 2026).** The home stats now read 5 journal papers (3 SCI, 2 UGC CARE, 1 more under review), 9 conference papers (3 published, 6 accepted) and 2 patents. The counts live in `src/data/paper-facts.json` (`declaredCounts`) and `indexing` on each journal in `publications.json`. Please confirm: (a) which journal is SCI and which is UGC CARE (set from the author's 3 and 2: Arabian Journal for Science and Engineering, Energy Storage and Energy Technology as SCI; the 2019 and 2020 journals as UGC CARE); (b) the two accepted conference papers that are not yet entered in `publications.json` (send the details, or confirm whether they are student papers); (c) whether the older copy "four accepted IEEE and Springer conference papers" (experience, teaching, embedded-iot, CV) should now say six. That copy was not changed.
 
 - Combined count 15 = 5 journal + 9 conference + 1 under review (client's figure; it includes accepted and under-review work, so the label is "Papers in total", not "published"). "Scopus indexed" under Conferences was requested by the author; please confirm it holds for all nine.
+
+## Decided 8 Dec 2026 (round 3)
+
+- KL University start: July 2026 (the profile PDF's August is not used).
+- Best paper award: ICDSA 2025 (confirmed on the conference's award page).
+- M.Tech CGPA: 8.24.
+- BITS Pilani experience entry runs to "Present"; the Ph.D. education line keeps "Sep 2021 – Nov 2026" from round 1.
+- DRDO-CARS: ten machine learning techniques.
+- Profile headline: the three titles "HIL Tester, Research Associate, Assistant professor" are all correct. The site shows only "Assistant Professor" today; add the other two where the author wants them.
