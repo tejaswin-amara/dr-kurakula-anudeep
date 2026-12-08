@@ -56,3 +56,5 @@ Student co-author consent for the four 2026 group papers: pending. The papers ar
 - BITS Pilani experience entry runs to "Present"; the Ph.D. education line keeps "Sep 2021 – Nov 2026" from round 1.
 - DRDO-CARS: ten machine learning techniques.
 - Profile headline: the three titles "HIL Tester, Research Associate, Assistant professor" are all correct. The site shows only "Assistant Professor" today; add the other two where the author wants them.
+- DRDO CAS: the Centre for Advanced Systems, Hyderabad (author's wording). The site names it only on the HESS research page and uses "DRDO-CARS" as the project label; it never expands CARS.
+- Still unverified, needs the author: Journal of Engineering Sciences 2019 page range (site 509–514; one issue listing showed 463–468) and the status of ICACRS, ICSSS, ICMETE and IC3-2026, whose dates have passed.
