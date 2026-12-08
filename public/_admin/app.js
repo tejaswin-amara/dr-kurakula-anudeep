@@ -15,6 +15,7 @@ let version = null;
 let saved = "";
 let mode = "form";
 let hosted = false;
+let badJson = false; // raw view holds text that does not parse; Save must stay off
 
 const say = (text) => {
   statusEl.textContent = text;
@@ -31,8 +32,14 @@ const showErrors = (list) => {
 const current = () => (file?.kind === "source" ? text : JSON.stringify(data));
 const dirty = () => file !== null && file.kind !== "image" && current() !== saved;
 const refresh = () => {
-  saveBtn.disabled = !dirty();
-  say(dirty() ? "Unsaved changes." : "No changes.");
+  saveBtn.disabled = badJson || !dirty();
+  say(
+    badJson
+      ? "The JSON is not valid, so Save is off."
+      : dirty()
+        ? "Unsaved changes."
+        : "No changes.",
+  );
 };
 
 async function api(path, opts = {}) {
@@ -264,6 +271,7 @@ const fileUrl = (path) => `/api/admin/file?path=${encodeURIComponent(path)}`;
 const nameOf = (path) => path.replace(/^src\/data\//, "").replace(/^src\//, "");
 
 function draw() {
+  badJson = false;
   const open = [...editor.querySelectorAll("details.item")].map((d) => d.open);
   editor.replaceChildren();
   const isData = file?.kind === "data";
@@ -297,10 +305,13 @@ function draw() {
       }
       try {
         data = JSON.parse(ta.value);
+        badJson = false;
         showErrors([]);
         refresh();
       } catch (e) {
+        badJson = true;
         showErrors([`Not valid JSON yet: ${e.message}`]);
+        refresh();
       }
     });
     editor.append(ta);
@@ -451,7 +462,11 @@ for (const m of ["form", "raw"])
     mode = m;
     $("mode-form").setAttribute("aria-pressed", String(m === "form"));
     $("mode-raw").setAttribute("aria-pressed", String(m === "raw"));
-    if (file) draw();
+    if (file) {
+      draw();
+      showErrors([]);
+      refresh();
+    }
   });
 
 window.addEventListener("beforeunload", (e) => {
