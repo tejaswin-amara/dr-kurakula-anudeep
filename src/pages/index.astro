@@ -10,7 +10,7 @@ import results from "../data/results.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { sortPublicationsDesc } from "../lib/bibtex";
 import { credentialLine, paperTotalTile } from "../lib/facts";
-import { personLd as buildPersonLd } from "../lib/jsonld";
+import { profilePageLd, websiteLd } from "../lib/jsonld";
 import { listedPublications } from "../lib/publications";
 import { byStartDesc } from "../lib/site";
 
@@ -67,13 +67,15 @@ const taCourses = profile.teachingAssistantCourses.map((c) => c.course.replace("
 const noBreak = (text: string) =>
   text.replaceAll("Hardware-in-the-Loop", "Hardware\u2011in\u2011the\u2011Loop");
 
-const personLd = buildPersonLd(profile, Astro.site ?? "https://example.com");
+const site = Astro.site ?? "https://example.com";
+const homeLd = [websiteLd(profile, site), profilePageLd(profile, site, "/")];
 ---
 
 <BaseLayout
-  title="Hybrid energy storage, Digital Twins and EV protection"
+  title="Hybrid energy storage, Digital Twins"
+  nameFirst
   description={profile.headline}
-  jsonLd={personLd}
+  jsonLd={homeLd}
 >
   <section class="scope-panel hero" slot="hero" aria-labelledby="hero-heading">
     <div class="wrap hero-inner">

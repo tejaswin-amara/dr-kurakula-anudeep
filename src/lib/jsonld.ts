@@ -79,6 +79,31 @@ export function personLd(profile: LdProfile, site: string | URL): Json {
   };
 }
 
+/** The site as a whole. Google reads name and url for the site name; the person is its author. */
+export function websiteLd(profile: LdProfile, site: string | URL): Json {
+  return {
+    "@context": CONTEXT,
+    "@type": "WebSite",
+    "@id": `${siteUrl(site, "/")}#website`,
+    name: profile.name,
+    url: siteUrl(site, "/"),
+    inLanguage: "en",
+    author: { "@id": personId(site) },
+  };
+}
+
+/** A page whose main subject is the person. The Person is repeated in full so each page stands alone. */
+export function profilePageLd(profile: LdProfile, site: string | URL, path: string): Json {
+  const { "@context": _context, ...person } = personLd(profile, site);
+  return {
+    "@context": CONTEXT,
+    "@type": "ProfilePage",
+    url: siteUrl(site, path),
+    isPartOf: { "@id": `${siteUrl(site, "/")}#website` },
+    mainEntity: person,
+  };
+}
+
 function authorsOf(authors?: string): Json[] {
   return (authors ?? "")
     .split(", ")
