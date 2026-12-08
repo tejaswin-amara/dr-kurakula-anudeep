@@ -73,10 +73,13 @@ test.describe("hidden papers never leak", () => {
   }
 });
 
-test("research page repeats the combined, journal and conference counts", async ({ page }) => {
+test("the paper counts live on the home page only, not on the research page", async ({ page }) => {
   await page.goto("/research");
-  const out = page.getByRole("region", { name: "Research output" });
-  await expect(out).toContainText("15");
-  await expect(out).toContainText("Journal papers");
-  await expect(out).toContainText("Scopus indexed");
+  await expect(page.locator(".stat")).toHaveCount(0);
+  const heads = await page.locator("main h2").allTextContents();
+  expect(heads).not.toContain("Research output");
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Papers, patents and funding" })).toContainText(
+    "15",
+  );
 });

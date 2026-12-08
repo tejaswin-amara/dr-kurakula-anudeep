@@ -71,15 +71,16 @@ for (const route of ["/", "/about", "/cv"]) {
   }
 }
 
-test("home has one Research output section holding papers, patents, awards and the grant", async ({
+test("home has one Papers, patents and funding section holding the counts, awards and the grant", async ({
   page,
 }) => {
   await page.goto("/");
   const heads = await page.locator("main h2").allTextContents();
-  expect(heads.filter((h) => h === "Research output")).toHaveLength(1);
+  expect(heads.filter((h) => h === "Papers, patents and funding")).toHaveLength(1);
   expect(heads).not.toContain("Granted and funded");
+  expect(heads).not.toContain("Research output");
   // it stays first on the trace, ahead of the Research circuit
-  expect(heads.indexOf("Research output")).toBeLessThan(heads.indexOf("Research"));
+  expect(heads.indexOf("Papers, patents and funding")).toBeLessThan(heads.indexOf("Research"));
   const section = page.locator('section[aria-labelledby="output-heading"]');
   await expect(section.locator(".stat")).toHaveCount(6);
   for (const label of [
