@@ -89,7 +89,9 @@ test.describe("fonts", () => {
         (l) => l.href.split("/").pop(),
       ),
     );
-    expect(preloads.some((p) => /^fraunces-latin-soft-subset\./.test(p ?? ""))).toBe(true);
+    // Only the display font is preloaded (docs/FONT_LOADING.md): the heading then paints in Fraunces from
+    // the first frame, while a Geist preload only delayed first paint (measured +150 to +330 ms, Slow 4G).
+    expect(preloads).toEqual([expect.stringMatching(/^fraunces-latin-soft-subset\./)]);
     expect(fonts.filter((f) => /fraunces-latin-soft-subset/.test(f.url))).toHaveLength(1);
     // the source file in the repository is the trimmed one too
     expect(
