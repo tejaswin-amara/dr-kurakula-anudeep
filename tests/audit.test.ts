@@ -194,7 +194,7 @@ describe("canonical origin (provider-neutral, ADR 0014)", () => {
   const host = new URL(siteOrigin).host;
   // A per-deployment or per-branch address can never be the production origin.
   const previewHost =
-    /(?:-git-[a-z0-9-]+|-[a-z0-9]{9}-[a-z0-9-]+)\.vercel\.app$|^[a-f0-9]{8}\.[a-z0-9-]+\.pages\.dev$|--[a-z0-9-]+\.netlify\.app$/i;
+    /(?:-git-[a-z0-9-]+|-[a-z0-9]{9}-[a-z0-9-]+)\.vercel\.app$|^[a-f0-9]{8}\.[a-z0-9-]+\.pages\.dev$|--[a-z0-9-]+\.netlify\.app$|\.workers\.dev$/i; // workers.dev is the development mirror
   // Documents that explicitly describe the mirror, the old host or a hosting probe may name other hosts.
   const describesMirror = (f: string) =>
     f.startsWith("docs/adr/") ||

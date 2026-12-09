@@ -2,6 +2,7 @@
 // mobile-WebKit projects in playwright.config.ts run ONLY tests that match /@xbrowser/. The much larger
 // suite in the other spec files is tuned on Chromium (pixel and sub-pixel measurements) and stays there.
 // Keep this file compact: a few routes, one behaviour per test, no per-route duplicates of other specs.
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
@@ -19,7 +20,8 @@ const ROUTES = [
 const AXE_ROUTES = ["/", "/research/hess-protection", "/publications", "/contact"] as const;
 const WIDTHS = [320, 390, 768, 1280] as const;
 const NAME = "Dr. Kurakula Anudeep";
-const ORIGIN = "https://dr-kurakula-anudeep.vercel.app";
+// One deliberate origin, read from the Astro config so a host change edits one place.
+const ORIGIN = /site:\s*"([^"]+)"/.exec(readFileSync("astro.config.mjs", "utf8"))?.[1] ?? "";
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /** Collects console errors, uncaught page errors, failed requests and HTTP errors for one page. */

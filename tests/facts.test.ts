@@ -68,12 +68,14 @@ describe("consent-pending papers stay out of the public tree", () => {
   // confirm it by hashing. That adds nothing for someone who has the git history, which still holds the
   // titles (docs/CONSENT_REMOVAL.md). Do not add a title to this list in clear text.
   const { withheld } = fixture;
+  const tokenHashes = new Set<string>(fixture.withheldTokens);
   const skip = new Set([
     "node_modules",
     "dist",
     ".git",
     ".astro",
     ".claude",
+    ".lighthouseci",
     "test-results",
     "playwright-report",
     "coverage",
@@ -104,6 +106,11 @@ describe("consent-pending papers stay out of the public tree", () => {
             .digest("hex");
           if (digest === sha256) hits.push(file);
         }
+      }
+      // A reworded title is still caught by its distinctive single words.
+      for (const w of new Set(words)) {
+        if (w.length >= 7 && tokenHashes.has(createHash("sha256").update(w).digest("hex")))
+          hits.push(`${file} (a withheld title word)`);
       }
     }
     expect(hits, "a withheld title is present in the working tree").toEqual([]);

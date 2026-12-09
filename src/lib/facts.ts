@@ -86,7 +86,7 @@ export function paperTotalTile() {
   return {
     value: String(c.total),
     label: "Papers in total",
-    detail: `${c.journalsPublished} journal (${c.journalsSci} SCI, ${c.journalsUgcCare} UGC CARE), ${c.conferencesTotal} conference (Scopus indexed, ${c.conferencesPublished} published, ${c.conferencesAcceptedNotListed} accepted), ${c.underReview} under review.`,
+    detail: `${c.journalsPublished} journal (${c.journalsSci} SCI, ${c.journalsUgcCare} UGC CARE), ${c.conferencesTotal} conference (${c.conferencesPublished} published, ${c.conferencesAcceptedNotListed} accepted, as declared by the author), ${c.underReview} under review.`,
   };
 }
 

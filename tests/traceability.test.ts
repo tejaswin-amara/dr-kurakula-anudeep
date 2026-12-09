@@ -45,7 +45,7 @@ const REVIEWED: Reviewed[] = [
     where: "embedded-iot stats, prose",
     status: "verified",
     reason:
-      "Four embedded platforms (paper-facts.json boards: Raspberry Pi, STM32, Arduino, ESP32, also Profile_6.pdf p.2) and four 2026 student papers (author statement, docs/OPEN_ITEMS.md)",
+      "Four embedded platforms (paper-facts.json boards: Raspberry Pi, STM32, Arduino, ESP32, also Profile_6.pdf p.2)",
   },
   {
     value: "8",

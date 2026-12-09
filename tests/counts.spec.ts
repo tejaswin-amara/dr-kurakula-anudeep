@@ -10,9 +10,9 @@ const publications: Paper[] = JSON.parse(
   readFileSync(join(process.cwd(), "src/data/publications.json"), "utf8"),
 );
 
-const { withheld } = JSON.parse(
+const { withheld, withheldTokens } = JSON.parse(
   readFileSync(join(process.cwd(), "tests/fixtures/withheld-title-hashes.json"), "utf8"),
-) as { withheld: { words: number; sha256: string }[] };
+) as { withheld: { words: number; sha256: string }[]; withheldTokens: string[] };
 
 const published = publications.filter((p) => p.status === "published" && p.listed !== false);
 const accepted = publications.filter((p) => p.status === "accepted");
@@ -41,7 +41,9 @@ test("home stats show the author's paper counts", async ({ page }) => {
   await expect(tile("Papers in total")).toContainText("15");
   const total = tile("Papers in total");
   await expect(total).toContainText("5 journal (3 SCI, 2 UGC\u00a0CARE)");
-  await expect(total).toContainText("9 conference (Scopus indexed, 3 published, 6 accepted)");
+  await expect(total).toContainText(
+    "9 conference (3 published, 6 accepted, as declared by the author)",
+  );
   await expect(total).toContainText("1 under review");
   // journals and conferences are not separate tiles: the one tile carries them
   await expect(
@@ -98,6 +100,14 @@ test.describe("withheld papers never leak", () => {
             .digest("hex");
           expect(digest, `${path}: a withheld title`).not.toBe(sha256);
         }
+      }
+      const tokens = new Set(withheldTokens);
+      for (const w of new Set(words)) {
+        if (w.length >= 7)
+          expect(
+            tokens.has(createHash("sha256").update(w).digest("hex")),
+            `${path}: a withheld title word`,
+          ).toBe(false);
       }
     });
   }

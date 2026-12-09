@@ -41,7 +41,7 @@ Local checks that do not need Vercel: `npm run verify`, `npm run test:e2e`, and 
 
 ## Content switches
 
-- Student papers awaiting consent: `"listed": false` in `src/data/publications.json`. Set it to `true` (or delete the line) once the students agree; the group section on the Teaching page, which mentions the four 2026 papers, can then become a list again.
+- Student papers awaiting consent are not in the repository: their titles were removed from tracked files (see `docs/CONSENT_REMOVAL.md`). Add an entry to `src/data/publications.json` only after the co-authors agree in writing.
 
 ## Architecture & Governance
 
