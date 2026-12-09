@@ -8,7 +8,7 @@ import results from "../../data/results.json";
 import Arrow from "./Arrow.astro";
 import Defs from "./Defs.astro";
 import DiagramFigure from "./DiagramFigure.astro";
-import { numberWord, wrap } from "./layout";
+import { lowerKeepingAcronyms, numberWord, wrap } from "./layout";
 import SvgText from "./SvgText.astro";
 
 interface Props {
@@ -38,7 +38,7 @@ const descText = `Hardware boards (${boards.join(", ")}) acquire sensor data. Th
 const steps = [
   `Hardware: multi-sensor acquisition nodes on ${boards.slice(0, -1).join(", ")} and ${boards.at(-1)} boards, programmed in Embedded C.`,
   "Software: the sensor readings are collected into data for training and testing.",
-  `Software: ${numberWord(count)} regression models are trained and compared in Python: ${modelsFull.join(", ").toLowerCase()}.`,
+  `Software: ${numberWord(count)} regression models are trained and compared in Python: ${lowerKeepingAcronyms(modelsFull.join(", "))}.`,
   "Software: the result is a health state for the defence stored article, used for predictive maintenance.",
   `The work belongs to the ${project} project, and it led to the co-invented granted patent No. ${patent.grantNo}: ${patent.title}.`,
 ];

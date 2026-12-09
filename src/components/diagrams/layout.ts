@@ -26,3 +26,12 @@ const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "e
 export function numberWord(n: number): string {
   return WORDS[n] ?? String(n);
 }
+
+/** Lowercase the capital that starts each ordinary word, so a sentence reads naturally, but keep
+ *  acronyms, camel-case names and units as written ("EV", "LSTM", "XGBoost", "6 A", "Q-learning"). */
+export function lowerKeepingAcronyms(text: string): string {
+  return text
+    .split(" ")
+    .map((w) => (/^[A-Z][a-z]/.test(w) ? w[0].toLowerCase() + w.slice(1) : w))
+    .join(" ");
+}

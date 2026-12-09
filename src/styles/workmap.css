@@ -313,7 +313,8 @@
     .wm-core {
       fill: Highlight;
     }
-    .wm-label {
+    .wm-label,
+    .k-patent .wm-label {
       fill: CanvasText;
       stroke: Canvas;
     }
