@@ -40,14 +40,14 @@ on a 180 KB/s link (the two fonts are 73 KB, about 400 ms of transfer).
 
 ## Results: Slow 4G, FCP = LCP, ms, median (min-max), 5 runs
 
-| Route | A both | B none | C Geist | D Fraunces | E | F |
-| --- | --- | --- | --- | --- | --- | --- |
-| `/` run 1 | 1976 (1940-2048) | 1604 (1568-1636) | 1756 (1668-1980) | 1828 (1808-1972) | 2096 | 2084 |
-| `/` run 2 | 1988 (1980-2008) | 1472 (1468-1480) | n/a | 1812 (1784-1824) | n/a | n/a |
+| Route                 | A both           | B none           | C Geist          | D Fraunces       | E    | F    |
+| --------------------- | ---------------- | ---------------- | ---------------- | ---------------- | ---- | ---- |
+| `/` run 1             | 1976 (1940-2048) | 1604 (1568-1636) | 1756 (1668-1980) | 1828 (1808-1972) | 2096 | 2084 |
+| `/` run 2             | 1988 (1980-2008) | 1472 (1468-1480) | n/a              | 1812 (1784-1824) | n/a  | n/a  |
 | hess-protection run 1 | 2132 (2056-2408) | 1984 (1660-2160) | 2176 (2144-2752) | 1936 (1884-2112) | 2252 | 2292 |
-| hess-protection run 2 | 2032 (1956-2048) | 1560 (1496-1564) | n/a | 1868 (1864-1928) | n/a | n/a |
+| hess-protection run 2 | 2032 (1956-2048) | 1560 (1496-1564) | n/a              | 1868 (1864-1928) | n/a  | n/a  |
 | `/publications` run 1 | 2128 (1928-2252) | 1732 (1496-1988) | 1756 (1576-1960) | 1800 (1748-1840) | 1876 | 1840 |
-| `/publications` run 2 | 1824 (1804-1856) | 1432 (1428-1468) | n/a | 1708 (1700-1716) | n/a | n/a |
+| `/publications` run 2 | 1824 (1804-1856) | 1432 (1428-1468) | n/a              | 1708 (1700-1716) | n/a  | n/a  |
 
 D is faster than A on all three routes in both replicates (about 110-330 ms; ranges are disjoint except
 hess-protection run 1). E and F (priority or order changes) are no better than A. CLS is 0.000 in every run
@@ -58,12 +58,12 @@ reported but not used. Unthrottled, all configurations are 64-148 ms with overla
 
 Heading box (`h1`) width change across the swap, and page height change after fonts load:
 
-| Config | `/` h1 width change | `/` page height change | Fraunces face visible after first paint |
-| --- | --- | --- | --- |
-| A | 0 | 0 | no (arrives within about 50 ms of FCP) |
-| B | 29.8 px | 134 px | yes, about 690-730 ms after FCP |
-| C | 29.8 px | not recorded | yes, about 490 ms |
-| D | 0 | 134 px (Geist text only) | no: heading is Fraunces at first paint |
+| Config | `/` h1 width change | `/` page height change   | Fraunces face visible after first paint |
+| ------ | ------------------- | ------------------------ | --------------------------------------- |
+| A      | 0                   | 0                        | no (arrives within about 50 ms of FCP)  |
+| B      | 29.8 px             | 134 px                   | yes, about 690-730 ms after FCP         |
+| C      | 29.8 px             | not recorded             | yes, about 490 ms                       |
+| D      | 0                   | 134 px (Geist text only) | no: heading is Fraunces at first paint  |
 
 Screenshots every ~17 ms (CDP screencast, same throttling) were compared. In B the first frame (about
 1.5 s) shows the heading in a light-weight Times-like fallback and about 0.7 s later it jumps to bold
