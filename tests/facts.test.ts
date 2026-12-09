@@ -107,7 +107,7 @@ describe("consent-pending papers stay out of the public tree", () => {
       }
     }
     expect(hits, "a withheld title is present in the working tree").toEqual([]);
-  });
+  }, 60_000); // hashes every word window of every text file, so it is slow under load
 
   it("no page, data file or test states a count of student or group papers", () => {
     const files = [
