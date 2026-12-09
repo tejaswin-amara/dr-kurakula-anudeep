@@ -15,5 +15,5 @@
     "api/**/*.ts",
     "cloudflare/**/*.mjs"
   ],
-  "ignoreDependencies": ["@fontsource-variable/fraunces"]
+  "ignoreDependencies": ["@fontsource-variable/fraunces", "@fontsource-variable/geist"]
 }
