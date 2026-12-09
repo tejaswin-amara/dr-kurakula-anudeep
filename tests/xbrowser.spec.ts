@@ -44,7 +44,7 @@ test.describe("smoke", { tag: "@xbrowser" }, () => {
       const problems = watch(page);
       const res = await page.goto(route, { waitUntil: "load" });
       expect(res?.status()).toBe(200);
-      await page.waitForLoadState("networkidle");
+      await page.evaluate(() => document.fonts.ready); // networkidle is unreliable in WebKit under load
       expect(problems, problems.join("\n")).toEqual([]);
 
       const title = await page.title();
