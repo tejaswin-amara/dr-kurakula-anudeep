@@ -1,9 +1,11 @@
 // Search metadata on every built page: one title that fits a results page, a description of a useful
 // length, a canonical on the configured origin that matches the sitemap and og:url, one h1, and JSON-LD
 // that parses. The origin check lives in audit.test.ts; this covers what a visitor or crawler reads.
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-const ORIGIN = "https://dr-kurakula-anudeep.vercel.app";
+// One deliberate origin, read from the Astro config so a host change edits one place.
+const ORIGIN = /site:\s*"([^"]+)"/.exec(readFileSync("astro.config.mjs", "utf8"))?.[1] ?? "";
 const NAME = "Dr. Kurakula Anudeep";
 
 async function sitemapPaths(request: import("@playwright/test").APIRequestContext) {
