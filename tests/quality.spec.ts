@@ -1,4 +1,7 @@
 // Browser regression tests for the December 2026 audit (docs/FIX_PLAN.md).
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
 test("#7 phone header stays compact", async ({ page }) => {
@@ -427,17 +430,29 @@ test("screen-reader structure: figures, lists and buttons", async ({ page }) => 
   expect(new Set(described).size).toBe(described.length);
 });
 
-test("student papers stay off the site until consent (listed: false)", async ({ page }) => {
-  const hidden = [
-    "Integrated Smart Railway Ticketing",
-    "ResQHub",
-    "Real-Time Sleep Monitoring",
-    "Footstep and Solar",
-  ];
+test("withheld student papers are not named on the site and no page counts them", async ({
+  page,
+}) => {
+  // Titles are stored nowhere in the repository; only hashes of normalised titles (see
+  // tests/fixtures/withheld-title-hashes.json and docs/CONSENT_REMOVAL.md).
+  const { withheld } = JSON.parse(
+    readFileSync(join(process.cwd(), "tests/fixtures/withheld-title-hashes.json"), "utf8"),
+  ) as { withheld: { words: number; sha256: string }[] };
   for (const r of ["/", "/publications", "/cv", "/teaching", "/research/embedded-iot"]) {
     await page.goto(r);
-    const html = await page.content();
-    for (const t of hidden) expect(html, `${r}: ${t}`).not.toContain(t);
+    const text = (await page.locator("body").innerText()).toLowerCase();
+    const words = text.split(/[^a-z0-9]+/).filter(Boolean);
+    for (const { words: n, sha256 } of withheld) {
+      for (let i = 0; i + n <= words.length; i++) {
+        const digest = createHash("sha256")
+          .update(words.slice(i, i + n).join(" "))
+          .digest("hex");
+        expect(digest, `${r}: a withheld title is on the page`).not.toBe(sha256);
+      }
+    }
+    expect(text, `${r} counts student papers`).not.toMatch(
+      /(?:four|\d+) (?:conference )?papers (?:by|from) (?:students|the group)|student papers/,
+    );
   }
 });
 

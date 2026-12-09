@@ -1,0 +1,9 @@
+{
+  "_note": "SHA-256 of normalised titles (lower case, letters and digits only, single spaces) of papers whose co-authors have not agreed to disclosure. Titles are deliberately not stored. A hash of a long title is not reversible in practice, but anyone who guesses a title can confirm it. See docs/CONSENT_REMOVAL.md.",
+  "withheld": [
+    { "words": 8, "sha256": "ba7d31bfa9c70beae118c82c1b4d28a0be88c70c8474173740791576e4f79dc5" },
+    { "words": 14, "sha256": "e1ec346c263c92d0dee222eb6e77b9203b4c38d6346ca0537770aec63dfffb32" },
+    { "words": 18, "sha256": "d546874cb9f4410f82a86c8cd712f1871787ebce41a4abbb5f90805753f8f531" },
+    { "words": 15, "sha256": "fb5de95b7a92ace466a8992c2bfb56d42b84535de236033684cd2a4b86da1892" }
+  ]
+}
