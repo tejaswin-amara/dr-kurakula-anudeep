@@ -7,7 +7,7 @@ import results from "../../data/results.json";
 import Arrow from "./Arrow.astro";
 import Defs from "./Defs.astro";
 import DiagramFigure from "./DiagramFigure.astro";
-import { LH, NB, wrap } from "./layout";
+import { LH, lowerKeepingAcronyms, NB, wrap } from "./layout";
 import SvgText from "./SvgText.astro";
 
 interface Props {
@@ -151,10 +151,10 @@ const nH = nKeyY + 148;
 const steps = [
   `The outer layer is the physical casing: ROCASIN rubber, Chapter 7. A Digital Twin tracks its health as Safe, Caution or Danger, with a model error (MAE) of ${rf.mae}.`,
   `Inside the casing sits a passive hybrid pack with no extra converters: a ${bat.volts} V, ${bat.ampHours} Ah ${bat.chemistry} battery and an ${cap.volts} V, ${cap.farads} F supercapacitor.`,
-  `Energy flows in both directions between the pack and a shared power bus, and from the bus to four operating modes: ${modes.map((m) => `${m.name.toLowerCase()} (${m.eff}% efficiency)`).join(", ")}.`,
+  `Energy flows in both directions between the pack and a shared power bus, and from the bus to four operating modes: ${modes.map((m) => `${lowerKeepingAcronyms(m.name)} (${m.eff}% efficiency)`).join(", ")}.`,
   ...bands.map(
     (b) =>
-      `Chapter ${b.ch}, ${b.name.toLowerCase()}: ${b.what.toLowerCase().replaceAll(NB, " ")}. Tested on ${b.on.join(" and ")}. Result: ${b.result.replaceAll(NB, " ")}.`,
+      `Chapter ${b.ch}, ${lowerKeepingAcronyms(b.name)}: ${lowerKeepingAcronyms(b.what.replaceAll(NB, " "))}. Tested on ${b.on.join(" and ")}. Result: ${b.result.replaceAll(NB, " ")}.`,
   ),
   "Control signals run from the four control layers to the pack, and measured current and voltage run back to them. Solid lines are energy flow, dashed lines are control signals.",
 ];

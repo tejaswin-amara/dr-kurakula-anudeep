@@ -65,7 +65,9 @@ const taCourses = profile.teachingAssistantCourses.map((c) => c.course.replace("
 
 // Compound terms use non-breaking hyphens so a heading or lead never splits "Hardware-in-the- / Loop".
 const noBreak = (text: string) =>
-  text.replaceAll("Hardware-in-the-Loop", "Hardware\u2011in\u2011the\u2011Loop");
+  text
+    .replaceAll("Hardware-in-the-Loop", "Hardware\u2011in\u2011the\u2011Loop")
+    .replaceAll("real-time", "real\u2011time");
 
 const site = Astro.site ?? "https://example.com";
 const homeLd = [websiteLd(profile, site), profilePageLd(profile, site, "/")];

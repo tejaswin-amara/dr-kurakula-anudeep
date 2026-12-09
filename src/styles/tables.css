@@ -37,6 +37,7 @@
     color: var(--graphite);
     font-size: 0.95rem;
     line-height: 1.5;
+    text-wrap: pretty;
   }
 
   .dt thead th {
