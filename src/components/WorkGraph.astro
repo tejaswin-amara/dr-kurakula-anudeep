@@ -83,7 +83,7 @@ const descId = (id: string) => `wm-c-${id.replace(/[^a-z0-9]+/gi, "-")}`;
             data-ring={n.ring}
           >
             <g transform={`translate(${n.x} ${n.y})`}>
-              <circle class="wm-hit" r={Math.max(n.r + 10, v.narrow ? 26 : 18)} />
+              <circle class="wm-hit" r={Math.max(n.r + 10, 26)} />
               {n.kind === "thread" && <circle class="wm-halo" r={n.r + 8} />}
               {n.kind === "patent" ? (
                 <path class="wm-dot" d={`M0 ${-n.r}L${n.r} 0L0 ${n.r}L${-n.r} 0Z`} />

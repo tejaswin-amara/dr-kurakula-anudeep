@@ -246,3 +246,29 @@
     }
   }
 }
+
+/* Overflow cue for horizontal scrollers (.table-wrap, .eq-body). The shade sits on the edge that has more to read:
+   two "local" layers in the page colour move with the content and cover the "scroll" shades at either end, so a
+   shade shows only on a side that still has content, and none shows when everything fits. It needs no script.
+   scrollable.ts adds tabindex and role=region only while the content overflows; forced colours drop the shades,
+   so there that same state gets a system-colour double edge instead. */
+@layer components {
+  .table-wrap {
+    --shade: color-mix(in srgb, var(--ink) 24%, transparent);
+    background:
+      linear-gradient(to right, var(--paper) 30%, transparent) left center / 2rem 100% no-repeat
+      local,
+      linear-gradient(to left, var(--paper) 30%, transparent) right center / 2rem 100% no-repeat
+      local,
+      linear-gradient(to right, var(--shade), transparent) left center / 0.9rem 100% no-repeat
+      scroll,
+      linear-gradient(to left, var(--shade), transparent) right center / 0.9rem 100% no-repeat
+      scroll;
+  }
+  @media (forced-colors: active) {
+    .table-wrap[tabindex],
+    .eq-body[tabindex] {
+      border-inline-end: 0.35rem double CanvasText;
+    }
+  }
+}
