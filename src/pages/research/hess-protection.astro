@@ -4,6 +4,7 @@ import Equation from "../../components/Equation.astro";
 import Figure from "../../components/Figure.astro";
 import ValidationPicture, { type ValidationRow } from "../../components/ValidationPicture.astro";
 import results from "../../data/results.json";
+import facts from "../../data/validation-facts.json";
 import CaseStudy from "../../layouts/CaseStudy.astro";
 import { citationParts, sortPublicationsDesc } from "../../lib/bibtex";
 import { chargingChart, efficiencyChart, modeChart } from "../../lib/charts";
@@ -46,6 +47,7 @@ const rf = results.regression.find((r) => r.model.startsWith("Random forest"));
 if (!battery || !supercap || !rf)
   throw new Error("results.json: charging and regression rows are required");
 const NB = "\u00a0";
+const { supercapUndercharged, supercapFinalSoc } = facts.charging;
 
 const stats = [
   { value: `${eff[3].value}%`, label: "Average HIL efficiency", detail: "Fuzzy-RL, Chapter 4" },
@@ -147,7 +149,7 @@ const validationRows: ValidationRow[] = [
         bars: { before: supercap.before, after: supercap.after, max: supercap.before },
       },
     ],
-    note: "Before, the supercapacitor was left 50% undercharged. After, it reaches 99 to 100% state of charge on dSPACE.",
+    note: `Before, the supercapacitor was left ${supercapUndercharged}% undercharged. After, it reaches ${supercapFinalSoc.min} to ${supercapFinalSoc.max}% state of charge on dSPACE.`,
     meaning:
       "Both the battery and the supercapacitor reach full charge much faster, and the supercapacitor is no longer left half charged.",
   },
@@ -276,8 +278,8 @@ const chapters = [
   <section class="chapter" id="ch5">
     <h2><span class="chapter-no">Chapter 5.</span>{" "}Sequential CC-CV charging</h2>
     <p>
-      Charging the battery and supercapacitor in sequence removes back-charging between them and the
-      50% undercharge of the supercapacitor seen in the conventional passive topology. The
+      Charging the battery and supercapacitor in sequence removes back-charging between them and the{" "}
+      {supercapUndercharged}% undercharge of the supercapacitor seen in the conventional passive topology. The
       controller was simulated in MATLAB/Simulink 2023b and validated in real time on a dSPACE RTI
       1202 MicroLabBox; both give the same charging times. The passive baseline comes from
       simulation.

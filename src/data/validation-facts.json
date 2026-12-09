@@ -1,0 +1,8 @@
+{
+  "_source": "Facts quoted in the research case-study prose that results.json and paper-facts.json do not hold. Each is verified against the source named with it. Kept apart from paper-facts.json because the admin validator (scripts/admin/validate.mjs) has a fixed schema for that file; fold this in once the schema allows a charging block.",
+  "charging": {
+    "_source": "Thesis Table 5.1 and Section 5.4.2, as recorded in docs/THESIS_ERRATA.md: supercapacitor 10 s (50% SOC) to 0.15 s (99 to 100% SOC), identical in simulation and on dSPACE.",
+    "supercapUndercharged": 50,
+    "supercapFinalSoc": { "min": 99, "max": 100 }
+  }
+}
