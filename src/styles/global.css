@@ -3451,6 +3451,18 @@ html.lenis body {
 }
 
 /* ----------------------------------------------------------------- print */
+/* Controls that only work with script are not shown without it (a dead button misleads keyboard and
+   screen-reader users). The papers, DOIs and the e-mail address stay as plain content. */
+@layer components {
+  @media (scripting: none) {
+    .filter-bar,
+    .copy-bibtex-btn,
+    #copy-email {
+      display: none;
+    }
+  }
+}
+
 @layer print {
   @media print {
     :root {
