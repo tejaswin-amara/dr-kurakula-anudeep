@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import worker from "../cloudflare/worker.mjs";
 
-// ADR 0013: Cloudflare is a development mirror. Vercel is the only production host and canonical origin.
+// ADR 0013 and ADR 0014: Cloudflare is a noindex development mirror. The production host is a recorded
+// choice (ADR 0014); the canonical origin is `site` in astro.config.mjs, and the mirror never claims it.
 
 const strip = (jsonc: string) => jsonc.replace(/^\s*\/\/.*$/gm, "");
 const config = JSON.parse(strip(readFileSync("wrangler.jsonc", "utf8")));
@@ -71,8 +72,41 @@ describe("cloudflare/worker.mjs", () => {
       expect((await get(path)).status, path).toBe(404);
     }
   });
-  it("keeps the Vercel origin as the only canonical in the built pages", () => {
-    const astro = readFileSync("astro.config.mjs", "utf8");
-    expect(astro).toContain("https://dr-kurakula-anudeep.vercel.app");
+  it("never names an origin of its own, so pages keep the canonical link built from `site`", () => {
+    const src = readFileSync("cloudflare/worker.mjs", "utf8").replace(/^\s*\/\/.*$/gm, "");
+    expect(src).not.toMatch(/https?:\/\//);
+    expect(readFileSync("astro.config.mjs", "utf8")).toMatch(/site:\s*"https:\/\/[^"/]+"/);
+  });
+  it("keeps the mirror's header map in step with the production headers in vercel.json", async () => {
+    const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
+    const prod: Record<string, string> = Object.fromEntries(
+      vercel.headers
+        .find((r: { source: string }) => r.source === "/(.*)")
+        .headers.map((h: { key: string; value: string }) => [h.key, h.value]),
+    );
+    const res = await get("/");
+    const sent = new Map([...res.headers.entries()].map(([k, v]) => [k.toLowerCase(), v]));
+    // Intentional differences, each with its reason. Any other difference is drift and fails.
+    // - X-Robots-Tag: mirror only; keeps the mirror out of search.
+    // - Content-Security-Policy header: production only; the mirror relies on the per-page meta CSP (ADR 0014).
+    // - Strict-Transport-Security `preload`: production only; the mirror's host suffix is shared and must
+    //   not be submitted to a browser preload list.
+    const mirrorOnly = ["x-robots-tag"];
+    const prodOnly = ["content-security-policy"];
+    for (const [key, value] of Object.entries(prod)) {
+      const k = key.toLowerCase();
+      if (prodOnly.includes(k)) {
+        expect(sent.has(k), key).toBe(false);
+      } else if (k === "strict-transport-security") {
+        expect(value).toMatch(/; preload$/);
+        expect(sent.get(k), key).toBe(value.replace(/; preload$/, ""));
+      } else expect(sent.get(k), key).toBe(value);
+    }
+    const prodKeys = Object.keys(prod).map((k) => k.toLowerCase());
+    const extra = [...sent.keys()].filter(
+      (k) => !prodKeys.includes(k) && !mirrorOnly.includes(k) && k !== "content-type",
+    );
+    expect(extra).toEqual([]);
+    expect(sent.get("x-robots-tag")).toContain("noindex");
   });
 });

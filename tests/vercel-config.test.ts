@@ -1,5 +1,5 @@
-// vercel.json (ADR 0007): build shape, rewrites, redirects, headers, function limits and "production
-// deploys only from CI". Vercel is the only host, so the Cloudflare files must be gone.
+// vercel.json (ADR 0007, ADR 0014): build shape, rewrites, redirects, headers, function limits and "production
+// deploys only from CI". Vercel is the production host by recorded choice, not by rule; the Cloudflare files are a mirror.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -54,6 +54,18 @@ describe("functions, rewrites and redirects", () => {
     for (const r of config.redirects) {
       const page = `src/pages${r.destination}.astro`;
       expect(existsSync(page), `${r.source} -> ${page}`).toBe(true);
+    }
+  });
+  it("writes every redirect as a well-formed permanent rule that cannot loop or shadow a page", () => {
+    const sources = config.redirects.map((r: { source: string }) => r.source);
+    expect(new Set(sources).size).toBe(sources.length);
+    for (const r of config.redirects) {
+      expect([301, 308], r.source).toContain(r.statusCode);
+      expect(r.source, "source is a root-relative path").toMatch(/^\/[\w-]+(\/[\w-]+)*$/);
+      expect(r.destination, "destination is a root-relative path").toMatch(/^\/[\w-]+(\/[\w-]+)*$/);
+      expect(r.destination).not.toBe(r.source);
+      expect(sources, `${r.source} chains into another redirect`).not.toContain(r.destination);
+      expect(existsSync(`src/pages${r.source}.astro`), `${r.source} is also a page`).toBe(false);
     }
   });
 });
@@ -111,7 +123,7 @@ describe("deploys come from CI only", () => {
   });
 });
 
-describe("Cloudflare is only a development mirror (ADR 0013)", () => {
+describe("Cloudflare is a development mirror, not a second production (ADR 0013, ADR 0014)", () => {
   it("has none of the old production Worker pieces", () => {
     for (const f of ["worker", "public/_headers", "public/_redirects", "scripts/csp-headers.mjs"])
       expect(existsSync(f), f).toBe(false);
