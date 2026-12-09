@@ -4,7 +4,7 @@ Status: evidence collected 6 Dec 2026 for the master remediation mission. **No h
 
 ## Intended host (from the repository)
 
-[ADR 0007](adr/0007-hosting-on-vercel-only.md) (owner decision, 6 Dec 2026) makes Vercel the only host and `https://dr-kurakula-anudeep.vercel.app` the only canonical origin. `astro.config.mjs` (`site`), `vercel.json` and `tests/audit.test.ts` all agree with it. The owner-supplied `workers.dev` address in the mission prompt predates that ADR and is not evidence of a migration back.
+[ADR 0007](adr/0007-hosting-on-vercel-only.md) (owner decision, 6 Dec 2026) made Vercel the host and `https://dr-kurakula-anudeep.vercel.app` the canonical origin. The owner later withdrew the "only" ([ADR 0014](adr/0014-hosting-decision-after-vercel-only-withdrawn.md)): that choice stands on evidence, not as a rule, and this page is the 6 Dec 2026 snapshot. `astro.config.mjs` (`site`), `vercel.json` and `tests/audit.test.ts` all agree with it. The owner-supplied `workers.dev` address in the mission prompt predates that ADR and is not evidence of a migration back.
 
 ## What is live (read-only probes, 6 Dec 2026)
 
@@ -56,7 +56,7 @@ Pick one; the repository already implements option A.
 
 ## What was verified in the repository
 
-- `astro.config.mjs` `site` is `https://dr-kurakula-anudeep.vercel.app`; `tests/audit.test.ts` rejects a `workers.dev` address in source.
+- `astro.config.mjs` `site` is `https://dr-kurakula-anudeep.vercel.app`; `tests/audit.test.ts` rejects any mirror or other deployment host as a site address outside documents that describe the mirror.
 - `vercel.json` defines the security headers, `trailingSlash: false`, three 301 redirects and turns off Vercel's own production deploy from Git.
 - `dist/` built from `main` has canonical, `og:url`, sitemap and `og:image` on the `vercel.app` origin, with a 1200 by 630 image.
 

@@ -2,7 +2,7 @@
 
 - **Project:** Dr. Kurakula Anudeep — Academic & Research Portfolio
 - **Linear Project:** `P-CAM-4` (`CAM-44`–`CAM-49`)
-- **Live Edge Deployment:** https://dr-kurakula-anudeep.vercel.app (Vercel only, ADR 0007)
+- **Live Edge Deployment:** https://dr-kurakula-anudeep.vercel.app (Vercel production, ADR 0014)
 
 ## Completed Gates & Verified Metadata
 

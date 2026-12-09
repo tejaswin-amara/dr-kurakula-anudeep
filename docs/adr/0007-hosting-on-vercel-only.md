@@ -1,8 +1,8 @@
-# ADR 0007: Hosting on Vercel only
+# ADR 0007: Hosting on Vercel (the "only" is withdrawn)
 
-- **Status:** Accepted (owner decision, 6 Dec 2026); code and configuration landed, first production deploy pending the owner steps in `docs/LAUNCH_CHECKLIST.md`
+- **Status:** Accepted, with its "only" restriction withdrawn by the owner (9 Dec 2026, see ADR 0014): Vercel is the production host as a deliberate choice recorded in [ADR 0014](0014-hosting-decision-after-vercel-only-withdrawn.md), not as a rule. Code and configuration landed; first production deploy pending the owner steps in `docs/LAUNCH_CHECKLIST.md`
 - **Date:** 2026-12-06
-- **Amended by:** [ADR 0013](0013-cloudflare-development-mirror.md) (Cloudflare kept as a development mirror; Vercel stays the only production host); [ADR 0014](0014-hosting-decision-after-vercel-only-withdrawn.md) (the owner withdrew the "only" restriction; Vercel stays production on evidence)
+- **Amended by:** [ADR 0013](0013-cloudflare-development-mirror.md) (Cloudflare kept as a development mirror; Vercel stays the production host); [ADR 0014](0014-hosting-decision-after-vercel-only-withdrawn.md) (the owner withdrew the "only" restriction; Vercel stays production on evidence)
 - **Supersedes:** [ADR 0002](0002-cloudflare-workers-static-assets.md) (Cloudflare Workers Static Assets)
 
 ## Context
@@ -11,7 +11,7 @@ The site was hosted on Cloudflare Workers Static Assets, with the admin as a Wor
 
 ## Decision
 
-- Vercel Hobby, one project, canonical origin `https://dr-kurakula-anudeep.vercel.app` (`site` in `astro.config.mjs` is the single source; `tests/audit.test.ts` rejects any other host).
+- Vercel Hobby, one project, canonical origin `https://dr-kurakula-anudeep.vercel.app` (`site` in `astro.config.mjs` is the single source; `tests/audit.test.ts` follows it and rejects any other deployment host outside the documents that describe the mirror).
 - No Astro adapter. Astro writes static `dist/`. The only server code is the admin, as Vercel Functions: `api/admin/[...path].ts` (`/api/admin/*`) and `api/admin/ui.ts` (`/admin`, through a `vercel.json` rewrite). Logic lives in `server/` (`handler.ts`, `auth.ts`, `github.ts`, `http.ts`, `ratelimit.ts`) and in the existing `scripts/admin/` (policy, validation, formatting), which the local dashboard shares.
 - **Headers.** The hash-based script and style CSP stays in each page's `<meta>` tag (Astro `security.csp`). Vercel ignores `_headers`, so `vercel.json` sends the other security headers, including a header CSP with every directive of the old `_headers` CSP except the script and style ones (`img-src`, `font-src`, `connect-src`, `object-src`, `frame-ancestors`, `base-uri`, `form-action`, `upgrade-insecure-requests`). There is no `default-src` in the header on purpose: it would also cover scripts and styles and block the hashed inline ones, which the meta tag allows. Browsers apply both policies, so the result matches the old header CSP, apart from the `default-src` fallback for resource types the site does not use (media, frames, workers, manifests). `/_astro/*` is immutable-cached for a year; `/admin`, `/_admin/*` and `/api/*` are `no-store` and `noindex`. `scripts/csp-headers.mjs` (which wrote hashes into `dist/_headers`) is removed.
 - **URLs.** `cleanUrls: true`, `trailingSlash: false` (matches the old `drop-trailing-slash`). The three redirects keep their 301s: `/mentorship` and `/group` to `/teaching`, `/experience` to `/about`.

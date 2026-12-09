@@ -43,4 +43,5 @@ These are recorded so a later move is not a surprise:
 
 - Production stays blocked on the owner's Vercel steps; nothing in this pass changes the live site.
 - ADR 0007 gains an "Amended by" line; its Decision still holds.
-- Tests that assert the Vercel-only deployment (`tests/audit.test.ts`) stay valid, because the host did not change.
+- `tests/audit.test.ts` no longer asserts a `vercel.app` host. It reads `site` from `astro.config.mjs` and checks that the canonical link, `og:url`, sitemap, JSON-LD, `robots.txt`, `security.txt` and `llms.txt` agree with it, and that no other deployment host (mirror, preview, platform default) is named outside documents that describe the mirror. A later move changes `site` and the files that quote it, and no test.
+- The deploy-credential tests stay provider specific on purpose: they cover the `deploy-vercel` job, and assert there is no Cloudflare credential or deploy step in `ci.yml` while that is true.
