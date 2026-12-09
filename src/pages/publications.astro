@@ -5,6 +5,7 @@ import RefList from "../components/RefList.astro";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { sortPublicationsDesc } from "../lib/bibtex";
+import { publicationsReconciliation } from "../lib/facts";
 import { patentsLd, publicationsLd, thesisLd } from "../lib/jsonld";
 import { listedPublications } from "../lib/publications";
 
@@ -54,6 +55,7 @@ const jsonLd = [publicationsLd(publications), patentsLd(patents), thesisLd(profi
       <section class="node" id="papers" aria-labelledby="papers-heading">
         <span class="node-mark" aria-hidden="true"></span>
         <div class="section-head"><h2 id="papers-heading">Journal and conference papers ({publications.length})</h2></div>
+        <p class="meta" id="pub-reconcile">{publicationsReconciliation()}</p>
         <section class="filter-bar no-print" aria-label="Filter publications">
           <div class="seg">
             <button type="button" class="btn filter-btn" data-filter="all" aria-pressed="true">All ({publications.length})</button>
