@@ -1,0 +1,35 @@
+{
+  "_note": "SHA-256 of normalised titles (lower case, letters and digits only, single spaces) of papers whose co-authors have not agreed to disclosure. Titles are deliberately not stored. A hash of a long title is not reversible in practice, but anyone who guesses a title can confirm it. See docs/CONSENT_REMOVAL.md.",
+  "withheld": [
+    {
+      "words": 8,
+      "sha256": "ba7d31bfa9c70beae118c82c1b4d28a0be88c70c8474173740791576e4f79dc5"
+    },
+    {
+      "words": 14,
+      "sha256": "e1ec346c263c92d0dee222eb6e77b9203b4c38d6346ca0537770aec63dfffb32"
+    },
+    {
+      "words": 18,
+      "sha256": "d546874cb9f4410f82a86c8cd712f1871787ebce41a4abbb5f90805753f8f531"
+    },
+    {
+      "words": 15,
+      "sha256": "fb5de95b7a92ace466a8992c2bfb56d42b84535de236033684cd2a4b86da1892"
+    }
+  ],
+  "withheldTokens": [
+    "08346adf1ff67f4f9971667c80c4a0e02948549e49815e01b3a878d46554840e",
+    "480e4f1d08e9079c05c0b2eeb1fb269cf2164678979891f0780ee9dd33f190e8",
+    "82b35a307caf775e3b69ba2dbdca328b405598dd756b04f1cf3ed21a5e9ba201",
+    "97b5937ed2450f32e0efc3e4e822799c1d9fe15ab11e82fb97e6b3f4eb25ef2c",
+    "ab68a90a6d235c5f8f4f5e1ce9a586609c211333e4997f5ac633e9dbbca8cc39",
+    "b955e6cd0808744cf5cba260906e156ab4c43076b4c933dea0a1df1baae2a4bb",
+    "bf816809a4d8aa98ed09fe848bc31b08313b0ea7e19792dcfbc96bc7c9d11c34",
+    "bfa1102f63afcdbcd5fd7aca6fc936f9fe587c6cf80d90b87f147f467c77f908",
+    "cace1e5f6504e10abf9d279b4c13cb64302dc9fee6ca2113e117bd16f4129067",
+    "e34d1c9011e06204d0540f17e6370d18d2163d69944a3b43b5c92d68d89096fe",
+    "e58ac0d02d2cecdc7400268e09b7e314d69874a79245a592d0b21a327f93c5bf"
+  ],
+  "_tokenNote": "SHA-256 of single distinctive words (7+ letters) from the withheld titles that appear nowhere else in the tracked tree. A match means a title word was reintroduced, even if the title was reworded. Words are not stored."
+}

@@ -389,3 +389,18 @@ Computed with `grep` over the tables above.
 | Total          | 98   |
 
 Rows marked [checked] by npm metadata: 24 of 98.
+
+## Post-PR #83 evidence update (9 Dec 2026)
+
+Repositories that influenced decisions in the follow-up and the evidence behind them:
+
+| Repository                                                                                     | Outcome              | Evidence now                                                                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| microsoft/playwright                                                                           | Adopt (already used) | Context7 `/microsoft/playwright` read for projects, per-project `grep`, tags, retries and trace; installed version 1.65.2 from `package-lock.json`. Firefox, WebKit and mobile WebKit smoke suite run for real. Official docs: test-projects and browsers pages. |
+| dequelabs/axe-core                                                                             | Adopt (already used) | Runs in the Chromium suite and the cross-browser smoke suite; 0 violations on 12 routes in both themes.                                                                                                                                                          |
+| withastro/astro                                                                                | Adopt (already used) | Context7 `/withastro/docs` read for `site` and `security.csp` (no v7 tree; current docs served).                                                                                                                                                                 |
+| webpro-nl/knip                                                                                 | Adopt (already used) | Run on the final tree.                                                                                                                                                                                                                                           |
+| fontsource/fontsource                                                                          | Adopt (already used) | Font files and preload decision measured (`docs/FONT_LOADING.md`).                                                                                                                                                                                               |
+| thedaviddias/Front-End-Checklist, ChromeDevTools/chrome-devtools-mcp, microsoft/playwright-mcp | Adapt                | Not installed; used as checklist and agent-side tools only.                                                                                                                                                                                                      |
+
+No dependency was added, so no adoption gate was triggered. All other rows keep their earlier evidence level; rows marked `[from index description]` remain unverified.

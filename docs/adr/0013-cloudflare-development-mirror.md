@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (owner decision, 7 Dec 2026)
 - **Date:** 2026-12-07
-- **Amends:** [ADR 0007](0007-hosting-on-vercel-only.md) (Vercel only). Vercel remains the only production host and the only canonical origin.
+- **Amends:** [ADR 0007](0007-hosting-on-vercel-only.md). Vercel remains the production host and the canonical origin; since 9 Dec 2026 that is a choice recorded in [ADR 0014](0014-hosting-decision-after-vercel-only-withdrawn.md), not a "only" rule.
 
 ## Context
 

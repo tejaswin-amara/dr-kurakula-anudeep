@@ -162,57 +162,177 @@ describe("deploy credentials are scoped to the deploy steps", () => {
       /VERCEL_(TOKEN|ORG_ID|PROJECT_ID)/,
     );
   });
-  it("never prints a secret and leaves no Cloudflare deploy behind", () => {
+  it("never prints a secret", () => {
     expect(ci).not.toMatch(/echo[^\n]*secrets\./);
+    expect(ci).not.toMatch(/(?:cat|printenv|env)\b[^\n]*(?:TOKEN|SECRET|PASSWORD)/i);
+    // Outside the deploy job only the automatic GITHUB_TOKEN may appear.
+    const before = ci.slice(0, start);
+    const names = [...before.matchAll(/secrets\.(\w+)/g)].map((m) => m[1]);
+    expect(names.filter((n) => n !== "GITHUB_TOKEN")).toEqual([]);
+  });
+  it("has no Cloudflare credentials or deploy step in ci.yml (reason: ADR 0013 and 0014 deploy the mirror from Cloudflare Workers Builds, not from GitHub Actions)", () => {
+    // Revisit this assertion, and scope any new credentials to their own deploy steps as above, if the
+    // owner decides to deploy a Cloudflare host from CI.
     expect(ci).not.toMatch(/wrangler|CLOUDFLARE_|CF_CI_DEPLOY/i);
     expect(ci).not.toMatch(/\n {2}deploy:/);
   });
 });
 
-describe("canonical deployment URL (Vercel only, ADR 0007)", () => {
-  const site = /site:\s*"([^"]+)"/.exec(read("astro.config.mjs"))?.[1] ?? "";
+// Provider-neutral canonical origin (ADR 0014). The production host is a recorded choice, not a rule: the one
+// place that names it is `site` in astro.config.mjs, and every test below follows that value. Moving to another
+// host or a custom domain means editing `site` (and the files that quote it); no test needs rewriting.
+// Astro docs (Context7, /withastro/docs, `site`): "Your final, deployed URL. Astro uses this full URL to
+// generate your sitemap and canonical URLs in your final build." The docs index has no v7 tree, so the
+// current docs were used.
+const siteOrigin = /site:\s*"([^"]+)"/.exec(read("astro.config.mjs"))?.[1] ?? "";
+// Deployment-specific hosts: a mirror, a preview or a platform default.
+const platformHost =
+  /(?:[a-z0-9-]+\.)+(?:workers\.dev|pages\.dev|vercel\.app|netlify\.app|github\.io)\b/gi;
+
+describe("canonical origin (provider-neutral, ADR 0014)", () => {
+  const origin = new URL(siteOrigin).origin;
+  const host = new URL(siteOrigin).host;
+  // A per-deployment or per-branch address can never be the production origin.
+  const previewHost =
+    /(?:-git-[a-z0-9-]+|-[a-z0-9]{9}-[a-z0-9-]+)\.vercel\.app$|^[a-f0-9]{8}\.[a-z0-9-]+\.pages\.dev$|--[a-z0-9-]+\.netlify\.app$|\.workers\.dev$/i; // workers.dev is the development mirror
+  // Documents that explicitly describe the mirror, the old host or a hosting probe may name other hosts.
+  const describesMirror = (f: string) =>
+    f.startsWith("docs/adr/") ||
+    ["docs/HOSTING_RECONCILIATION.md", "docs/SEO_AUDIT.md", "docs/LAUNCH_CHECKLIST.md"].includes(f);
   const files = [
     "README.md",
     "SECURITY.md",
     "astro.config.mjs",
     "vercel.json",
-    ...["docs", "src", "public", "scripts", "api", "server", ".github"].flatMap(walk),
-  ].filter((f) => /\.(md|mjs|ts|tsx|astro|json|txt|yml|css|js)$/.test(f));
+    "wrangler.jsonc",
+    ...["docs", "src", "public", "scripts", "api", "server", "cloudflare", ".github"].flatMap(walk),
+  ].filter((f) => /\.(md|mjs|ts|tsx|astro|json|jsonc|txt|yml|css|js)$/.test(f));
 
-  it("reads the site from astro.config.mjs and it is the one vercel.app origin", () => {
-    expect(site).toMatch(/^https:\/\/[\w-]+\.vercel\.app$/);
+  it("sets `site` to one explicit https origin with no path, query or credentials", () => {
+    const u = new URL(siteOrigin);
+    expect(u.protocol).toBe("https:");
+    expect(siteOrigin, "no trailing slash, path, query or fragment").toBe(u.origin);
+    expect(u.username + u.password).toBe("");
+    expect(u.port).toBe("");
+    expect(u.hostname).toContain(".");
+    expect(u.hostname).not.toMatch(/^(localhost|127\.|\[|example\.)/);
+    expect(u.hostname, "a preview or branch address cannot be production").not.toMatch(previewHost);
   });
-  it("uses no other vercel.app host anywhere (README, docs, source, scripts, CI)", () => {
-    const host = new URL(site).host;
-    const stray = files.flatMap((f) =>
-      (read(f).match(/[\w-]+\.vercel\.app/gi) ?? [])
-        .filter((h) => h.toLowerCase() !== host)
-        .map((h) => `${f}: ${h}`),
+  it("is quoted by the files that must repeat it (robots.txt, security.txt, README, SECURITY.md)", () => {
+    expect(read("public/robots.txt")).toContain(`Sitemap: ${origin}/sitemap.xml`);
+    expect(read("public/.well-known/security.txt")).toContain(
+      `Canonical: ${origin}/.well-known/security.txt`,
     );
+    for (const f of ["README.md", "SECURITY.md"]) expect(read(f), f).toContain(origin);
+  });
+  it("is the only deployment host named outside documents that describe the mirror", () => {
+    const stray = files
+      .filter((f) => !describesMirror(f))
+      .flatMap((f) =>
+        (read(f).match(platformHost) ?? [])
+          .filter((h) => h.toLowerCase() !== host.toLowerCase())
+          .map((h) => `${f}: ${h}`),
+      );
     expect(stray).toEqual([]);
   });
-  it("has no workers.dev address left", () => {
-    const left = files.filter((f) => /https?:\/\/[\w.-]*workers\.dev/i.test(read(f)));
-    expect(left).toEqual([]);
+  it("builds every address from Astro's `site`, not from a literal host", () => {
+    const allowed = /schema\.org|w3\.org|sitemaps\.org|orcid\.org|doi\.org|example\.com/;
+    for (const f of [
+      "src/layouts/BaseLayout.astro",
+      "src/pages/sitemap.xml.ts",
+      "src/pages/llms.txt.ts",
+    ]) {
+      const bad = (read(f).match(/https?:\/\/[\w.-]+\.[a-z]{2,}/gi) ?? []).filter(
+        (u) => !allowed.test(u),
+      );
+      expect(bad, f).toEqual([]);
+    }
+    expect(read("src/layouts/BaseLayout.astro")).toContain("Astro.site");
   });
-  it("points robots.txt, security.txt and the README at that origin", () => {
-    expect(read("public/robots.txt")).toContain(`Sitemap: ${site}/sitemap.xml`);
-    expect(read("public/.well-known/security.txt")).toContain(
-      `Canonical: ${site}/.well-known/security.txt`,
-    );
-    for (const f of ["README.md", "SECURITY.md"]) expect(read(f), f).toContain(site);
+  it("builds the sitemap on the configured origin, without the redirect sources", async () => {
+    const { GET } = await import("../src/pages/sitemap.xml");
+    const xml = await (await GET({ site: new URL(siteOrigin) } as never)).text();
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(locs.length).toBeGreaterThan(3);
+    for (const loc of locs)
+      expect(loc === `${origin}/` || loc.startsWith(`${origin}/`), loc).toBe(true);
+    for (const r of JSON.parse(read("vercel.json")).redirects)
+      expect(locs, r.source).not.toContain(`${origin}${r.source}`);
   });
-  it("configures vercel.json for dist and noindex admin headers", () => {
+  it("keeps the vercel.json admin and API paths noindex and uncached", () => {
     const v = JSON.parse(read("vercel.json"));
     expect(v.outputDirectory).toBe("dist");
-    for (const source of ["/admin(.*)", "/_admin/(.*)"]) {
+    for (const source of ["/admin(.*)", "/_admin/(.*)", "/api/(.*)"]) {
       const h = v.headers.find((x: { source: string }) => x.source === source)?.headers ?? [];
       const get = (k: string) => h.find((x: { key: string }) => x.key === k)?.value;
-      expect(get("X-Robots-Tag")).toContain("noindex");
-      expect(get("Cache-Control")).toBe("no-store");
+      expect(get("X-Robots-Tag"), source).toContain("noindex");
+      expect(get("Cache-Control"), source).toBe("no-store");
     }
   });
 });
+
+// Built output. `dist/` exists after `npm run build`; CI runs `npm test` before the build, so this block
+// reports itself as skipped there and tests/meta.spec.ts (run after the build) covers the same facts.
+describe.skipIf(!existsSync(join(root, "dist")))(
+  "canonical origin in the built site (needs `npm run build` first)",
+  () => {
+    const origin = new URL(siteOrigin).origin;
+    const host = new URL(siteOrigin).host;
+    const dist = existsSync(join(root, "dist")) ? walk("dist") : [];
+    const html = dist.filter((f) => f.endsWith(".html"));
+    const text = dist.filter((f) => /\.(html|xml|txt|json|webmanifest)$/.test(f));
+    const all = (src: string, re: RegExp) => [...src.matchAll(re)].map((m) => m[1]);
+    const onOrigin = (u: string) => u === origin || u.startsWith(`${origin}/`);
+
+    it("has pages, and every canonical link and og:url is on the origin", () => {
+      expect(html.length).toBeGreaterThan(3);
+      for (const f of html) {
+        const src = read(f);
+        if (/<meta name="robots" content="noindex"/.test(src)) continue;
+        const canon = all(src, /<link rel="canonical" href="([^"]+)"/g);
+        const og = all(src, /<meta property="og:url" content="([^"]+)"/g);
+        expect(canon.length, `${f} canonical`).toBe(1);
+        expect(og, `${f} og:url`).toEqual(canon);
+        expect(onOrigin(canon[0]), `${f}: ${canon[0]}`).toBe(true);
+      }
+    });
+    it("has JSON-LD @id and url values and og:image on the origin", () => {
+      const external =
+        /^https?:\/\/(www\.)?(orcid\.org|doi\.org|scholar\.google|linkedin\.com|github\.com)/;
+      for (const f of html) {
+        const src = read(f);
+        for (const block of all(
+          src,
+          /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g,
+        ))
+          for (const u of all(block, /"(?:@id|url|item)"\s*:\s*"(https?:[^"]+)"/g))
+            if (!external.test(u)) expect(new URL(u).host, `${f}: ${u}`).toBe(host);
+        for (const u of all(src, /<meta property="og:image" content="([^"]+)"/g))
+          expect(new URL(u).host, `${f} og:image`).toBe(host);
+      }
+    });
+    it("has sitemap, robots.txt, security.txt and llms.txt on the origin", () => {
+      const locs = all(read("dist/sitemap.xml"), /<loc>([^<]+)<\/loc>/g);
+      expect(locs.length).toBeGreaterThan(3);
+      for (const l of locs) expect(onOrigin(l), l).toBe(true);
+      expect(read("dist/robots.txt")).toContain(`Sitemap: ${origin}/sitemap.xml`);
+      expect(read("dist/.well-known/security.txt")).toContain(
+        `Canonical: ${origin}/.well-known/security.txt`,
+      );
+      const llms = all(read("dist/llms.txt"), /\]\((https?:[^)]+)\)/g);
+      expect(llms.length).toBeGreaterThan(3);
+      for (const u of llms) expect(onOrigin(u), u).toBe(true);
+    });
+    it("never names a mirror, preview or other deployment host in built files", () => {
+      const stray = text.flatMap((f) =>
+        (read(f).match(platformHost) ?? [])
+          .filter((h) => h.toLowerCase() !== host.toLowerCase())
+          .map((h) => `${f}: ${h}`),
+      );
+      expect(stray).toEqual([]);
+    });
+  },
+);
 
 // docs/ANTI_SLOP_PLAN.md W1: running copy is written for readers. Template punctuation and filler that the
 // anti-slop sources agree on (an em dash as casual punctuation, "learn more", "leverage") stays out of the

@@ -1,6 +1,6 @@
-# Launch checklist: Vercel only
+# Launch checklist: Vercel production
 
-Hosting decision: [ADR 0007](adr/0007-hosting-on-vercel-only.md). Production origin: `https://dr-kurakula-anudeep.vercel.app`. Items marked **owner** need the author's Vercel, Upstash, GitHub or Cloudflare accounts. Nothing here asks for a secret to be pasted into a chat, an issue or a pull request; every secret goes into the Vercel or GitHub settings page named below.
+Hosting decision: [ADR 0014](adr/0014-hosting-decision-after-vercel-only-withdrawn.md) (Vercel as production on evidence; the "only" of [ADR 0007](adr/0007-hosting-on-vercel-only.md) is withdrawn). Production origin: `https://dr-kurakula-anudeep.vercel.app`. Items marked **owner** need the author's Vercel, Upstash, GitHub or Cloudflare accounts. Nothing here asks for a secret to be pasted into a chat, an issue or a pull request; every secret goes into the Vercel or GitHub settings page named below.
 
 ## Automated (CI and local)
 
@@ -57,7 +57,7 @@ Settings > Environment Variables; for each, tick **Production only** (untick Pre
 - [ ] Sign in, change nothing, sign out. Then make one trivial data edit (for example reorder nothing and save) only if you want to confirm that a save commits to `main` and that CI deploys it.
 - [ ] Open a pull request preview: its `/admin` page says "Admin is not set up" (503), and its `/api/admin/login` answers 503.
 - [ ] If `/api/admin/*` answers 500 and the function log says `ERR_MODULE_NOT_FOUND` or "unknown file extension": switch the `.ts` import specifiers in `api/` and `server/` to `.js` (README, "Known fallback").
-- [ ] Open `https://dr-kurakula-anudeep.vercel.app/sitemap.xml`, `/robots.txt` and `/.well-known/security.txt`; all use the `vercel.app` origin.
+- [ ] Open `https://dr-kurakula-anudeep.vercel.app/sitemap.xml`, `/robots.txt` and `/.well-known/security.txt`; all use the origin set as `site` in `astro.config.mjs`.
 
 ## Front-end checklist (pre-launch audit)
 

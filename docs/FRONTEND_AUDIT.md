@@ -47,3 +47,31 @@ Overall: no critical or high defects. The site follows `DESIGN.md` closely. Ever
 ## Not covered
 
 Hover and disabled-state contrast on tiles; real screen-reader output; Firefox and WebKit (only Chromium ran); the CV PDF itself (built only in CI); the live Vercel admin (404); several screenshots were measured but not viewed (the agents say which).
+
+## Follow-up status (post-PR #83, 9 Dec 2026)
+
+Branch `hardening/post-pr83-followup`. Items marked open or owner decision in the table above were taken as follows; the table itself is kept as the 9 Dec baseline.
+
+| ID                                | Status                                    | Note                                                                                                                                                                                                                                                               |
+| --------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| P7-1 font preloads                | **Fixed**                                 | Controlled re-measurement (6 configurations, 5 runs, 3 routes): preload only Fraunces. See `docs/FONT_LOADING.md`.                                                                                                                                                 |
+| S7 / A5-03 consent-pending titles | **Fixed in the tree**                     | Titles removed from tracked files; guard tests hash-only. Git history up to 586f50d still holds them: owner decision, `docs/CONSENT_REMOVAL.md`.                                                                                                                   |
+| A5-02 counts                      | **Fixed**                                 | One typed source, `paperCounts` in `src/lib/facts.ts`; `/publications` explains how its 9 relate to the home total of 15. The 6 accepted and the 18 submitted remain author-declared, unverified.                                                                  |
+| A4-02 research numbers            | **Traced, partly blocked**                | `docs/RESEARCH_TRACEABILITY.md`: the thesis file is not in the repository, so thesis-only values stay unverified (author decision). New test stops new unsourced numbers. A source contradiction (eight vs ten regression models, DRDO-CARS) is an owner decision. |
+| U1 page heads                     | **Resolved by contract amendment**        | `DESIGN.md` now lists the text-only heads and why; a test keeps the list true. Add a symbol only if the owner wants one.                                                                                                                                           |
+| U2 header at 768                  | **Fixed**                                 | 28.6 px gap, one row.                                                                                                                                                                                                                                              |
+| U4, U5, H3-01                     | **Fixed**                                 | Contact buttons, en-dash title, hero name wrap.                                                                                                                                                                                                                    |
+| H3-03 nav gutter at 320           | **Not changed**                           | One row at 14 px needs the 16 px gutter; the only fix is a taller two-row header at 320 to 359 px. Owner decision.                                                                                                                                                 |
+| A6-01 touch targets               | **Fixed at 720-1024 px**                  | Hit radius 26 units; at least 44 px at 720, 820, 1024. At 1280 px touch it is 35-39 px (not covered).                                                                                                                                                              |
+| A6-02 failed tap                  | **Refuted as a logic bug**                | Sub-pixel rim artefact at exactly 100 percent of the radius; 0 failures at 97 percent.                                                                                                                                                                             |
+| A4-03 table cue                   | **Fixed**                                 | Scroll shading on `.table-wrap`, forced-colours border.                                                                                                                                                                                                            |
+| S1 stale Vercel                   | **Owner action**                          | Unchanged: first deploy.                                                                                                                                                                                                                                           |
+| Cross-browser gap                 | **Closed locally, to be confirmed in CI** | Firefox, WebKit and mobile WebKit smoke suite, 87 tests, run for real here.                                                                                                                                                                                        |
+
+### New findings from the independent review
+
+- "Scopus indexed" was printed next to the 6 unlisted accepted papers: removed; the tile now says "as declared by the author".
+- The hash guard caught only whole titles; it now also catches 11 distinctive title words.
+- `workers.dev` was not rejected as a production origin by the test; it is now.
+- Cross-browser axe asserts no violations but not that rules ran; open (low).
+- The wide-map hit circles leave about 4 units of spacing margin; the touch specs guard behaviour, a pure geometry test is open (low).

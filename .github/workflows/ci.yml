@@ -73,6 +73,10 @@ jobs:
       - name: Build static bundle
         run: npm run build
 
+      # The canonical-origin checks on the built pages skip when dist/ is absent, so they run again here.
+      - name: Check built pages against the configured origin
+        run: npx vitest run tests/audit.test.ts
+
       # Vercel's build image has no Chromium libraries, so the PDF is made here (and in the deploy job) only.
       - name: Generate CV PDF
         run: npm run build:pdf

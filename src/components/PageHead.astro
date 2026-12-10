@@ -16,13 +16,15 @@ interface Props {
 }
 const { kicker, title, class: className, titleClass, titleId, noTranslate = false } = Astro.props;
 const hasFig = Astro.slots.has("fig");
+// An en-dashed compound ("battery–supercapacitor") must not break at the dash: wrap it so it moves as one word.
+const titleParts = title.split(/(\S+–\S+)/);
 ---
 
 <header class:list={["scope-panel page-head", className]}>
   <div class:list={["wrap", hasFig && "head-split"]}>
     <div class="head-text">
       <p class="kicker">{kicker}</p>
-      <h1 id={titleId} class={titleClass} translate={noTranslate ? "no" : undefined}>{title}</h1>
+      <h1 id={titleId} class={titleClass} translate={noTranslate ? "no" : undefined}>{titleParts.map((part) => (part.includes("–") ? <span class="nobr">{part}</span> : part))}</h1>
       <slot />
     </div>
     <slot name="fig" />
