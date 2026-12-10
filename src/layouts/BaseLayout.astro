@@ -2,6 +2,7 @@
 import "../styles/fonts.css";
 import "../styles/global.css";
 import "../styles/placement.css";
+import textUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import SchematicSymbol from "../components/SchematicSymbol.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import profile from "../data/profile.json";
@@ -72,8 +73,9 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
     <meta name="theme-color" content="#0e1617" media="(prefers-color-scheme: dark)" data-scheme="dark" />
     <!-- Before first paint: mark the page as scripted and apply a stored theme. Its hash is added to the CSP above. -->
     <script is:inline set:html={themeInitScript} />
-    {/* Only the display font is preloaded: measured in docs/FONT_LOADING.md. Preloading Geist as well delayed first paint by 150-330 ms on Slow 4G. */}
+    {/* Both fonts are preloaded (docs/FONT_LOADING.md): without the Geist preload the body text swaps from system-ui late and CI measured layout shift above 0.01 on phones. */}
     <link rel="preload" href={displayUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textUrl} as="font" type="font/woff2" crossorigin />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
