@@ -44,6 +44,7 @@
     "@lhci/cli": "^0.16.1",
     "@observablehq/plot": "^0.6.19",
     "@playwright/test": "^1.65.2",
+    "fast-check": "^4.11.0",
     "html-validate": "11.26.0",
     "katex": "^0.19.1",
     "knip": "^6.51.0",
