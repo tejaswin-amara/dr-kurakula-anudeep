@@ -1783,30 +1783,16 @@
     gap: var(--s5);
     align-items: start;
   }
-  .monogram {
+  .portrait {
+    display: block;
     width: 100%;
     max-width: 15rem;
     height: auto;
-  }
-  .monogram .mg-frame {
-    fill: var(--scope);
-  }
-  .monogram .mg-grid {
-    stroke: rgb(111 211 224 / 0.14);
-    fill: none;
-  }
-  .monogram .mg-text {
-    fill: var(--scope-ink);
-    font-family: var(--font-display);
-    font-weight: 600;
-  }
-  .monogram .mg-wire {
-    stroke: #6fd3e0;
-    stroke-width: 2.5;
-    fill: none;
-  }
-  .monogram .mg-node {
-    fill: #f2b544;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--scope);
   }
   dl.stack {
     display: grid;
@@ -2595,18 +2581,6 @@ html.lenis body {
     main > .scope-panel:first-child {
       position: relative;
       isolation: isolate;
-    }
-
-    /* motion: monogram. The wire draws across the grid, then the node pops */
-    .mg-wire {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-      animation: draw var(--dur-scene) var(--ease-out) 0.1s forwards;
-    }
-    .mg-node {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: pop var(--dur-base) var(--ease-out) 0.5s both;
     }
 
     /* motion: contact. Copy confirmation draws a check; the address pings on hover */

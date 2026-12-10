@@ -1,8 +1,8 @@
 ---
 import "../styles/highlights.css";
 import { getCollection } from "astro:content";
-import Monogram from "../components/Monogram.astro";
 import PageHead from "../components/PageHead.astro";
+import Portrait from "../components/Portrait.astro";
 import profile from "../data/profile.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { profilePageLd } from "../lib/jsonld";
@@ -26,7 +26,7 @@ const aboutLd = profilePageLd(profile, Astro.site ?? "https://example.com", "/ab
       <section class="node" aria-labelledby="bio-heading">
         <span class="node-mark" aria-hidden="true"></span>
         <div class="about-head">
-          <Monogram />
+          <Portrait />
           <h2 id="bio-heading">Biography</h2>
           <div class="about-body">
             {profile.biography.split("\n\n").map((para) => <p class="measure">{para}</p>)}

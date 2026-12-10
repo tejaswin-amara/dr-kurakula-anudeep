@@ -77,7 +77,7 @@
       "mono body";
     row-gap: 0;
   }
-  .about-head > .monogram {
+  .about-head > .portrait {
     grid-area: mono;
   }
   .about-head > h2 {
@@ -106,7 +106,7 @@
         "mono"
         "body";
     }
-    .about-head > .monogram {
+    .about-head > .portrait {
       max-width: 5.5rem;
       margin-bottom: var(--s2);
     }
