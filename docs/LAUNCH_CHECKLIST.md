@@ -56,7 +56,7 @@ Settings > Environment Variables; for each, tick **Production only** (untick Pre
 - [ ] `/admin` shows the login form with `no-store` and `noindex`; `/api/admin/tree` answers 401 without a session.
 - [ ] Sign in, change nothing, sign out. Then make one trivial data edit (for example reorder nothing and save) only if you want to confirm that a save commits to `main` and that CI deploys it.
 - [ ] Open a pull request preview: its `/admin` page says "Admin is not set up" (503), and its `/api/admin/login` answers 503.
-- [ ] If `/api/admin/*` answers 500 and the function log says `ERR_MODULE_NOT_FOUND` or "unknown file extension": switch the `.ts` import specifiers in `api/` and `server/` to `.js` (README, "Known fallback").
+- [x] Fixed after the first deploy: `/api/admin/*` answered 500 with `ERR_MODULE_NOT_FOUND` for the `.ts` specifiers; `api/` and `server/` now import with `.js` (README, "Import extensions").
 - [ ] Open `https://dr-kurakula-anudeep.vercel.app/sitemap.xml`, `/robots.txt` and `/.well-known/security.txt`; all use the origin set as `site` in `astro.config.mjs`.
 
 ## Front-end checklist (pre-launch audit)
