@@ -264,8 +264,8 @@ function readableText(src: string): string {
       parts.push(text);
   }
   const noStyle = markup
-    .replace(/<style[\s\S]*?<\/style\b[^>]*>/g, " ")
-    .replace(/<script[\s\S]*?<\/script\b[^>]*>/g, " ");
+    .replace(/<style[\s\S]*?<\/style\b[^>]*>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script\b[^>]*>/gi, " ");
   // Prose attributes of components and SVG text (alt, source, label, title, lead, howto, description).
   for (const m of noStyle.matchAll(
     /\b(?:alt|source|label|title|lead|howto|description|detail|pageTitle|kicker)=(?:"([^"]*)"|\{`([^`]*)`\})/g,
