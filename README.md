@@ -37,7 +37,7 @@ The canonical origin `https://dr-kurakula-anudeep.vercel.app` is set once, as `s
 
 Local checks that do not need Vercel: `npm run verify`, `npm run test:e2e`, and `npm run dev:api` (the functions run through plain Node). The functions also run in Vitest as web-standard `Request` and `Response` handlers. Nothing in the repository holds a key.
 
-**Known fallback: `.ts` import extensions.** `api/` and `server/` import each other with `.ts` extensions on purpose, because `npm run dev:api` and `npm run admin:hash` load them with Node's native type stripping, which needs the extension. Vercel's Node runtime may not resolve `.ts` specifiers (community reports, not Vercel documentation). If the first production deploy answers `/api/admin/*` with 500 and `ERR_MODULE_NOT_FOUND` or "unknown file extension" in the function logs, rewrite the specifiers in `api/` and `server/` from `.ts` to `.js` (TypeScript, Vitest and Vercel resolve them to the `.ts` files) and run the two scripts through a loader such as `tsx`.
+**Import extensions.** `api/` and `server/` import each other with `.js` specifiers, which Vercel's function compiler resolves to the `.ts` files (a `.ts` specifier failed in production with `ERR_MODULE_NOT_FOUND: Cannot find module '/var/task/server/admin/handler.ts'`). TypeScript and Vitest resolve `.js` to `.ts` too. `npm run dev:api` and `npm run admin:hash` run plain Node with `--import ./scripts/register-ts.mjs`, a small resolve hook that maps a missing `./x.js` to `./x.ts`.
 
 ## Content switches
 

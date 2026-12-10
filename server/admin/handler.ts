@@ -2,8 +2,8 @@
 // no secrets: the caller passes `env`. The hosted admin answers in the Production environment only.
 import { handleApi, MAX_BODY } from "../../scripts/admin/core.mjs";
 import { loginHtml, messagePage, panelHtml } from "../../scripts/admin/pages.mjs";
-import { baseHeaders, boundedText, htmlResponse, jsonResponse, sameOrigin } from "../http.ts";
-import type { LimitResult } from "../ratelimit.ts";
+import { baseHeaders, boundedText, htmlResponse, jsonResponse, sameOrigin } from "../http.js";
+import type { LimitResult } from "../ratelimit.js";
 import {
   COOKIE,
   checkPassword,
@@ -12,8 +12,8 @@ import {
   readCookie,
   sessionCookie,
   sessionValid,
-} from "./auth.ts";
-import { createGithubStore } from "./github.ts";
+} from "./auth.js";
+import { createGithubStore } from "./github.js";
 
 export type AdminEnv = {
   ADMIN_PASSWORD_HASH?: string;
