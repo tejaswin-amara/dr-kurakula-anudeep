@@ -27,7 +27,7 @@ The whole site is drawn as one circuit. A signal trace runs down the left of the
 
 ## 4. Components
 
-SiteTrace (`.traced`, `.node`, `.node-mark`; it runs into the footer's ground symbol), SchematicSymbol (battery, capacitor, chip, ground), ScopePanel (`.scope-panel`), WorkGraph (home hero, `.wm-*`), probe readouts (StatTile, `.stat-list`: 4 columns from 48rem, 2 below), ResearchCircuit (short thread title as link, one result line, and a ResearchMini figure beside it; the figure stays at every width and swaps to a narrow build below 40rem), ValidationPicture and BenchmarkPicture (result tables drawn as cards and ranked bars from `results.json`, no data tables), RefList, CaseStudy layout (short thread title as h1, full thesis title as `.case-sub`, the thread's symbol on the right, chapter rail), Figure, Equation, certificates (`.cert`, `.stamp`), Timeline, Monogram (until a photo is supplied), the 404 open-circuit schematic. Thread titles, headline numbers and the patent number are read from `src/lib/site.ts` and `src/data/*.json`, never typed twice.
+SiteTrace (`.traced`, `.node`, `.node-mark`; it runs into the footer's ground symbol), SchematicSymbol (battery, capacitor, chip, ground), ScopePanel (`.scope-panel`), WorkGraph (home hero, `.wm-*`), probe readouts (StatTile, `.stat-list`: 4 columns from 48rem, 2 below), ResearchCircuit (short thread title as link, one result line, and a ResearchMini figure beside it; the figure stays at every width and swaps to a narrow build below 40rem), ValidationPicture and BenchmarkPicture (result tables drawn as cards and ranked bars from `results.json`, no data tables), RefList, CaseStudy layout (short thread title as h1, full thesis title as `.case-sub`, the thread's symbol on the right, chapter rail), Figure, Equation, certificates (`.cert`, `.stamp`), Timeline, Portrait (the author's photograph on the About page), the 404 open-circuit schematic. Thread titles, headline numbers and the patent number are read from `src/lib/site.ts` and `src/data/*.json`, never typed twice.
 
 ## 5. Layout
 
@@ -61,7 +61,7 @@ One choreographed moment per page plus the trace:
 - Probe readouts: the accent bar sweeps in and the value counts up once (0.9 s, ease-out) when it enters view; the real value stays in the DOM and the visual copy is aria-hidden. Skipped under reduced motion.
 - Scope panel: one power-on scan line crosses the grid of the first panel on load (decorative `::before`).
 - Header: a hairline glow fades in after about 200 px of scroll (scroll-driven, no height change).
-- Contact: the copy button draws a check mark on success; the address pings once on hover and focus. CV: the download icon nudges. Monogram: the wire draws, then the node pops.
+- Contact: the copy button draws a check mark on success; the address pings once on hover and focus. CV: the download icon nudges.
   All CSS except the rail (CSP-hashed). Everything sits behind `prefers-reduced-motion: no-preference`.
 
 Script-driven motion (ADR 0008, which supersedes ADR 0006). All of it is in one deferred module, `src/lib/motion.ts` (`initMotion()`, behind a `canMove()` guard: not `navigator.webdriver`, not reduced motion). There is no animation engine; the only library is Lenis, loaded late:
