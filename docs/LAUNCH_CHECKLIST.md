@@ -18,7 +18,7 @@ Hosting decision: [ADR 0014](adr/0014-hosting-decision-after-vercel-only-withdra
 - [ ] Settings > General > Node.js Version: 22.x.
 - [ ] Settings > Environment Variables: leave "Automatically expose System Environment Variables" on (it provides `VERCEL_ENV`, which keeps the admin Production-only).
 - [ ] Settings > Deployment Protection: leave Production public (the portfolio must be readable by everyone). Preview protection may stay on.
-- [ ] Do not add a Git-triggered production deploy: `vercel.json` already sets `git.deploymentEnabled.main` to `false`.
+- [ ] Settings > Git: connect `tejaswin-amara/dr-kurakula-anudeep`. Pushes to `main` deploy to Production through Vercel's Git integration (the `deploymentEnabled: false` block was removed).
 
 ### 2. Upstash Redis (login rate limit)
 

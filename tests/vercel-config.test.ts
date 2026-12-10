@@ -117,9 +117,9 @@ describe("security headers", () => {
   });
 });
 
-describe("deploys come from CI only", () => {
-  it("turns off Vercel's own production deploy from main", () => {
-    expect(config.git.deploymentEnabled).toEqual({ main: false });
+describe("production deploys come from Vercel's Git integration", () => {
+  it("does not switch off Vercel's own deploy from main", () => {
+    expect(config.git?.deploymentEnabled?.main).not.toBe(false);
   });
 });
 

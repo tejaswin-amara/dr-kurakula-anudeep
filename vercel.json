@@ -69,8 +69,5 @@
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
     }
-  ],
-  "git": {
-    "deploymentEnabled": { "main": false }
-  }
+  ]
 }
