@@ -1,6 +1,12 @@
 # Font loading: preload comparison
 
-Decision: preload **only the Fraunces display subset** (configuration D). The Geist preload is removed.
+**Update (reverses the decision below):** both fonts are preloaded again (configuration A). The CI browser
+tests failed deterministically after the Geist preload was removed (layout shift 0.066 to 0.071 on `/`, 0.016
+on `/research`, 0.014 on `/about` at 390x844, limit 0.01; CI was green before). The body-text reflow listed
+under "Swap stability" is real and does register as CLS on the CI runner, which the local measurement missed.
+A metric-matched Geist fallback would let the preload go again; none exists yet.
+
+Original decision (superseded): preload **only the Fraunces display subset** (configuration D). The Geist preload is removed.
 Both fonts keep `font-display: swap`; Fraunces keeps its metric-matched fallback.
 
 ## Why the earlier audit was inconclusive
